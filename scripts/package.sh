@@ -75,6 +75,13 @@ find "$PLUG" -type d -exec chmod 0755 {} +
 find "$PLUG" -type f -exec chmod 0644 {} +
 
 # --- binaries (static, CGO off; the viewer is embedded when viewer/dist exists) --------------
+# Always rebuild the viewer from this checkout: a leftover viewer/dist from an older build would
+# otherwise be embedded silently (0.1.1 first shipped a viewer without live typing this way).
+if command -v npm >/dev/null 2>&1; then
+  (cd viewer && npm ci --silent && npm run --silent build) >&2 || { echo "viewer build failed" >&2; exit 1; }
+else
+  echo "warning: npm not found; embedding the existing viewer/dist as is" >&2
+fi
 TAGS=()
 [ -f viewer/dist/index.html ] && TAGS=(-tags embedviewer) || echo "warning: viewer/dist missing; binaries serve without the viewer" >&2
 LDFLAGS="-s -w -X github.com/lcommit/codeshow/internal/server.Version=$VERSION"
