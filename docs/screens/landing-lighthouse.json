@@ -1,0 +1,41 @@
+{
+ "note": "Lighthouse 12 against site/dist served by viewer/test/serve.mjs (Pages-like: /codeshow/ sub-path, gzip). Simulated throttling (mobile: Moto G Power, slow 4G).",
+ "mobile": {
+  "lighthouse": "12.8.2",
+  "scores": {
+   "performance": 95,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 92
+  },
+  "metrics": {
+   "first-contentful-paint": "2.2 s",
+   "largest-contentful-paint": "2.4 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0",
+   "speed-index": "2.2 s"
+  },
+  "seo_failed": [
+   "robots.txt is not valid"
+  ]
+ },
+ "desktop": {
+  "lighthouse": "12.8.2",
+  "scores": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 92
+  },
+  "metrics": {
+   "first-contentful-paint": "0.5 s",
+   "largest-contentful-paint": "0.6 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0",
+   "speed-index": "0.5 s"
+  },
+  "seo_failed": [
+   "robots.txt is not valid"
+  ]
+ }
+}

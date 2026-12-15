@@ -1,0 +1,51 @@
+# nfpm config for the codeshow .deb and .rpm. scripts/package.sh substitutes the ${…} values
+# (nfpm itself does not expand variables in `contents`).
+# The plugin goes where Neovim finds it with no configuration: /usr/share/nvim/site is on the
+# default 'packpath' because /usr/share is in the default $XDG_DATA_DIRS (D57).
+name: codeshow
+arch: ${PKG_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+version_schema: semver
+section: devel
+priority: optional
+maintainer: Abhishek Pratapa <codeshow@users.noreply.github.com>
+description: |
+  Let the people watching your stream browse the code you have open in Neovim.
+  The codeshow program (setup, server, CLI) and its Neovim plugin, loaded by
+  Neovim automatically. Run `codeshow setup` after installing.
+vendor: codeshow
+homepage: https://github.com/lcommit/codeshow
+license: MIT
+recommends:
+  - neovim
+  - git
+  - curl
+deb:
+  fields:
+    Enhances: neovim
+contents:
+  # Owned explicitly so that removing the .rpm removes them too (dpkg does this on its own).
+  - dst: /usr/share/nvim/site/pack/codeshow
+    type: dir
+    file_info: { mode: 0755 }
+  - dst: /usr/share/nvim/site/pack/codeshow/start
+    type: dir
+    file_info: { mode: 0755 }
+  - dst: /usr/share/doc/codeshow
+    type: dir
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/codeshow
+    dst: /usr/bin/codeshow
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/site/pack/codeshow/start/codeshow
+    dst: /usr/share/nvim/site/pack/codeshow/start/codeshow
+    type: tree
+  - src: ${STAGE}/LICENSE
+    dst: /usr/share/doc/codeshow/LICENSE
+    file_info: { mode: 0644 }
+  - src: ${STAGE}/NOTICE
+    dst: /usr/share/doc/codeshow/NOTICE
+    file_info: { mode: 0644 }
+scripts:
+  postinstall: ${STAGE}/postinstall.sh

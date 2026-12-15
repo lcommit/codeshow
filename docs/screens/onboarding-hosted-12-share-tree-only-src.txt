@@ -1,0 +1,16 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Keep a snapshot after the stream: yes (a frozen snapshot link when you stop)
+
+What to share in ~/src/demo
+2 of 5 files shared  · mode: Share ONLY what is ticked (new files elsewhere are not shared)
+
+[ ] ▸ notes/
+[x] ▸ src/
+[-]   .env  (name matches .env*)
+[ ]   .gitignore
+[ ]   README.md
+
+space tick/untick · → open · ← close · a all · n none · o only-mode · enter save · esc cancel
+
+enter choose · esc back · ctrl+c quit

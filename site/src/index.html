@@ -1,0 +1,317 @@
+<!doctype html>
+<!-- codeshow landing page. Built by scripts/build-site.sh from site/src; MIT. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<script>{{FORWARD}}</script>
+<title>codeshow: let your stream browse your code</title>
+<meta name="description" content="A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#061229">
+<link rel="canonical" href="{{SITE_URL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="codeshow">
+<meta property="og:title" content="codeshow: let your stream browse your code">
+<meta property="og:description" content="Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recognises goes live. MIT.">
+<meta property="og:url" content="{{SITE_URL}}">
+<meta property="og:image" content="{{SITE_URL}}assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="codeshow: a Neovim window going live, and the same code in a browser viewer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="codeshow: let your stream browse your code">
+<meta name="twitter:description" content="Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recognises goes live.">
+<meta name="twitter:image" content="{{SITE_URL}}assets/img/og.png">
+<meta name="twitter:image:alt" content="codeshow: a Neovim window going live, and the same code in a browser viewer">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{CSS}}">
+<script type="module" src="{{JS}}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+	<div class="wrap nav-in">
+		<a class="brand" href="./" aria-label="codeshow home">
+			<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0d2a5c"/><path d="M8 11l5 5-5 5" fill="none" stroke="#5cc8ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="19" width="9" height="2.6" rx="1.3" fill="#e8f0ff"/><circle cx="24" cy="9" r="2.4" fill="#2f8cff"/></svg>
+			<span>codeshow</span>
+		</a>
+		<nav aria-label="Main">
+			<ul>
+				<li><a href="#how">How it works</a></li>
+				<li><a href="#docs">Docs</a></li>
+				<li><a href="{{REPO}}" rel="noopener">GitHub</a></li>
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+	<div class="wrap">
+		<div class="hero-text">
+			<p class="eyebrow">A Neovim plugin + one small server</p>
+			<h1 id="hero-title">Let your stream <span class="grad">browse your code</span>.</h1>
+			<p class="lead">The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live.</p>
+			<p class="cta">
+				<a class="btn primary" href="#install">Get started</a>
+				<a class="btn ghost" href="#docs">Docs</a>
+			</p>
+			<p class="meta">Neovim 0.10+ · macOS and Linux · free and open source (MIT)</p>
+		</div>
+
+		<div class="hero-visual">
+			<figure class="term" id="term" data-state="done">
+				<div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">nvim · ~/src/stream-overlay</span><button class="replay" type="button" hidden>Replay<span class="sr-only"> the Neovim animation</span></button></div>
+				<div class="term-screen" aria-hidden="true">
+<pre class="term-code"><span class="ln"> 9</span> <span class="k">func</span> (f <span class="o">*</span>Filter) <span class="f">Allowed</span>(msg <span class="t">string</span>) <span class="t">bool</span> {
+<span class="ln">10</span>     low <span class="o">:=</span> strings.<span class="f">ToLower</span>(msg)
+<span class="ln">11</span>     <span class="k">for</span> _, w <span class="o">:=</span> <span class="k">range</span> f.blocked {
+<span class="ln">12</span>         <span class="k">if</span> strings.<span class="f">Contains</span>(low, w) {
+<span class="ln">13</span>             <span class="k">return</span> <span class="t">false</span>
+<span class="ln">14</span>         }
+<span class="ln">15</span>     }
+<span class="ln">16</span>     <span class="k">return</span> <span class="f">len</span>(msg) <span class="o">&gt;</span> <span class="n">0</span></pre>
+					<div class="term-status"><span class="mode">NORMAL</span><span class="file">internal/chat/filter.go</span><span class="cs-state"><span class="st-off">○ off</span><span class="st-live">● live</span></span></div>
+					<div class="term-cmd"><span class="typed">:Codeshow start</span><span class="caret"></span></div>
+					<div class="term-msg">codeshow: live at https://code.example.com/#live=q7m2xk</div>
+				</div>
+				<div class="toast" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Link copied</div>
+				<figcaption class="sr-only">In Neovim, typing <code>:Codeshow start</code> puts the project live and copies the viewer link.</figcaption>
+			</figure>
+
+			<figure class="demo">
+				<div class="browser-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" title="The sample snapshot's link">…/view/#s={{SAMPLE_SHORT}}…</span><a class="open" href="view/#s={{SAMPLE}}">Open full size<span class="sr-only"> (the sample snapshot in the viewer)</span></a></div>
+				<div class="demo-frame" id="demo" data-src="view/#s={{SAMPLE}}">
+					<div class="demo-poster">
+						<p>The real viewer, on a frozen sample snapshot.</p>
+						<button class="btn primary" type="button" id="demo-load">Load the viewer</button>
+						<p class="small">It loads by itself when you scroll here. Your browser checks every file against its SHA-256.</p>
+					</div>
+				</div>
+				<figcaption>What your viewers get: this is the real viewer on a sample snapshot from this site. Click around; every file was checked against its hash before it appeared.</figcaption>
+			</figure>
+		</div>
+	</div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+	<div class="wrap">
+		<h2 id="how-title">How it works</h2>
+		<p class="section-lead">Six steps. Two of them happen once.</p>
+
+		<ol class="steps">
+			<li class="step" id="install">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">1</p>
+					<h3>Install</h3>
+					<p>One package holds the <code>codeshow</code> program and the Neovim plugin. You need Neovim 0.10+ and <code>curl</code>.</p>
+					<p class="small">No package manager? Install the plugin with lazy.nvim or another manager: see <a href="{{DOC:README.md}}#manual-setup-plugin-manager-no-package">manual setup</a>.</p>
+				</div>
+				<div class="step-show">
+					<!--install:start--><div class="tabs" data-tabs>
+						<div class="tablist" role="tablist" aria-label="Install with">
+							<button role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true" type="button">Homebrew</button>
+							<button role="tab" id="tab-apt" aria-controls="pane-apt" aria-selected="false" tabindex="-1" type="button">apt</button>
+							<button role="tab" id="tab-dnf" aria-controls="pane-dnf" aria-selected="false" tabindex="-1" type="button">dnf</button>
+						</div>
+						<div class="tabpanel" role="tabpanel" id="pane-brew" aria-labelledby="tab-brew" tabindex="0">
+							<div class="cmd"><pre><code>brew install lcommit/codeshow/codeshow</code></pre><button class="copy" type="button" aria-label="Copy the Homebrew command">Copy</button></div>
+							<p class="small">macOS, or Linux with Homebrew. Setup adds the one line Neovim needs to find the plugin (it asks first).</p>
+						</div>
+						<div class="tabpanel" role="tabpanel" id="pane-apt" aria-labelledby="tab-apt" tabindex="0" hidden>
+							<div class="cmd"><pre><code>sudo apt install ./codeshow_&lt;version&gt;_amd64.deb</code></pre><button class="copy" type="button" aria-label="Copy the apt command">Copy</button></div>
+							<p class="small">Debian, Ubuntu: the <code>.deb</code> from the <a href="{{REPO}}/releases">releases page</a>. Neovim finds the plugin with no configuration.</p>
+						</div>
+						<div class="tabpanel" role="tabpanel" id="pane-dnf" aria-labelledby="tab-dnf" tabindex="0" hidden>
+							<div class="cmd"><pre><code>sudo dnf copr enable lcommit/codeshow &amp;&amp; sudo dnf install codeshow</code></pre><button class="copy" type="button" aria-label="Copy the dnf command">Copy</button></div>
+							<p class="small">Fedora. Neovim finds the plugin with no configuration.</p>
+						</div>
+					</div><!--install:end-->
+				</div>
+			</li>
+
+			<li class="step" id="setup">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">2</p>
+					<h3>Set up</h3>
+					<div class="cmd"><pre><code>codeshow setup</code></pre><button class="copy" type="button" aria-label="Copy codeshow setup">Copy</button></div>
+					<p>A few screens: your <strong>server</strong> (a hosted one, your own, or one on this computer), your <strong>key</strong> (sign in with your browser, or paste it: it is never shown, not even as dots) and <strong>what to share</strong>.</p>
+					<p class="small">Stop streaming before you run it: setup warns you when it can tell you are on air. Change anything later with <code>codeshow setup</code>, <code>codeshow share</code> or <code>codeshow login</code>, or from Neovim with <code>:Codeshow setup</code>.</p>
+				</div>
+				<div class="step-show">
+					<div class="tabs frames" data-tabs>
+						<div class="tablist" role="tablist" aria-label="Setup screens">
+							<button role="tab" id="tab-f-server" aria-controls="pane-f-server" aria-selected="true" type="button">Server</button>
+							<button role="tab" id="tab-f-key" aria-controls="pane-f-key" aria-selected="false" tabindex="-1" type="button">Key</button>
+							<button role="tab" id="tab-f-share" aria-controls="pane-f-share" aria-selected="false" tabindex="-1" type="button">What to share</button>
+							<button role="tab" id="tab-f-home" aria-controls="pane-f-home" aria-selected="false" tabindex="-1" type="button">Home folder</button>
+							<button role="tab" id="tab-f-done" aria-controls="pane-f-done" aria-selected="false" tabindex="-1" type="button">Done</button>
+						</div>
+						<div class="tabpanel" role="tabpanel" id="pane-f-server" aria-labelledby="tab-f-server">{{FRAME:onboarding-hosted-04-server}}</div>
+						<div class="tabpanel" role="tabpanel" id="pane-f-key" aria-labelledby="tab-f-key" hidden>{{FRAME:onboarding-hosted-07-key-browser}}{{FRAME:onboarding-hosted-08-key-saved}}</div>
+						<div class="tabpanel" role="tabpanel" id="pane-f-share" aria-labelledby="tab-f-share" hidden>{{FRAME:onboarding-single-12-share-tree-only-src}}</div>
+						<div class="tabpanel" role="tabpanel" id="pane-f-home" aria-labelledby="tab-f-home" hidden>{{FRAME:onboarding-single-15-share-home-refused}}</div>
+						<div class="tabpanel" role="tabpanel" id="pane-f-done" aria-labelledby="tab-f-done" hidden>{{FRAME:onboarding-hosted-16-summary}}</div>
+					</div>
+					<p class="small caption">Real screens from the setup program's end-to-end test (server addresses and temporary folders replaced).</p>
+				</div>
+			</li>
+
+			<li class="step" id="share">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">3</p>
+					<h3>Add a file</h3>
+					<p>Setup picks your projects. To add one more file, or a whole folder, from Neovim:</p>
+					<p class="small">Open a file you did not share and viewers see “The streamer is in a file that isn't shared”: not its name, not a byte of it.</p>
+				</div>
+				<div class="step-show">
+<pre class="nvim-lines"><span class="c">:Codeshow share</span>
+<span class="m">codeshow: now sharing notes/todo.md</span>
+<span class="c">:Codeshow share docs/</span>
+<span class="m">codeshow: now sharing docs</span></pre>
+					<p class="small caption">No argument shares the file you are in; or give a file or folder. It is remembered in your settings.</p>
+				</div>
+			</li>
+
+			<li class="step" id="go-live">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">4</p>
+					<h3>Share the link</h3>
+					<p><code>:Codeshow start</code> puts the project live, prints the viewer link and copies it. Put it in your stream description or chat.</p>
+					<ul class="ticks">
+						<li><strong>Following:</strong> the viewer opens the file you are in, scrolls to where you are and shows each save.</li>
+						<li><strong>Browsing:</strong> one click and viewers look around on their own; one click to follow again.</li>
+						<li>A file explorer and tabs on a desktop; a drawer and full-width code on a phone.</li>
+					</ul>
+				</div>
+				<div class="step-show">
+<pre class="nvim-lines"><span class="c">:Codeshow start</span>
+<span class="m">codeshow: live at https://code.example.com/#live=q7m2xk</span></pre>
+					<div class="shots">
+						<figure class="shot desktop"><picture><img src="assets/img/viewer-desktop.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The viewer on a desktop: the file explorer on the left, filter.go open in a tab, the streamer's lines shaded, the LIVE badge and the Following button in the header."></picture><figcaption>Desktop</figcaption></figure>
+						<figure class="shot phone"><picture><img src="assets/img/viewer-phone.webp" width="390" height="664" loading="lazy" decoding="async" alt="The viewer on a phone: the code full-width, a tab strip, the LIVE badge and the Following button."></picture><figcaption>Phone</figcaption></figure>
+					</div>
+				</div>
+			</li>
+
+			<li class="step" id="archive">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">5</p>
+					<h3>Archive</h3>
+					<p>When the stream is over, <code>:Codeshow stop</code>. The session freezes into a permanent snapshot with its own link; open viewer tabs switch to it.</p>
+					<ul class="ticks">
+						<li>The code stays up at that link, as it was when you stopped.</li>
+						<li>Your later edits are not shown: nothing more is sent, and the next <code>:Codeshow start</code> is a new session with a new link.</li>
+						<li>The link names the snapshot by its SHA-256, and the browser checks every file against it.</li>
+					</ul>
+				</div>
+				<div class="step-show">
+<pre class="nvim-lines"><span class="c">:Codeshow stop</span>
+<span class="m">codeshow: ending the session (freezing the snapshot)…</span>
+<span class="m">codeshow: stream ended; frozen snapshot: https://code.example.com/#s=9f1c47…</span></pre>
+					<p class="small caption">Want a copy on GitHub Pages too? <code>codeshow publish</code> exports a frozen snapshot after a full-screen review.</p>
+				</div>
+			</li>
+
+			<li class="step" id="unshare">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">6</p>
+					<h3>Remove a file</h3>
+					<p>Shared something you shouldn't have? It leaves the live view at once, and stays out of your settings.</p>
+					<p class="small">Viewers who already opened it may still have a copy, so the secret rules below stop the worst cases before they happen.</p>
+				</div>
+				<div class="step-show">
+<pre class="nvim-lines"><span class="c">:Codeshow unshare</span>
+<span class="m">codeshow: notes/todo.md is no longer shared (viewers who already opened it may still have a copy)</span></pre>
+				</div>
+			</li>
+		</ol>
+	</div>
+</section>
+
+<section class="facts" aria-labelledby="private-title">
+	<div class="wrap">
+		<h2 id="private-title">Never shared</h2>
+		<div class="cards">
+			<div class="card">
+				<h3>Secret files stay home</h3>
+				<p><code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, <code>id_*</code>, <code>secrets*</code>, <code>credentials*</code> and similar, any file with a private key block, gitignored files and <code>.git/</code>. The plugin skips them, and the server refuses the secret patterns and private keys again.</p>
+			</div>
+			<div class="card">
+				<h3>Not your home folder</h3>
+				<p>Setup and <code>:Codeshow start</code> refuse your home folder, anything above it and filesystem roots: they hold dotfiles, shell history and tokens.</p>
+			</div>
+			<div class="card">
+				<h3>Private files stay private</h3>
+				<p>Only what you chose is sent. When your cursor is in a file you didn't share, viewers are not told its name.</p>
+			</div>
+			<div class="card">
+				<h3>Keys never on screen</h3>
+				<p>Your key is never displayed, not even as dots. It lives in a file only you can read, and the plugin hands it to <code>curl</code> through a private file, never the command line.</p>
+			</div>
+		</div>
+		<div class="card wide tokens">
+			<h3>A token in your code? You're asked first</h3>
+			<p>An API key pasted into an ordinary file isn't a secret file, so before anything goes live codeshow looks for common token formats (GitHub, OpenAI, Anthropic, AWS, Slack, Stripe and more) in what you share, and asks. It names the file, line and kind of token, never the value. Saved one while live? That file is held back until you say otherwise.</p>
+			{{FRAME:secret-prompt}}
+			<p class="small">What it can't promise: a password or a token format it doesn't know is shared like any other text; a file git tracks is shared even if <code>.gitignore</code> lists it; a folder outside git has no <code>.gitignore</code>. <code>codeshow check</code> runs the same search in a terminal.</p>
+		</div>
+	</div>
+</section>
+
+<section class="facts" aria-labelledby="servers-title">
+	<div class="wrap">
+		<h2 id="servers-title">Your server or ours</h2>
+		<div class="cards two">
+			<div class="card">
+				<h3>A hosted server</h3>
+				<p>Someone runs a codeshow server with sign-up for you. Pick it in <code>codeshow setup</code> and sign in with your browser: the key comes straight back to your terminal.</p>
+				<p class="small"><a href="{{DOC:docs/HOSTED.md}}">Run one for other people</a>: accounts, quotas, abuse reports.</p>
+			</div>
+			<div class="card">
+				<h3>Your own: one binary</h3>
+				<div class="cmd"><pre><code>codeshow serve --public-url https://codeshow.example.com/</code></pre><button class="copy" type="button" aria-label="Copy the serve command">Copy</button></div>
+				<p class="small">Behind TLS, single-user; the first start prints your key once. Just trying it? <code>codeshow serve</code> listens on <code>127.0.0.1:7773</code>. <a href="{{DOC:docs/SELF-HOSTING.md}}">Self-hosting guide</a>.</p>
+			</div>
+		</div>
+		<div class="card wide offline">
+			<h3>A flaky connection doesn't stop you</h3>
+			<p>Typing and <code>:w</code> never wait for the network. Saves queue up and coalesce, the plugin retries in the background, and viewers catch up within seconds of the server coming back. Your statusline says which: <code class="sl live">● live</code> <code class="sl">◌ queued 3</code> <code class="sl">○ off</code></p>
+		</div>
+		<!-- coming-soon: one block, edit site/src/coming-soon.html -->
+{{COMING_SOON}}
+	</div>
+</section>
+
+<section class="docs" id="docs" aria-labelledby="docs-title">
+	<div class="wrap">
+		<h2 id="docs-title">Docs</h2>
+		<ul class="doc-list">
+			<li><a href="{{DOC:README.md}}"><strong>README</strong><span>Install, setup, going live, what viewers get</span></a></li>
+			<li><a href="{{DOC:doc/codeshow.txt}}"><strong>:help codeshow</strong><span>The plugin: commands, options, exclusions, offline</span></a></li>
+			<li><a href="{{DOC:docs/SELF-HOSTING.md}}"><strong>Self-hosting</strong><span>Run your own server (single-user)</span></a></li>
+			<li><a href="{{DOC:docs/HOSTED.md}}"><strong>Hosted</strong><span>Run a server with sign-up: OAuth, email, limits, moderation</span></a></li>
+			<li><a href="{{DOC:docs/SECURITY.md}}"><strong>Security</strong><span>What is protected and how; reporting a problem</span></a></li>
+			<li><a href="{{DOC:docs/PROTOCOL.md}}"><strong>Protocol</strong><span>The API and snapshot format, for other clients</span></a></li>
+		</ul>
+	</div>
+</section>
+</main>
+
+<footer class="foot" id="license">
+	<div class="wrap foot-in">
+		<div>
+			<h2 class="foot-h">License</h2>
+			<p>codeshow is free software under the <a href="{{DOC:LICENSE}}">MIT License</a>: use it, change it, ship it. The viewer bundles MIT-licensed libraries (dockview, CodeMirror) and this page uses the Manrope and JetBrains Mono fonts (SIL OFL 1.1): see <a href="{{DOC:NOTICE}}">NOTICE</a>.</p>
+		</div>
+		<p class="small"><a href="{{REPO}}">Source on GitHub</a> · This page makes no requests to any other site.</p>
+	</div>
+</footer>
+</body>
+</html>

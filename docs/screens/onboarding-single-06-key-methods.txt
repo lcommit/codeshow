@@ -1,0 +1,21 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ http://127.0.0.1:58884 is a codeshow server (single-user mode, version dev)
+
+Your access key
+
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ⚠ Screen-sharing caution: if you are live, recording or sharing your screen, stop before you   │
+│ go on.                                                                                         │
+│ Setup handles your access key. It is never displayed, but your screen should not be on air     │
+│ while you set up.                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Server: http://127.0.0.1:58884
+The key is saved in ~/.config/codeshow/key (readable only by you). Never in the config file.
+
+ › 1. Paste the key (nothing is shown while you paste)
+   2. Read it from the clipboard (the clipboard is cleared after)
+   3. Skip for now
+
+enter choose · esc back · ctrl+c quit

@@ -1,0 +1,437 @@
+*codeshow.txt*  Let stream viewers browse your code, read-only, live.
+
+==============================================================================
+CONTENTS                                                    *codeshow-contents*
+
+  1. Introduction ............................... |codeshow-intro|
+  2. Installation ............................... |codeshow-install|
+  3. Configuration .............................. |codeshow-config|
+  4. The key .................................... |codeshow-key|
+  5. Commands ................................... |codeshow-commands|
+  6. What is shared, what never is .............. |codeshow-exclusions|
+  7. Flaky networks ............................. |codeshow-offline|
+  8. Lua API .................................... |codeshow-api|
+  9. Health check ............................... |codeshow-health|
+ 10. Settings file (codeshow setup) ............. |codeshow-settings|
+ 11. Private files, share and unshare ........... |codeshow-private|
+ 12. Auto-start when you go live ................ |codeshow-autostart|
+ 13. Throwaway sessions ......................... |codeshow-throwaway|
+ 14. Discord .................................... |codeshow-discord|
+ 15. Tokens in your files ....................... |codeshow-secrets|
+
+==============================================================================
+1. INTRODUCTION                                                *codeshow-intro*
+
+codeshow gives your stream a link. Viewers open it and get a read-only code
+viewer (file tree, tabs, syntax highlighting; phones too) with your project. While you
+are live it follows the file and lines you have open in Neovim; viewers can
+switch to "Browsing" to look around on their own. When you stop, the session
+freezes into a content-addressed snapshot: the link keeps working, and every
+file is verified against its sha256 in the browser.
+
+The plugin pushes to a codeshow server: one you run yourself (`codeshow
+serve`, a single binary) or a hosted one. Requirements: Neovim 0.10+, curl
+(ships with macOS, Windows 10+ and most Linux distributions), and git
+(optional; used to list files and honour .gitignore).
+
+==============================================================================
+2. INSTALLATION                                              *codeshow-install*
+
+With a package (Homebrew, .deb, .rpm) you get the `codeshow` program and this
+plugin together. Run `codeshow setup` in a terminal (or `:Codeshow setup`): it
+hooks the plugin into Neovim if needed, and asks for your server, your key and
+what to share. No Lua configuration is needed. See |codeshow-settings|.
+`codeshow setup --check` only reports whether Neovim loads the plugin.
+
+On Linux (.deb/.rpm) the plugin is in /usr/share/nvim/site/pack/codeshow/,
+which is on the default 'packpath'. Homebrew's
+$(brew --prefix)/share/nvim/site is not, so setup adds one guarded line to
+init.lua (or init.vim) that appends it; delete the line to undo.
+
+With a plugin manager (below) you set things up yourself. The repository
+root is the plugin.
+
+lazy.nvim: >lua
+  {
+    "lcommit/codeshow",
+    cmd = "Codeshow",
+    opts = { server = "https://codeshow.example.com" },
+  }
+<
+packer.nvim: >lua
+  use { "lcommit/codeshow", config = function()
+    require("codeshow").setup({ server = "https://codeshow.example.com" })
+  end }
+<
+vim-plug: >vim
+  Plug 'lcommit/codeshow'
+  lua require("codeshow").setup({ server = "https://codeshow.example.com" })
+<
+Native packages: clone into a `pack/*/start/` directory, then call
+`require("codeshow").setup({...})` from your config.
+
+Calling setup() is optional if you use $CODESHOW_SERVER and $CODESHOW_KEY.
+
+==============================================================================
+3. CONFIGURATION                                              *codeshow-config*
+
+Defaults: >lua
+  require("codeshow").setup({
+    server = nil,            -- "https://…" (or $CODESHOW_SERVER); required
+    key = nil,               -- string or function returning one; see |codeshow-key|
+    key_file = nil,          -- default ~/.config/codeshow/key
+    title = nil,             -- shown to viewers; default: the folder name
+    exclude = {},            -- extra patterns: "*.sqlite", "private/*", …
+    max_file_size = 1048576, -- bytes; larger files are never shared
+    rescan_interval = 15000, -- ms; re-list the project (0 = off)
+    cursor_debounce = 250,   -- ms
+    timeout = 20,            -- seconds per request
+    max_backoff = 10000,     -- ms between retries while offline
+    curl = "curl",
+    copy_link_on_start = true,
+    binary = nil,            -- the codeshow program (default: on $PATH, or
+                             -- next to a packaged plugin)
+    use_config_file = true,  -- read ~/.config/codeshow/config.toml
+    capture_interval = 15000,-- ms; auto-start check (|codeshow-autostart|)
+    private_hint = true,     -- one-line hint in files that are not shared
+    keep_snapshot = nil,     -- false: every session is a throwaway session
+                             -- (|codeshow-throwaway|); nil: from config.toml
+    secret_check = nil,      -- "ask" | "hold" | "off" (|codeshow-secrets|);
+                             -- nil: from config.toml, default "ask"
+  })
+<
+Options given to setup() override the settings file (|codeshow-settings|).
+Patterns in `exclude` without a "/" match file names ("x*" prefix, "*x"
+suffix, else exact; case-insensitive). Patterns with a "/" are globs on the
+whole path ("*" does not cross "/").
+
+==============================================================================
+4. THE KEY                                                       *codeshow-key*
+
+The server gives you a key that looks like `cs_live_…`. The plugin looks for
+it, in order:
+
+  1. `key` in setup() (a string, or a function, e.g. reading a password
+     manager: `key = function() return vim.fn.system("pass codeshow") end`)
+  2. the environment variable $CODESHOW_KEY
+  3. the file ~/.config/codeshow/key ($XDG_CONFIG_HOME/codeshow/key;
+     %APPDATA%\codeshow\key on Windows). Make it private: `chmod 600`.
+     |:checkhealth| warns if other users can read it.
+
+The key is never logged and never shown: |:Codeshow| status shows only its
+first characters. It is handed to curl in a private 0600 header file, not on
+the command line (where other local users could see it). Each request writes
+its own file and deletes it as soon as curl exits, so the key does not stay on
+disk even if Neovim is killed.
+
+Without a key, a server may allow anonymous throwaway sessions
+(|codeshow-throwaway|). Their token is never written to disk at all.
+
+==============================================================================
+5. COMMANDS                                                *codeshow-commands*
+
+                                                                   *:Codeshow*
+:Codeshow start [--throwaway] [dir]
+                        Share [dir] (default: the git root of the current
+                        file, else its folder). Uploads the project, prints
+                        the live link and copies it to the clipboard.
+                        Refuses your home folder, a folder above it and
+                        a filesystem root. In a git repository git must
+                        work (to honour .gitignore); otherwise it stops.
+                        --throwaway: a throwaway session, deleted when you
+                        stop (|codeshow-throwaway|). Without a key, on a
+                        server that allows it, start asks whether to start
+                        an anonymous throwaway session.
+:Codeshow stop          End the session: the last state becomes a frozen
+                        snapshot; open viewer tabs switch to its link.
+                        (`:Codeshow end` is the same.) A throwaway session
+                        is deleted instead: "session deleted".
+:Codeshow status        State (connected / offline / queued N), link, key
+                        prefix, files shared and excluded, last push;
+                        "throwaway" (or "anonymous throwaway") and when it
+                        ends, for a throwaway session.
+:Codeshow link          Copy the link (live, or frozen after stop) to the
+                        clipboard: wl-copy, the + register, pbcopy, clip.exe,
+                        xclip/xsel, or OSC 52 through your terminal.
+:Codeshow share [path]  Share the current file (or [path], a file or folder)
+                        now, and remember it in the settings file. Refuses
+                        files that are never shared (|codeshow-exclusions|)
+                        and says why. While live, a file that looks like it
+                        contains a token asks first (|codeshow-secrets|).
+:Codeshow unshare [path]
+                        Stop sharing it (removed from the live view at once;
+                        viewers who already opened it may keep a copy).
+:Codeshow allow [file]  Share a file that was held back because it looks
+                        like it contains a token (|codeshow-secrets|), for
+                        this session only.
+:Codeshow setup         Open `codeshow setup` in a floating terminal (the
+                        same program as in a terminal). The first
+                        `:Codeshow start` without settings offers it.
+:Codeshow login         Only the key step of the setup.
+:Codeshow sync          Retry now and rescan the project.
+:Codeshow discord [start] [dir]
+                        Share [dir] in a Discord Activity (|codeshow-discord|):
+                        signs in with Discord the first time, then starts a
+                        throwaway session on the Discord relay. No link.
+:Codeshow discord signin | signout | status
+                        Sign in with Discord again; revoke the sign-in and
+                        delete its file; show who you are signed in as.
+
+==============================================================================
+6. WHAT IS SHARED, WHAT NEVER IS                          *codeshow-exclusions*
+
+Shared: files from `git ls-files` plus untracked files git does not ignore
+(outside git: a walk that skips build folders such as node_modules).
+
+Never shared, whatever you configure:
+  - anything gitignored
+  - folders .git .hg .svn .ssh .gnupg .aws .azure .kube .docker
+  - names .env* *.pem *.key id_* secrets* credentials* *.p12 *.pfx *.jks
+    *.keystore *.kdbx *.asc *.gpg *.tfstate *.tfstate.backup *.tfvars
+    .netrc _netrc .npmrc .pypirc .pgpass .htpasswd .git-credentials *.ovpn
+    *.mobileprovision
+  - files over max_file_size, binary files, symlinks
+  - any file containing a private key block (-----BEGIN … PRIVATE KEY-----)
+
+The server enforces the same rules again and refuses such files. When the
+cursor is in a file that is not shared, viewers are not told its name.
+
+What these rules do NOT cover:
+  - a token written into an ordinary file (`API_KEY = "sk-…"` in config.py):
+    codeshow looks for common token formats and asks before such a file goes
+    live (|codeshow-secrets|), but a password or a token format it does not
+    know is shared like any other text;
+  - a file git tracks is shared even if .gitignore also lists it (git only
+    ignores untracked files): `git rm --cached` it, or |:Codeshow| unshare it;
+  - a folder that is not a git repository has no .gitignore: only the names
+    above and the build folders are skipped.
+
+==============================================================================
+7. FLAKY NETWORKS                                            *codeshow-offline*
+
+Every request runs in the background (|vim.system()|); typing and :w never
+wait for the network. Changes are kept as desired state and sent by one
+request queue: many saves while offline collapse into one update, and the
+plugin retries with backoff (1 s doubling to `max_backoff`). When the server
+returns, it catches up in a few requests. `:Codeshow status` shows "offline,
+queued N" meanwhile; `:Codeshow sync` retries at once.
+
+If the server rejects the key (revoked, expired, account suspended), the
+plugin stops sending at once and says so with the server's reason, e.g.
+"the server rejected key cs_live_abc123… (key has been revoked)". `:Codeshow
+status` shows state "unauthorized" and the reason. Edits stay local; put a
+valid key in place and `:Codeshow start` again.
+
+A hosted server can also refuse with a limit: "throttled" (rate limit; the
+plugin keeps the changes queued and retries), or an error naming the limit
+(storage quota, too many live sessions, project too large). Those stop the
+session with the server's message; free space or end a session in your
+dashboard, then `:Codeshow start`.
+
+==============================================================================
+8. LUA API                                                       *codeshow-api*
+
+require("codeshow").setup(opts)
+require("codeshow").start(dir?) / .stop() / .link()
+require("codeshow").status()       table: state, link, queued, files, …
+require("codeshow").statusline()   "● live", "◌ queued 3", "◌ offline", "○ off";
+                                   a throwaway session adds " (throwaway)"
+                                   ("● live (throwaway)"); "✗ throwaway ended"
+                                   when the server ended it
+require("codeshow").share(path?, on?)  same as :Codeshow share / unshare
+
+Statusline example: >vim
+  set statusline=%f\ %=%{v:lua.require'codeshow'.statusline()}
+<
+
+==============================================================================
+9. HEALTH CHECK                                               *codeshow-health*
+
+:checkhealth codeshow   Neovim version, curl, git, the codeshow program and
+                        the settings file, server URL, where the key comes
+                        from (prefix only), key file permissions, and
+                        whether the server accepts the key; keep_snapshot;
+                        without a key, whether the server allows anonymous
+                        throwaway sessions. It never shows a token.
+
+==============================================================================
+10. SETTINGS FILE (CODESHOW SETUP)                        *codeshow-settings*
+
+`codeshow setup` writes ~/.config/codeshow/config.toml ($XDG_CONFIG_HOME,
+also on macOS). It holds the server and your projects, never the key (that
+stays in the key file, |codeshow-key|). Run `codeshow setup` again to change
+anything, `codeshow share` for the projects, `codeshow login` for the key.
+
+The plugin reads the file through `codeshow config --json`, so file-based
+settings need the codeshow program installed; |:checkhealth| says so if it is
+missing. Each project has: >toml
+  [[project]]
+  path = "/home/me/src/app"
+  only = []          # share only these folders/files ([] = everything)
+  exclude = []       # never share these
+  share = []         # always share these (:Codeshow share adds here)
+  auto_start = false # |codeshow-autostart|
+  keep_snapshot = false # optional: overrides the global keep_snapshot
+<
+At the top level, `keep_snapshot = false` makes every session a throwaway
+session (|codeshow-throwaway|); the default is true.
+The most specific entry of `share` and `exclude` decides; without one,
+`only` (if set) decides. The never-shared rules (|codeshow-exclusions|) and
+.gitignore always win.
+
+==============================================================================
+11. PRIVATE FILES, SHARE AND UNSHARE                       *codeshow-private*
+
+Files you did not choose to share stay on your computer: not their content,
+not even their names. When you open one while live, viewers see "the streamer
+is in a file that isn't shared", and Neovim shows a one-line hint:
+"not shared — :Codeshow share to share it". Files outside the shared project
+(say ~/.zshrc) are private the same way.
+
+==============================================================================
+12. AUTO-START WHEN YOU GO LIVE                           *codeshow-autostart*
+
+A project with `auto_start = true` starts sharing when screen capture starts
+(OBS, a screen recorder, Zoom sharing, a PipeWire screen-cast…) while Neovim
+is in that project. The plugin asks `codeshow capture --json` every
+`capture_interval` ms, and only while some project has auto_start and you are
+not sharing yet. It never stops by itself mid-stream: `:Codeshow stop`, or
+the capture ending (two quiet checks in a row), stops it. After a manual
+`:Codeshow stop` it does not restart until the capture has ended.
+Detection is best effort; `codeshow capture` shows what it sees.
+
+==============================================================================
+13. THROWAWAY SESSIONS                                    *codeshow-throwaway*
+
+A throwaway session is live while you stream and deleted when you stop: no
+frozen snapshot, nothing kept. Viewers' links then show "This stream's code
+session has ended". Everything else is as usual: the same exclusions and
+private files (|codeshow-exclusions|, |codeshow-private|), and offline
+changes are queued and retried (|codeshow-offline|).
+
+With a key ~
+  `:Codeshow start --throwaway` starts one. `keep_snapshot = false` in
+  config.toml (globally, or in a project's entry) makes every start
+  throwaway; setup({ keep_snapshot = false }) does the same and overrides
+  the file (setup() wins, then the project's setting, then the global one).
+
+Without a key ~
+  If the server allows anonymous throwaway sessions (its operator turned
+  them on), `:Codeshow start` asks once:
+  "Start a throwaway session (deleted when you stop)?"
+  Yes starts one; No (or cancel) offers `codeshow login` as before.
+  `:Codeshow start --throwaway` without a key starts one without asking.
+  The server hands out a token (`cs_tmp_…`) for that one session. It lives
+  in Neovim's memory only: never written to a file, never on curl's command
+  line (it reaches curl through curl's environment, or with a curl older
+  than 8.3 through a pipe), never shown, never logged. Restarting Neovim
+  means a new session. The server may set smaller limits for anonymous
+  sessions (files, bytes, file size, push rate); refused files are reported
+  as usual.
+
+Ending ~
+  `:Codeshow stop` deletes the session and says "session deleted". Quitting
+  Neovim deletes it too (best effort, a few seconds at most). `:Codeshow
+  start` while one is live deletes it before starting the next one. The
+  server also deletes a throwaway session after a while without changes
+  (default 30 min) or at a maximum length (default 12 h); `:Codeshow status`
+  shows both.
+
+When the server has ended it ~
+  (idle too long, maximum length reached, or ended by the operator) the
+  plugin says so plainly, stops sending, shows "✗ throwaway ended" in the
+  statusline, and offers to start a new throwaway session. It never starts
+  one without asking (a normal session the server no longer knows is still
+  restarted silently, as before).
+
+==============================================================================
+14. DISCORD                                                  *codeshow-discord*
+
+Instead of a link, show your code in a Discord Activity: open the codeshow
+Activity in a voice channel, and everyone in it sees your code live (the same
+viewer, inside Discord). Nothing to install for viewers.
+
+Setting up ~
+  `codeshow setup` → "Where is your server?" → Discord, and enter the relay
+  address (its operator gives it to you). It is saved as `discord_server` in
+  config.toml. Without it, `server` is used.
+
+Going live ~
+  `:Codeshow discord` (or `:Codeshow discord start [dir]`). The first time
+  it runs `codeshow discord login`: your browser opens Discord's sign-in
+  (scope "identify": your Discord name and id, nothing else) and the codeshow
+  program saves a sign-in token to ~/.config/codeshow/discord-token (mode
+  0600, valid 30 days). Then start the codeshow Activity in a Discord voice
+  channel: your own Activity shows your session there, and everyone in that
+  Activity sees it. Several streamers in one Activity: viewers choose.
+
+The token ~
+  is never shown, never in a URL or on a command line, and never written
+  anywhere but its file: the plugin reads it into memory and hands it to
+  curl through curl's environment (curl 8.3 or newer) or a pipe. The program
+  `codeshow` is needed for the sign-in.
+
+Sessions ~
+  are always throwaway (|codeshow-throwaway|): deleted when you
+  `:Codeshow stop`, quit Neovim, leave it idle, or 24 hours after the start
+  at the latest. They have no link and are not on the web: only people in
+  the Activity see them. `:Codeshow status` and the statusline say
+  "discord · throwaway"; `:checkhealth codeshow` checks the relay and the
+  sign-in. What is shared follows the usual rules (|codeshow-exclusions|).
+
+Signing out ~
+  `:Codeshow discord signout` revokes the token on the relay and deletes
+  its file (`codeshow discord logout` in a terminal does the same).
+
+
+==============================================================================
+15. TOKENS IN YOUR FILES                                    *codeshow-secrets*
+
+Before the first upload, codeshow searches the files it is about to share
+for common token formats: GitHub, GitLab, OpenAI, Anthropic, AWS (access key
+ID; a secret access key assigned to aws_secret_access_key), Google API keys,
+Slack tokens and webhooks, Stripe live keys, SendGrid, Twilio, npm, PyPI,
+Hugging Face, Discord bot tokens, codeshow's own keys, and private key
+blocks. Only shapes that are almost never anything else; placeholders such as
+`sk-...`, `<your key>` or `xxxx` are ignored. `codeshow check [dir]` runs the
+same search from a terminal.
+
+If something is found, |:Codeshow| start (also --throwaway and discord) asks
+before anything is sent: >
+  ARE YOU SURE YOU WANT TO GO LIVE?
+
+  These shared files look like they contain secrets:
+    config.py:3  OpenAI API key
+    deploy/release.sh:3  GitHub token
+<
+The list names the file, the line and the kind of token, never the value
+(not even part of it: you may already be on air). Up to 10 lines, then
+"… and N more".
+  1 Go live without these files   the default (Enter): they are held back
+                                  for this session and never sent
+  2 Go live anyway                they are sent; this is remembered for
+                                  these files for this session only
+  3 Cancel                        (Esc) nothing is sent
+For the first 0.4 s after the question appears, 1, 2 and Enter are ignored
+(keys you were already typing do not answer it); Esc and q always cancel.
+
+While live, a save (or a rescan) that gives a shared file a new token holds
+that file back: viewers keep the version they already had, a new file is not
+sent at all, and you are told, e.g. >
+  codeshow: held back config.py: line 12 looks like an OpenAI API key.
+  Viewers keep the version they had. :Codeshow allow config.py to share it
+  anyway.
+<
+Remove the token and save: the file is shared again. `:Codeshow allow`
+shares it with the token (this session). |:Codeshow| status and
+|:checkhealth| list what is held back.
+
+With no UI attached (headless, --embed), nobody can be asked: files with a
+token are held back and a message says so. `secret_check` (setup(), or
+`secret_check = "…"` in config.toml): "ask" (default), "hold" (hold back
+without asking), "off" (no check; it must be set explicitly).
+
+The server does not refuse tokens (you can choose "Go live anyway"); it
+keeps refusing the never-shared names and private keys (|codeshow-exclusions|).
+
+ vim:tw=78:ts=8:ft=help:norl:

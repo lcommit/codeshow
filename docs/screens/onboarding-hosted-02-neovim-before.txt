@@ -1,0 +1,16 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+Hook codeshow into Neovim
+
+Neovim does not load codeshow yet. The plugin is installed in
+  /tmp/cst/site/pack/codeshow/start/codeshow
+which is not on Neovim's 'packpath'. Setup can add this ONE line to the top of your config:
+
+--- /dev/null
++++ /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-1231506703/home/.config/cs-o
+@@ -0,0 +1 @@
++if (vim.uv or vim.loop).fs_stat("/tmp/cst/site") then vim.opt.packpath:append("/tmp/cst/site") end -- codesho
+ › 1. Add the line (creates init.lua)
+   2. Skip: I'll set it up myself
+
+enter choose · esc back · ctrl+c quit

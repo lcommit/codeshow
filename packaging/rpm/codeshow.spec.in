@@ -1,0 +1,65 @@
+# RPM spec for Fedora Copr (Copr builds from source RPMs, not from the nfpm .rpm). It repackages
+# the release tarballs (static Go binary + the Neovim plugin) that scripts/package.sh makes, so
+# the Copr build needs no network and no Go toolchain. scripts/package.sh renders it into
+# dist/pkg/rpm/codeshow.spec; docs/PACKAGING.md has the Copr steps.
+%global debug_package %{nil}
+%global __strip /bin/true
+%global upstream_version @VERSION@
+
+Name:           codeshow
+Version:        @RPMVERSION@
+Release:        1%{?dist}
+Summary:        Let your stream's viewers browse the code you have open in Neovim
+License:        MIT
+URL:            https://github.com/lcommit/codeshow
+Source0:        @URLBASE@/codeshow-%{upstream_version}-linux-amd64.tar.gz
+Source1:        @URLBASE@/codeshow-%{upstream_version}-linux-arm64.tar.gz
+ExclusiveArch:  x86_64 aarch64
+Recommends:     neovim
+Recommends:     git
+Recommends:     curl
+
+%description
+The codeshow program (setup, server, CLI) and its Neovim plugin, which Neovim
+loads automatically from /usr/share/nvim/site. Run `codeshow setup` after
+installing.
+
+%prep
+%ifarch x86_64
+%setup -q -T -b 0 -n codeshow-%{upstream_version}-linux-amd64
+%else
+%setup -q -T -b 1 -n codeshow-%{upstream_version}-linux-arm64
+%endif
+
+%build
+# Prebuilt, static (CGO off) and reproducible from the tagged source with scripts/package.sh.
+
+%install
+install -Dpm0755 bin/codeshow %{buildroot}%{_bindir}/codeshow
+mkdir -p %{buildroot}%{_datadir}/nvim/site/pack/codeshow/start
+cp -a share/nvim/site/pack/codeshow/start/codeshow %{buildroot}%{_datadir}/nvim/site/pack/codeshow/start/
+
+%post
+cat <<'MSG'
+
+  codeshow is installed. Neovim loads its plugin automatically.
+  Next, as your normal user (not root), run:
+
+      codeshow setup
+
+  It asks where your server is, signs you in without showing your key,
+  and lets you pick what to share. Then in Neovim:  :Codeshow start
+
+MSG
+
+%files
+%license LICENSE
+%doc NOTICE
+%{_bindir}/codeshow
+%dir %{_datadir}/nvim/site/pack/codeshow
+%dir %{_datadir}/nvim/site/pack/codeshow/start
+%{_datadir}/nvim/site/pack/codeshow/start/codeshow
+
+%changelog
+* @DATE@ codeshow <codeshow@users.noreply.github.com> - @RPMVERSION@-1
+- Release @VERSION@

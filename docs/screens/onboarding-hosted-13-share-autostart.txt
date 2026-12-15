@@ -1,0 +1,13 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Saved: 2 of 5 files in ~/src/demo are shared.
+
+┃ Start sharing automatically when I go live?
+┃ When screen capture starts (OBS, a screen recorder, Zoom sharing…) while Neovi
+┃ /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-
+┃ :Codeshow stop, or the capture ending, stops it.
+┃
+┃                                                                         Yes
+
+←/→ toggle • enter submit • y Yes • n No
+enter choose · esc back · ctrl+c quit

@@ -1,0 +1,6 @@
+    1 /sbin/launchd
+  512 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+ 1750 /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/MacOS/Docker Desktop --enable-features=ScreenCaptureKitPickerScreen
+ 2410 screencapture -x /tmp/shot.png
+ 2600 /Applications/zoom.us.app/Contents/MacOS/zoom.us
+ 2555 nvim main.go

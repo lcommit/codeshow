@@ -1,0 +1,61 @@
+# Homebrew formula template for codeshow. scripts/package.sh renders it into
+# dist/homebrew/codeshow.rb with the version, download URLs and SHA-256 sums filled in; that
+# rendered file is what goes into the tap repository (docs/PACKAGING.md).
+class Codeshow < Formula
+  desc "Let your stream's viewers browse the code you have open in Neovim"
+  homepage "https://github.com/lcommit/codeshow"
+  version "@VERSION@"
+  license "MIT"
+
+  on_macos do
+    on_arm do
+      url "@URL_darwin_arm64@"
+      sha256 "@SHA_darwin_arm64@"
+    end
+    on_intel do
+      url "@URL_darwin_amd64@"
+      sha256 "@SHA_darwin_amd64@"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "@URL_linux_arm64@"
+      sha256 "@SHA_linux_arm64@"
+    end
+    on_intel do
+      url "@URL_linux_amd64@"
+      sha256 "@SHA_linux_amd64@"
+    end
+  end
+
+  def install
+    bin.install "bin/codeshow"
+    # Linked into $(brew --prefix)/share/nvim/site/pack/codeshow/start/codeshow. That folder is
+    # not on Neovim's 'packpath' by default, so `codeshow setup` adds one guarded line to
+    # init.lua (Homebrew must not edit files in $HOME).
+    (share/"nvim/site/pack/codeshow/start").install "share/nvim/site/pack/codeshow/start/codeshow"
+    doc.install "LICENSE", "NOTICE"
+  end
+
+  def caveats
+    <<~EOS
+      Next, run:
+
+        codeshow setup
+
+      It connects Neovim (adds one line to your init.lua, after showing it to you
+      and making a backup), asks where your server is, signs you in without ever
+      showing your key, and lets you pick what to share. Then in Neovim:
+
+        :Codeshow start
+
+      If you are live or sharing your screen, stop before running setup.
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/codeshow version")
+    assert_path_exists share/"nvim/site/pack/codeshow/start/codeshow/plugin/codeshow.lua"
+  end
+end

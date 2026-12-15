@@ -1,0 +1,29 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Saved: 2 of 5 files in ~/src/demo are shared.
+
+You're set
+
+  Server    http://127.0.0.1:58884
+  Key       cs_live_76… in ~/.config/codeshow/key
+  Snapshot  yes: a frozen snapshot link when you stop
+  Settings  ~/.config/codeshow/config.toml
+
+Projects
+  • ~/src/demo: only src
+
+Never shared: .gitignored files, .git/, .env*, *.pem, *.key, id_*, secrets*, credentials* and
+similar, files over 1 MB, binaries, symlinks, anything containing a private key, your key file.
+
+In Neovim
+  • :Codeshow start: go live (prints and copies the viewer link)
+  • :Codeshow share: share the file you are in (:Codeshow unshare to stop)
+  • :Codeshow status: connected / queued changes / what is not shared
+  • :Codeshow stop: end the stream and freeze the snapshot
+
+
+✓ pushed one file, read it back as a viewer would, and deleted the test session
+
+ › 1. Finish
+
+enter choose · esc back · ctrl+c quit

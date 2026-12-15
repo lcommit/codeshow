@@ -1,0 +1,72 @@
+[
+  {
+    "from": "/tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua",
+    "step": "plugin"
+  },
+  {
+    "files": [
+      "src/app.go",
+      "src/util.go"
+    ],
+    "session": "eat3asmdpzlswkt37hbzswm63e",
+    "statusline": "● live",
+    "step": "started"
+  },
+  {
+    "statusline": "● live",
+    "step": "edited"
+  },
+  {
+    "cursor": {
+      "private": true
+    },
+    "hint": "codeshow: not shared — :Codeshow share to share it",
+    "statusline": "● live",
+    "step": "private"
+  },
+  {
+    "cursor": {
+      "bottom": 3,
+      "col": 1,
+      "file": "notes/private.md",
+      "line": 1,
+      "top": 1
+    },
+    "msg": "codeshow: now sharing notes/private.md",
+    "statusline": "● live",
+    "step": "shared"
+  },
+  {
+    "status": {
+      "anonymous": false,
+      "deleted": false,
+      "excluded": 0,
+      "failures": 0,
+      "files": 3,
+      "in_flight": 1,
+      "key": "cs_live_76ddhd…",
+      "last_push": 1797278778,
+      "link": "http://127.0.0.1:58884/#live=eat3asmdpzlswkt37hbzswm63e",
+      "live_link": "http://127.0.0.1:58884/#live=eat3asmdpzlswkt37hbzswm63e",
+      "private": 2,
+      "queued": 1,
+      "root": "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/src/demo",
+      "server": "http://127.0.0.1:58884",
+      "session": "eat3asmdpzlswkt37hbzswm63e",
+      "state": "connected",
+      "throwaway": false,
+      "title": "demo"
+    },
+    "statusline": "◌ queued 1",
+    "step": "offline",
+    "write_ms": 10.943334
+  },
+  {
+    "statusline": "● live",
+    "step": "caught-up"
+  },
+  {
+    "statusline": "○ off",
+    "step": "stopped"
+  }
+]

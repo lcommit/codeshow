@@ -1,0 +1,5 @@
+[
+  {"id": 31, "type": "PipeWire:Interface:Node", "info": {"state": "running", "props": {"media.class": "Video/Source", "node.name": "libcamera_input.Integrated_Camera", "device.api": "libcamera"}}},
+  {"id": 32, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 31, "input-node-id": 40}},
+  {"id": 58, "type": "PipeWire:Interface:Node", "info": {"state": "suspended", "props": {"media.class": "Video/Source", "node.name": "xdpw_stream"}}}
+]

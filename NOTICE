@@ -1,0 +1,27 @@
+codeshow
+Copyright (c) 2026 The codeshow authors. MIT License (see LICENSE).
+
+The viewer bundle (viewer/dist, built by viewer/build.sh) contains these open-source packages,
+all under the MIT licence; the full texts ship in the bundle as LICENSES.txt:
+  dockview-core (Copyright (c) 2021 mathuo),
+  CodeMirror 6: @codemirror/state, view, language, search, autocomplete, streamparser, lang-javascript, lang-python,
+    lang-go, lang-json, lang-markdown, lang-html, lang-css, lang-yaml, lang-xml, legacy-modes
+    (Copyright (C) 2018-2021 by Marijn Haverbeke and others),
+  Lezer: @lezer/common, lr, highlight and the javascript, python, go, json, markdown, html, css,
+    yaml and xml grammars (Copyright (C) 2018 by Marijn Haverbeke and others),
+  style-mod, w3c-keyname, crelt (Marijn Haverbeke), @marijn/find-cluster-break (Marijn Haverbeke).
+The build (viewer/build.mjs) refuses to bundle a package whose licence is not MIT, BSD, ISC or
+Apache-2.0. Build-only tools, not shipped: esbuild (MIT), TypeScript (Apache-2.0).
+
+The Go server uses, among others (see go.mod): modernc.org/sqlite (BSD-3-Clause),
+github.com/charmbracelet/huh and bubbletea (MIT), github.com/BurntSushi/toml (MIT),
+github.com/creack/pty (MIT, tests only), golang.org/x/term (BSD-3-Clause).
+
+The landing page (site/, built by scripts/build-site.sh) self-hosts two fonts under the SIL Open
+Font License 1.1; the licence texts ship next to them (site/src/fonts/OFL-*.txt, copied to
+assets/fonts/ in the build):
+  Manrope (Copyright 2019 The Manrope Project Authors, https://github.com/googlefonts/manrope),
+  JetBrains Mono (Copyright 2020 The JetBrains Mono Project Authors,
+    https://github.com/JetBrains/JetBrainsMono).
+Both come from the Fontsource packages (@fontsource-variable/manrope 5.3.2, @fontsource/jetbrains-mono
+5.3.1), latin subset, woff2.

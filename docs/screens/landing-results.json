@@ -1,0 +1,839 @@
+{
+ "when": "2026-12-15T17:45:48.377Z",
+ "sample": "27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc",
+ "results": [
+  {
+   "name": "[desktop-chromium] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] no horizontal scroll",
+   "ok": true,
+   "detail": "1280 > 1280"
+  },
+  {
+   "name": "[desktop-chromium] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[desktop-chromium] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[desktop-chromium] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[desktop-chromium] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[desktop-chromium] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-chromium] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[desktop-chromium] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[desktop-chromium] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[desktop-chromium] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[desktop-chromium] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[desktop-chromium] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "25 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[desktop-chromium] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[desktop-chromium] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[desktop-chromium] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[desktop-chromium] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[desktop-firefox] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] no horizontal scroll",
+   "ok": true,
+   "detail": "1280 > 1280"
+  },
+  {
+   "name": "[desktop-firefox] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[desktop-firefox] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[desktop-firefox] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[desktop-firefox] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[desktop-firefox] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-firefox] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[desktop-firefox] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[desktop-firefox] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[desktop-firefox] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[desktop-firefox] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[desktop-firefox] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "27 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[desktop-firefox] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[desktop-firefox] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[desktop-firefox] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[desktop-firefox] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[desktop-webkit] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] no horizontal scroll",
+   "ok": true,
+   "detail": "1280 > 1280"
+  },
+  {
+   "name": "[desktop-webkit] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[desktop-webkit] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[desktop-webkit] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[desktop-webkit] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[desktop-webkit] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-webkit] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[desktop-webkit] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[desktop-webkit] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[desktop-webkit] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[desktop-webkit] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[desktop-webkit] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "25 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[desktop-webkit] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[desktop-webkit] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[desktop-webkit] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[desktop-webkit] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[iphone-se] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] no horizontal scroll",
+   "ok": true,
+   "detail": "320 > 320"
+  },
+  {
+   "name": "[iphone-se] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[iphone-se] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[iphone-se] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[iphone-se] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[iphone-se] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[iphone-se] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[iphone-se] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[iphone-se] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[iphone-se] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[iphone-se] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[iphone-se] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "22 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[iphone-se] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[iphone-se] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[iphone-se] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[iphone-se] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[iphone-13] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] no horizontal scroll",
+   "ok": true,
+   "detail": "390 > 390"
+  },
+  {
+   "name": "[iphone-13] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[iphone-13] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[iphone-13] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[iphone-13] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[iphone-13] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[iphone-13] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[iphone-13] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[iphone-13] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[iphone-13] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[iphone-13] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[iphone-13] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "22 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[iphone-13] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[iphone-13] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[iphone-13] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[iphone-13] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[pixel-7] renders the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] no horizontal scroll",
+   "ok": true,
+   "detail": "412 > 412"
+  },
+  {
+   "name": "[pixel-7] one h1, no skipped heading levels",
+   "ok": true,
+   "detail": "123333332333332333322"
+  },
+  {
+   "name": "[pixel-7] every image has alt text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] no \"secrets never leave your machine\" claim anywhere",
+   "ok": true,
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+  },
+  {
+   "name": "[pixel-7] hero says what is true (secret files stay; warns before a token goes live)",
+   "ok": true,
+   "detail": "The people watching your stream open a link and browse the code you have open in Neovim: live, following your cursor, read-only, on a desktop or a phone. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live."
+  },
+  {
+   "name": "[pixel-7] \"Never shared\" shows the go-live question and its limits",
+   "ok": true,
+   "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
+  },
+  {
+   "name": "[pixel-7] Neovim mock animates (typing → live)",
+   "ok": true,
+   "detail": "typing,live"
+  },
+  {
+   "name": "[pixel-7] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "ok": true,
+   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+  },
+  {
+   "name": "[pixel-7] Tab from the tab list moves into the shown panel",
+   "ok": true,
+   "detail": "pane-dnf"
+  },
+  {
+   "name": "[pixel-7] install commands are the README's",
+   "ok": true,
+   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+  },
+  {
+   "name": "[pixel-7] embedded viewer loads the sample and verifies it",
+   "ok": true,
+   "detail": "Snapshot · verified"
+  },
+  {
+   "name": "[pixel-7] a file opened in the embedded viewer shows (verified blob)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] the viewer read the sample from ../snapshots/ (site root)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+  },
+  {
+   "name": "[pixel-7] no horizontal scroll after the viewer loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] zero requests off the site's origin and sub-path",
+   "ok": true,
+   "detail": "24 requests, all under http://127.0.0.1:8480/codeshow/"
+  },
+  {
+   "name": "[pixel-7] old link /#s=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[pixel-7] forwarded #s= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] old link /#live=… forwards to view/ and opens the viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/view/#live=abcdefghijklmnop"
+  },
+  {
+   "name": "[pixel-7] forwarded #live= link: no console errors, nothing off-site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] a page anchor (#install) is not forwarded",
+   "ok": true,
+   "detail": "http://127.0.0.1:8480/codeshow/#install"
+  },
+  {
+   "name": "[pixel-7] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
+   "ok": true,
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+  },
+  {
+   "name": "[extras] first Tab: the skip link, visible",
+   "ok": true,
+   "detail": "{\"cls\":\"skip\",\"top\":16,\"visible\":true}"
+  },
+  {
+   "name": "[extras] skip link moves to main",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[extras] keyboard focus is visible (outline on every focused control)",
+   "ok": true,
+   "detail": "A:solid:3px A:solid:3px BUTTON:solid:3px A:solid:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px"
+  },
+  {
+   "name": "[extras] tab order (desktop): 29 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "ok": true,
+   "detail": "skip brand A A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame frame A copy A A A A A A A A A A"
+  },
+  {
+   "name": "[extras] tab order (320 px): 28 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "ok": true,
+   "detail": "skip brand A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame frame A copy A A A A A A A A A A"
+  },
+  {
+   "name": "[extras] \"Load the viewer\" by keyboard: focus moves to the loaded viewer",
+   "ok": true,
+   "detail": "IFRAME"
+  },
+  {
+   "name": "[extras] terminal blocks and the Neovim mock: every text colour ≥ 4.5:1 on its background",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[extras] no absolute URL in what the page loads (11 resources: script, link, img, iframe, CSS url())",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[extras] axe-core WCAG 2.1 AA (desktop): no violations, colour contrast checked",
+   "ok": true,
+   "detail": "29 rules pass"
+  },
+  {
+   "name": "[extras] axe-core WCAG 2.1 AA (phone): no violations, colour contrast checked",
+   "ok": true,
+   "detail": "30 rules pass"
+  },
+  {
+   "name": "[extras] 320 px: no horizontal scroll anywhere (setup frames scroll inside their box)",
+   "ok": true,
+   "detail": "320/320"
+  },
+  {
+   "name": "[extras] 320 px, whole page scrolled (every lazy image, the demo): zero requests off the site, no console errors",
+   "ok": true,
+   "detail": "22 requests"
+  },
+  {
+   "name": "[extras] works under another sub-path (/pages-test/), demo verifies",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[extras] an old link pasted while on the page forwards too (hashchange)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8481/pages-test/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[extras] forwarding under another sub-path, from index.html",
+   "ok": true,
+   "detail": "http://127.0.0.1:8481/pages-test/view/#s=27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc"
+  },
+  {
+   "name": "[extras] /pages-test (no slash) → /pages-test/ like Pages",
+   "ok": true,
+   "detail": "http://127.0.0.1:8481/pages-test/"
+  },
+  {
+   "name": "[extras] a tampered sample blob is refused (Verification failed, content not shown)",
+   "ok": true,
+   "detail": " Verification failed: this file was not shown. file hash mismatch: expected c10b07b5f0a4bbea0e1edc9df4dc5fa613298b0a7a9b4042ca0151e868991a98, the content hashes to bf06a8129d02cd3fe950f5260e86d8cf65625540d59928b518c92f81e87c21a3"
+  },
+  {
+   "name": "[extras] a tampered sample manifest is refused",
+   "ok": true,
+   "detail": "\nSnapshot failed verificationThe manifest does not match the hash in the link, so nothing was shown.manifest hash mismatch: the link says 27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc, the content hashes to 780eb06ded6af9ccef740980722ee7d954dca39e20d266ce603a052075939ec2\n<p class=\"cs-noscript\">The codeshow viewer needs JavaScript.</p>\n\n\n"
+  },
+  {
+   "name": "[extras] landing forwarder == publish forwarder",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[extras] view/site.json == the one publish writes",
+   "ok": true,
+   "detail": "{\"mode\":\"static\",\"data\":\"../\"}\n"
+  },
+  {
+   "name": "[extras] landing page under 150 KB gzipped (viewer demo excluded)",
+   "ok": true,
+   "detail": "57.9 KB first load, 109.7 KB after scrolling"
+  }
+ ],
+ "measures": {
+  "desktop-chromium load event (ms, local)": 15,
+  "desktop-firefox load event (ms, local)": 100,
+  "desktop-webkit load event (ms, local)": 41,
+  "iphone-se load event (ms, local)": 42,
+  "iphone-13 load event (ms, local)": 41,
+  "pixel-7 load event (ms, local)": 14,
+  "axe desktop: rules passed": 29,
+  "axe phone: rules passed": 30,
+  "landing first load (gzip KB)": 57.9,
+  "landing after scrolling, all images (gzip KB)": 109.7,
+  "landing files": "index.html assets/fonts/manrope-latin-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-400-normal.woff2 assets/site-e176e6e038.css assets/site-452abb7f95.js assets/img/viewer-desktop.webp assets/img/viewer-phone.webp"
+ },
+ "shots": [
+  "landing-desktop-chromium-top.png",
+  "landing-desktop-chromium-demo.png",
+  "landing-desktop-chromium-setup.png",
+  "landing-desktop-chromium-full.png",
+  "landing-desktop-firefox-top.png",
+  "landing-desktop-firefox-demo.png",
+  "landing-desktop-firefox-setup.png",
+  "landing-desktop-webkit-top.png",
+  "landing-desktop-webkit-demo.png",
+  "landing-desktop-webkit-setup.png",
+  "landing-iphone-se-top.png",
+  "landing-iphone-se-demo.png",
+  "landing-iphone-se-setup.png",
+  "landing-iphone-se-full.png",
+  "landing-iphone-13-top.png",
+  "landing-iphone-13-demo.png",
+  "landing-iphone-13-setup.png",
+  "landing-pixel-7-top.png",
+  "landing-pixel-7-demo.png",
+  "landing-pixel-7-setup.png",
+  "landing-focus-tabs.png",
+  "landing-w320-top.png",
+  "landing-tampered-sample.png"
+ ]
+}

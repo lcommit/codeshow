@@ -1,0 +1,10 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+┃ Where is your server?
+┃ It serves the code to your viewers.
+┃ > A hosted server (someone runs it for you; sign in with your browser)
+┃   Your own server (you run `codeshow serve` somewhere)
+┃   Run one on this computer (only you can open the links)
+
+↑ up • ↓ down • / filter • enter select
+enter choose · esc back · ctrl+c quit

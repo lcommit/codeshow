@@ -1,0 +1,100 @@
+{
+ "result": {
+  "last_line": "// offline edit 30",
+  "session": "n6nptwh2jlgmyotlbcpc3lzzma",
+  "frozen_link": "http://127.0.0.1:7791/#s=4632bc04bd077d9c06c95d1731ee0f6123a6d6f18d9cf654109a8a410f84de1b",
+  "max_loop_gap_overall_ms": 19.259791,
+  "link": "http://127.0.0.1:7791/#live=n6nptwh2jlgmyotlbcpc3lzzma",
+  "catchup_ms": 694,
+  "steps": [
+   {
+    "max_gap_ms": 12.956,
+    "t": 2252938018,
+    "ms": 61,
+    "step": "initial-sync",
+    "files": 5,
+    "excluded": 6,
+    "link": "http://127.0.0.1:7791/#live=n6nptwh2jlgmyotlbcpc3lzzma"
+   },
+   {
+    "cursor": {
+     "line": 5,
+     "top": 1,
+     "bottom": 7,
+     "file": "main.go",
+     "col": 1
+    },
+    "t": 2252938093,
+    "step": "cursor-main"
+   },
+   {
+    "t": 2252938115,
+    "write_ms": 8.360292,
+    "step": "saved-main"
+   },
+   {
+    "cursor": {
+     "line": 2,
+     "top": 1,
+     "bottom": 3,
+     "file": "lib/util.go",
+     "col": 1
+    },
+    "t": 2252938190,
+    "step": "buffer-util"
+   },
+   {
+    "cursor": "none (excluded file not revealed)",
+    "t": 2252938263,
+    "step": "saved-env"
+   },
+   {
+    "t": 2252938268,
+    "step": "server-stopped"
+   },
+   {
+    "t": 2252968949,
+    "writes": 30,
+    "max_write_ms": 12.424875,
+    "max_loop_gap_ms": 19.259791,
+    "gaps_over_100ms": 0,
+    "last_error": "upload: Failed to connect to 127.0.0.1 port 7791 after 0 ms: Couldn't connect to server",
+    "state": "offline",
+    "queued": 2,
+    "step": "during-outage"
+   },
+   {
+    "t": 2252969290,
+    "step": "server-started"
+   },
+   {
+    "t": 2252969984,
+    "last_line": "// offline edit 30",
+    "step": "caught-up",
+    "ms": 694
+   },
+   {
+    "t": 2252969996,
+    "frozen": "http://127.0.0.1:7791/#s=4632bc04bd077d9c06c95d1731ee0f6123a6d6f18d9cf654109a8a410f84de1b",
+    "step": "ended"
+   }
+  ],
+  "ok": true,
+  "outage": {
+   "max_loop_gap_ms": 19.259791,
+   "gaps_over_100ms": 0,
+   "writes": 30,
+   "queued": 2,
+   "state": "offline",
+   "max_write_ms": 12.424875
+  }
+ },
+ "shared": [
+  ".gitignore",
+  "README.md",
+  "lib/util.go",
+  "main.go",
+  "new_untracked.go"
+ ],
+ "leaks": []
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- codeshow viewer: read-only, hash-verified view of a streamer's code. MIT; see LICENSES.txt. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<title>codeshow</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./{{DOCK_CSS}}" media="(min-width: 768px) and (min-height: 500px)">
+<link rel="stylesheet" href="./{{APP_CSS}}">
+<script type="module" src="./{{APP_JS}}"></script>
+{{PRELOAD}}
+</head>
+<body>
+<div id="app"><div class="cs-message" role="status"><h1>codeshow</h1><p>Loading…</p></div></div>
+<noscript><p class="cs-noscript">The codeshow viewer needs JavaScript.</p></noscript>
+</body>
+</html>

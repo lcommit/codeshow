@@ -1,0 +1,55 @@
+# Sample configuration for a hosted (multi-tenant) codeshow server. See docs/HOSTED.md.
+#   codeshow serve --config /etc/codeshow/server.toml
+# Unknown keys are an error, so a typo never silently turns a setting off.
+
+hosted      = true
+listen      = "127.0.0.1:7773"                 # behind a TLS reverse proxy
+data_dir    = "/var/lib/codeshow"
+public_url  = "https://codeshow.example.com/"  # required in hosted mode (OAuth redirects, email links)
+idle_end    = "12h"                            # freeze sessions idle this long
+max_files   = 20000                            # per project
+max_bytes   = 209715200                        # per project (200 MB)
+max_file_size = 1048576                        # per file (1 MB)
+
+[auth]
+# signup = true                  # default: open when a provider is configured
+session_ttl = "720h"             # browser sign-in lifetime
+admins = ["github-id:12345678"]   # made admin at sign-in: "github-id:<numeric id>" (curl https://api.github.com/users/LOGIN) or "email:ADDR"
+
+[auth.github]                    # https://github.com/settings/developers → New OAuth App
+client_id          = "Iv1.0123456789abcdef"
+client_secret_file = "/etc/codeshow/github-client-secret"   # or $CODESHOW_GITHUB_CLIENT_SECRET
+
+[auth.email]                     # magic links; leave out to disable
+from               = "codeshow <noreply@codeshow.example.com>"
+smtp_host          = "smtp.example.com"
+smtp_port          = 587         # 587 = STARTTLS, 465 = implicit TLS
+smtp_user          = "codeshow"
+smtp_password_file = "/etc/codeshow/smtp-password"          # or $CODESHOW_SMTP_PASSWORD
+# capture_dir = "/var/lib/codeshow/mail"   # write mails to files instead of sending (testing)
+link_ttl           = "15m"
+
+[limits]                         # 0 = default for hosted mode, -1 = unlimited
+storage_per_account = 524288000  # 500 MB of uploaded files per account
+live_sessions       = 3          # concurrent live sessions per account
+keys_per_account    = 20
+viewers_per_session = 300        # concurrent waiting viewers per live session
+key_rate            = 20         # requests/s per key (burst 10x)
+ip_rate             = 50         # API/live/snapshot requests/s per client IP (burst 20x)
+auth_per_hour       = 20         # sign-in / report attempts per client IP per hour
+signups_per_hour    = 30         # new accounts per hour, whole server
+trusted_proxies     = ["127.0.0.1/32", "::1/128"]   # whose X-Forwarded-For is believed: your reverse proxy
+
+[throwaway]                      # sessions deleted when they end (never frozen); 0 = default, -1 = unlimited
+anonymous                = false # true: people without an account may start them (POST /api/v1/throwaway)
+idle_timeout             = "30m" # deleted after this long without a push (keyed ones too)
+max_duration             = "12h" # deleted this long after it started (keyed ones too)
+sessions_per_ip_per_hour = 3     # anonymous sessions started per client address per hour
+concurrent_per_ip        = 1     # live anonymous sessions per client address
+max_files                = 2000  # per anonymous project
+max_bytes                = 20971520   # 20 MiB per anonymous project
+max_file_size            = 262144     # 256 KiB per file (anonymous)
+push_rate                = 5     # requests/s per anonymous session (burst 10x)
+max_viewers              = 100   # waiting viewers per anonymous session
+max_sessions             = 20    # live anonymous sessions, whole server
+max_total_bytes          = 524288000  # 500 MiB held by anonymous sessions, whole server

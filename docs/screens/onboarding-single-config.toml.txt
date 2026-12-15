@@ -1,0 +1,32 @@
+# codeshow settings. Written by "codeshow setup"; run it again to change anything
+# ("codeshow share" jumps to the projects, "codeshow login" to the key).
+# Your key is NOT in this file. It is in the "key" file next to it, readable only by you.
+
+# The codeshow server your code is shared to.
+server = "http://127.0.0.1:58884"
+
+# Colours of the setup screens: "dark" or "light" (never detected from the terminal).
+theme = "dark"
+
+# Keep a snapshot after the stream? true: when you stop, the session is frozen into a permanent
+# snapshot link. false: every session is a throwaway session, deleted from the server when you
+# stop (nothing kept). A project can override this with its own keep_snapshot line.
+keep_snapshot = true
+
+# Projects you share. Whatever you choose here, these never leave your computer:
+# .gitignored files, .git/, .env*, *.pem, *.key, id_*, secrets*, credentials*, and the rest of
+# ":help codeshow-exclusions"; files over 1 MB, binaries, symlinks, files with a private key.
+#
+#   only       share only these folders/files ([] = everything else in the project)
+#   exclude    never share these folders/files
+#   share      always share these (":Codeshow share" adds here; built-in rules still win)
+#   auto_start start sharing when screen capture starts (OBS, a screen share…) while
+#              Neovim is in this project; it never stops by itself mid-stream
+#   keep_snapshot (optional) overrides the global keep_snapshot for this project
+
+[[project]]
+path = "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/src/demo"
+only = ["src"]
+exclude = []
+share = []
+auto_start = false

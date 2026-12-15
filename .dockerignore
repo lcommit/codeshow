@@ -1,0 +1,4 @@
+.git
+docs/screens
+**/node_modules
+viewer/dist

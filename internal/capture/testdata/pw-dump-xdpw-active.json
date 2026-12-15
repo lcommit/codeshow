@@ -1,0 +1,7 @@
+[
+  {"id": 31, "type": "PipeWire:Interface:Node", "info": {"state": "suspended", "props": {"media.class": "Video/Source", "node.name": "v4l2_input.pci-0000_00_14.0-usb-0_1_1.0", "device.api": "v4l2", "object.path": "v4l2:/dev/video0"}}},
+  {"id": 58, "type": "PipeWire:Interface:Node", "info": {"state": "running", "props": {"media.class": "Video/Source", "node.name": "xdpw_stream", "application.name": "xdg-desktop-portal-wlr"}}},
+  {"id": 70, "type": "PipeWire:Interface:Node", "info": {"state": "running", "props": {"media.class": "Stream/Input/Video", "node.name": "obs", "application.name": "OBS Studio"}}},
+  {"id": 71, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 58, "input-node-id": 70, "state": "active"}},
+  {"id": 80, "type": "PipeWire:Interface:Node", "info": {"state": "running", "props": {"media.class": "Audio/Sink", "node.name": "alsa_output.pci"}}}
+]

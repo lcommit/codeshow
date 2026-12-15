@@ -1,0 +1,14 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Saved: 2 of 5 files in ~/src/demo are shared.
+
+What to share
+
+Projects you share. A project's own secrets (.env*, keys, …) and .gitignored files never
+leave your computer, whatever you pick. Your home folder and filesystem roots are refused.
+
+ › 1. ~/src/demo — only src
+   2. + Add another project folder…
+   3. Continue
+
+enter choose · esc back · ctrl+c quit

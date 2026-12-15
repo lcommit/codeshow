@@ -1,0 +1,26 @@
+# Caddy for a codeshow server that also serves the landing page and the installer
+# (the code.latecommit.com deployment; replace the host name for another one):
+#   /                    landing page (CODESHOW_SITE_CONFIG=deploy/site/code.latecommit.com.json scripts/build-site.sh)
+#   /install.sh, /dl/    installer and packages (scripts/render-installer.sh, scripts/package.sh)
+#   /session/            the codeshow viewer, live sessions and snapshots (prefix stripped)
+#   /api/, /healthz      the API Neovim talks to: the server address stays https://code.latecommit.com
+# codeshow runs with --public-url https://code.latecommit.com/session/ and home_url = the landing page.
+code.latecommit.com {
+	encode zstd gzip
+	redir /session /session/ 308
+	handle_path /session/* {
+		reverse_proxy 127.0.0.1:7773 {
+			flush_interval -1
+		}
+	}
+	@codeshow path /api/* /healthz /abuse /terms /discord /discord/*
+	handle @codeshow {
+		reverse_proxy 127.0.0.1:7773 {
+			flush_interval -1
+		}
+	}
+	handle {
+		root * /srv/codeshow/site
+		file_server
+	}
+}

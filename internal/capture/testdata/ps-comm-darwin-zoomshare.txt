@@ -1,0 +1,2 @@
+ 2600 /Applications/zoom.us.app/Contents/MacOS/zoom.us
+ 2601 /Applications/zoom.us.app/Contents/Frameworks/cpthost.app/Contents/MacOS/CptHost

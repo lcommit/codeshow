@@ -1,0 +1,413 @@
+{
+  "when": "2026-12-15T16:19:43.750Z",
+  "mode": "hosted",
+  "passed": 75,
+  "failed": 0,
+  "measures": {
+    "initial_sync_ms": 199,
+    "outage": {
+      "ms": 30000,
+      "writes": 41,
+      "max_write_ms": 8.38,
+      "max_rpc_roundtrip_ms": 44.4,
+      "max_event_loop_gap_ms": 16.1,
+      "gaps_over_100ms": 0,
+      "state": "offline",
+      "queued": 2,
+      "last_error": "upload: HTTP 502"
+    },
+    "catchup_ms": 4920,
+    "viewer_recovered_ms": 5075
+  },
+  "evidence": {
+    "captured_mail": "From: codeshow <noreply@example.test>\r\nTo: bob@example.test\r\nSubject: Your codeshow sign-in link\r\nDate: Tue, 15 Dec 2026 16:19:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nAuto-Submitted: auto-generated\r\n\r\nSign in to codeshow at 127.0.0.1:8466:\r\n\r\nhttp://127.0.0.1:8466/codeshow/auth/email/verify?token=<redacted>\r\n\r\nThis link works once and expires in 15m0s.\r\nIf you did not ask for it, ignore this email.\r\n",
+    "isolation_api": {
+      "PUT api/v1/sessions/<A>/cursor": 404,
+      "PUT api/v1/sessions/<A>/manifest": 404,
+      "PATCH api/v1/sessions/<A>/manifest": 404,
+      "POST api/v1/sessions/<A>/end": 404
+    },
+    "revoked_key": {
+      "notify": "codeshow: the server rejected key cs_live_gnq7b6…… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start.",
+      "status": "codeshow: unauthorized, queued 2\n  folder:    /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-e2e-hosted-GWOlCG/project-bravo\n  server:    http://127.0.0.1:8466/codeshow   key: cs_live_gnq7b6…\n  link:      http://127.0.0.1:8466/codeshow/#live=mwcjxqgczdcczmqjjfp2ejbqke\n  files:     5 shared, 6 excluded\n  last push: 2s ago\n  error:     key cs_live_gnq7b6… rejected: key has been revoked\n  not shared: .env (name matches .env*), certs/server.key (name matches *.key), id_ed25519 (name matches id_*), notes.txt (contains a private key), secrets.yaml (name matches secrets*), tool.bin (binary)"
+    },
+    "admin_users": "ID  NAME   IDENTITY          ROLE   STATUS  CREATED     KEYS  SESSIONS  LIVE  STORAGE  QUOTA\n1   admin  -                 admin  active  2026-12-15  1     0         0     0B       default\n2   alice  github:alice      user   active  2026-12-15  1     1         0     6.6KB    default\n3   bob    bob@example.test  user   active  2026-12-15  0     1         1     1.9KB    default"
+  },
+  "results": [
+    {
+      "name": "server starts",
+      "ok": true,
+      "detail": "hosted"
+    },
+    {
+      "name": "[alice] viewer root without a link redirects to the hosted home page",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/home"
+    },
+    {
+      "name": "[alice] GitHub OAuth sign-up lands on the dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[alice-laptop] key created in the dashboard and shown once",
+      "ok": true,
+      "detail": "cs_live_xtyviy…"
+    },
+    {
+      "name": "[alice-laptop] dashboard lists the key by prefix only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[bob@example.test] magic-link email captured to a file",
+      "ok": true,
+      "detail": "From: codeshow <noreply@example.test> | To: bob@example.test | Subject: Your codeshow sign-in link"
+    },
+    {
+      "name": "[bob@example.test] magic-link sign-up lands on the dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[bob@example.test] a used magic link is refused",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/signin?e=link"
+    },
+    {
+      "name": "[bob-laptop] key created in the dashboard and shown once",
+      "ok": true,
+      "detail": "cs_live_gnq7b6…"
+    },
+    {
+      "name": "[bob-laptop] dashboard lists the key by prefix only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fake GitHub saw the full OAuth round trip",
+      "ok": true,
+      "detail": "GET /login/oauth/authorize, POST /login/oauth/authorize, POST /login/oauth/access_token, GET /user"
+    },
+    {
+      "name": "A: :Codeshow start uploads the project",
+      "ok": true,
+      "detail": "189 ms"
+    },
+    {
+      "name": "A: live link is under the public sub-path",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/#live=z752gzum3lug7y5g36r7bu2ppq"
+    },
+    {
+      "name": "A: excluded files counted, not shared",
+      "ok": true,
+      "detail": "files 5, excluded 6"
+    },
+    {
+      "name": "viewer: live viewer loads from the /codeshow/ sub-path",
+      "ok": true,
+      "detail": "81 ms"
+    },
+    {
+      "name": "viewer: explorer shows exactly the shared top-level entries",
+      "ok": true,
+      "detail": "lib, .gitignore, main.go, new_untracked.go, README.md"
+    },
+    {
+      "name": "viewer: follow mode opens the file Neovim is on",
+      "ok": true,
+      "detail": "main.go"
+    },
+    {
+      "name": "viewer: follow mode mirrors Neovim's scroll position",
+      "ok": true,
+      "detail": "\tfmt.Println(\"alpha line 24\")"
+    },
+    {
+      "name": "viewer: header shows LIVE · Following",
+      "ok": true,
+      "detail": "project-alpha LIVE Following Report Terms "
+    },
+    {
+      "name": "viewer: header has the Report link (from site.json)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: edit + :w reaches the viewer",
+      "ok": true,
+      "detail": ":w took 10.0 ms"
+    },
+    {
+      "name": "A: buffer change is followed by the viewer",
+      "ok": true,
+      "detail": "util.go"
+    },
+    {
+      "name": "A: cursor in an excluded file is not revealed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer: .env.local never appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer: toggle switches to Browsing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer: Browsing stops auto-jumps",
+      "ok": true,
+      "detail": "README.md"
+    },
+    {
+      "name": "viewer: open file refreshes while Browsing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer: one click resumes Following and jumps to Neovim's file",
+      "ok": true,
+      "detail": "main.go"
+    },
+    {
+      "name": "B: second streamer goes live",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "isolation: B's key gets 404 on every write to A's session",
+      "ok": true,
+      "detail": "{\"PUT api/v1/sessions/<A>/cursor\":404,\"PUT api/v1/sessions/<A>/manifest\":404,\"PATCH api/v1/sessions/<A>/manifest\":404,\"POST api/v1/sessions/<A>/end\":404}"
+    },
+    {
+      "name": "isolation: B's session list does not include A's session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "isolation: B cannot probe whether A uploaded some content (no dedup oracle)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "isolation: B cannot reference A's file in its own snapshot without uploading it",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "isolation: B's dashboard shows B's session and nothing of A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "isolation: B's signed-in browser cannot revoke A's key or delete A's session",
+      "ok": true,
+      "detail": "404 404"
+    },
+    {
+      "name": "isolation: A unaffected (key works, session live)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revoked key: the plugin notices on the next push",
+      "ok": true,
+      "detail": "1081 ms; state unauthorized"
+    },
+    {
+      "name": "revoked key: the message is clear (names the key prefix and the reason)",
+      "ok": true,
+      "detail": "codeshow: the server rejected key cs_live_gnq7b6… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start."
+    },
+    {
+      "name": ":Codeshow status shows \"unauthorized\" and the reason",
+      "ok": true,
+      "detail": "codeshow: unauthorized, queued 2 /   error:     key cs_live_gnq7b6… rejected: key has been revoked"
+    },
+    {
+      "name": "revoked key: the post-revoke edit never reached the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revoked key: Neovim kept working (:w fast)",
+      "ok": true,
+      "detail": "6.7 ms"
+    },
+    {
+      "name": "viewer: shows reconnecting while the server is down",
+      "ok": true,
+      "detail": "project-alpha Reconnecting… Following Report Terms Connection lost. Reconnecting"
+    },
+    {
+      "name": "outage: plugin state is \"offline\" with changes queued",
+      "ok": true,
+      "detail": "queued 2 after 41 saves"
+    },
+    {
+      "name": "outage: :w never blocked",
+      "ok": true,
+      "detail": "max 8.4 ms over 41 writes"
+    },
+    {
+      "name": "outage: Neovim's event loop never stalled",
+      "ok": true,
+      "detail": "max gap 16.1 ms"
+    },
+    {
+      "name": "outage: Neovim answered RPC promptly the whole time",
+      "ok": true,
+      "detail": "max round trip 44 ms (includes spawning the client)"
+    },
+    {
+      "name": "outage: plugin catches up after the server returns (default max_backoff 10 s)",
+      "ok": true,
+      "detail": "4.9 s"
+    },
+    {
+      "name": "outage: the viewer gets the last offline edit",
+      "ok": true,
+      "detail": "// offline edit 41 8fe272"
+    },
+    {
+      "name": "A: :Codeshow stop freezes the session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "frozen link is under the sub-path",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/#s=9265772deaacdefeaffaafd324871d58431834942e6790b1b0d819918239f4fd"
+    },
+    {
+      "name": "viewer: open tab switches to the frozen URL",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/#s=9265772deaacdefeaffaafd324871d58431834942e6790b1b0d819918239f4fd"
+    },
+    {
+      "name": "viewer: frozen snapshot verified in the browser",
+      "ok": true,
+      "detail": "project-alpha Ended · verified Report Terms The stream has ended. This is its frozen snapshot."
+    },
+    {
+      "name": "frozen snapshot shows the last offline edit in the viewer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "frozen URL hash check: sha256(manifest) equals the id in the link",
+      "ok": true,
+      "detail": "9265772deaacdefe"
+    },
+    {
+      "name": "frozen manifest has exactly the shared files",
+      "ok": true,
+      "detail": ".gitignore, README.md, lib/util.go, main.go, new_untracked.go"
+    },
+    {
+      "name": "every frozen blob matches its sha256",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "frozen main.go has the online edit and the last offline edit",
+      "ok": true,
+      "detail": "// offline edit 41 8fe272"
+    },
+    {
+      "name": "a link with a wrong hash is refused with a clear page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a late visitor to the live link lands on the frozen snapshot",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/#s=9265772deaacdefeaffaafd324871d58431834942e6790b1b0d819918239f4fd"
+    },
+    {
+      "name": "abuse: anyone can file a report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin CLI: login-link prints a one-time sign-in URL",
+      "ok": true,
+      "detail": "http://127.0.0.1:8466/codeshow/auth/email/verify?token=<redacted>"
+    },
+    {
+      "name": "admin web: lists both accounts and the open report",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "takedown: the frozen link shows \"taken down\" (HTTP 451)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "takedown: the owner sees it in the dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin CLI: users lists both accounts with usage",
+      "ok": true,
+      "detail": "4 lines"
+    },
+    {
+      "name": "admin CLI: restore brings the snapshot back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "account deletion: B's live link is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "account deletion: B's key is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "account deletion: A's frozen snapshot still works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Neovim A (idle) has no key file on disk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Neovim A killed with SIGKILL leaves no key file behind",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no secret content anywhere in the server data dir (15 markers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server log never contains a key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewer: no unexpected console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no requests to any host but 127.0.0.1",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

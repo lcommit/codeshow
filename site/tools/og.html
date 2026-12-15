@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source of site/src/img/og.png (1200×630) and apple-touch-icon.png: node site/tools/og.mjs -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Manrope; src: url("../src/fonts/manrope-latin-wght-normal.woff2"); font-weight: 200 800; }
+@font-face { font-family: JBM; src: url("../src/fonts/jetbrains-mono-latin-400-normal.woff2"); }
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; background: #061229; color: #e8f0ff; font-family: Manrope; position: relative; }
+.glow { position: absolute; inset: 0; background: radial-gradient(520px 320px at 12% 10%, rgba(47,140,255,.45), transparent 70%), radial-gradient(520px 300px at 95% 90%, rgba(92,200,255,.28), transparent 70%); }
+.grid { position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(rgba(92,200,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(92,200,255,.08) 1px, transparent 1px); background-size: 40px 40px; -webkit-mask-image: radial-gradient(ellipse at 30% 30%, #000 30%, transparent 80%); }
+.text { position: absolute; left: 72px; top: 70px; width: 560px; }
+.brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
+.brand svg { width: 52px; height: 52px; }
+h1 { font-size: 64px; line-height: 1.05; letter-spacing: -.04em; margin: 46px 0 22px; font-weight: 800; }
+h1 span { background: linear-gradient(92deg, #7fd3ff, #2f8cff 60%, #8fb4ff); -webkit-background-clip: text; color: transparent; }
+p { font-size: 25px; color: #c3d2f0; margin: 0; line-height: 1.4; }
+.term { position: absolute; left: 72px; bottom: 64px; font: 20px JBM; background: #040b1c; border: 1px solid #21417f; border-radius: 12px; padding: 14px 20px; color: #e8f0ff; }
+.term b { color: #5cc8ff; font-weight: 400; }
+.term i { color: #5be3a4; font-style: normal; }
+.shot { position: absolute; right: -40px; top: 80px; width: 560px; border-radius: 14px; border: 1px solid #21417f; box-shadow: 0 30px 80px -20px #000; overflow: hidden; }
+.shot img { display: block; width: 100%; }
+body.icon { width: 180px; height: 180px; background: transparent; }
+body.icon > :not(.only) { display: none; }
+.only { display: none; }
+body.icon .only { display: block; width: 180px; height: 180px; }
+</style></head>
+<body>
+<div class="glow"></div><div class="grid"></div>
+<div class="text">
+	<div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d2a5c"/><path d="M8 11l5 5-5 5" fill="none" stroke="#5cc8ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="19" width="9" height="2.6" rx="1.3" fill="#e8f0ff"/><circle cx="24" cy="9" r="2.4" fill="#2f8cff"/></svg>codeshow</div>
+	<h1>Let your stream <span>browse your code</span>.</h1>
+	<p>Live and read-only from Neovim. Secret files stay home; a known token needs your OK.</p>
+</div>
+<div class="term">:Codeshow start <b>→ live</b> <i>✓ link copied</i></div>
+<div class="shot"><img src="../src/img/viewer-desktop.webp" alt=""></div>
+<svg class="only" viewBox="0 0 32 32"><rect width="32" height="32" fill="#0d2a5c"/><path d="M8 11l5 5-5 5" fill="none" stroke="#5cc8ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="19" width="9" height="2.6" rx="1.3" fill="#e8f0ff"/><circle cx="24" cy="9" r="2.4" fill="#2f8cff"/></svg>
+</body></html>

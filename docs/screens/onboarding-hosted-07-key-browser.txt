@@ -1,0 +1,24 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ http://127.0.0.1:58926 is a codeshow server (hosted mode, version dev)
+
+Your access key
+
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ⚠ Screen-sharing caution: if you are live, recording or sharing your screen, stop before you   │
+│ go on.                                                                                         │
+│ Setup handles your access key. It is never displayed, but your screen should not be on air     │
+│ while you set up.                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+Waiting for your browser …
+
+Approve "Create a key for codeshow" there (sign in first if asked).
+The key comes straight back to this program; it is never shown, in the browser or here.
+
+If no browser opened, open this address yourself:
+http://127.0.0.1:58933/go/WzdAFWG9NFRE
+
+Esc to cancel.
+
+enter choose · esc back · ctrl+c quit

@@ -1,0 +1,7 @@
+    1 /sbin/launchd
+  512 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+ 1750 /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/MacOS/Docker Desktop
+ 2211 /Applications/OBS.app/Contents/MacOS/OBS
+ 2301 /Applications/Discord.app/Contents/MacOS/Discord
+ 2410 /usr/sbin/screencapture
+ 2555 /opt/homebrew/bin/nvim

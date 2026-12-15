@@ -1,0 +1,17 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Key cs_live_76… checked and saved in ~/.config/codeshow/key (only you can read it).
+
+Keep a snapshot after the stream?
+
+Yes: when you stop (:Codeshow stop), the session is frozen into a snapshot whose link keeps
+working, so viewers can come back to the code later.
+No: every session is throwaway: live during the stream, deleted from the server when you
+stop. Nothing is kept. (:Codeshow start --throwaway does this for one session.)
+
+Now: keep a snapshot. A project can differ: "What to share" → the project.
+
+ › 1. Yes: when I stop, the session becomes a frozen snapshot whose link keeps working
+   2. No: always throwaway (deleted from the server when I stop; nothing is kept)
+
+enter choose · esc back · ctrl+c quit

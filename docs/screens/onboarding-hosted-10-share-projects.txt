@@ -1,0 +1,16 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Keep a snapshot after the stream: yes (a frozen snapshot link when you stop)
+
+What to share
+
+Projects you share. A project's own secrets (.env*, keys, …) and .gitignored files never
+leave your computer, whatever you pick. Your home folder and filesystem roots are refused.
+
+No projects yet. Without one, :Codeshow start shares the git project you are in.
+
+ › 1. + Add this project (/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-123150
+   2. + Add another project folder…
+   3. Continue
+
+enter choose · esc back · ctrl+c quit

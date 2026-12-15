@@ -1,0 +1,12 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+Hook codeshow into Neovim
+
+Added the line to ~/.config/cs-onboard/init.lua.
+
+✓ Neovim loads codeshow (/tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua)
+  config: ~/.config/cs-onboard
+
+ › 1. Continue
+
+enter choose · esc back · ctrl+c quit

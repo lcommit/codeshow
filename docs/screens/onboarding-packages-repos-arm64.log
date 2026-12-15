@@ -1,0 +1,34 @@
+=================== apt repository (debian:trixie, arm64)
+apt repository updated in /repo (serve it as is).
+/repo/codeshow-archive-keyring.gpg
+/repo/dists/stable/InRelease
+/repo/dists/stable/Release
+/repo/dists/stable/Release.gpg
+/repo/dists/stable/main/binary-amd64/Packages
+/repo/dists/stable/main/binary-amd64/Packages.gz
+/repo/dists/stable/main/binary-arm64/Packages
+/repo/dists/stable/main/binary-arm64/Packages.gz
+/repo/pool/main/c/codeshow/codeshow_0.1.0~dev.6d01b20.dirty_amd64.deb
+/repo/pool/main/c/codeshow/codeshow_0.1.0~dev.6d01b20.dirty_arm64.deb
+codeshow:
+  Installed: (none)
+  Candidate: 0.1.0~dev.6d01b20.dirty
+  Version table:
+      codeshow setup
+codeshow 0.1.0-dev.6d01b20.dirty
+--- tampered Release must be refused
+tampered repository refused
+=================== Copr spec (fedora:latest, aarch64)
+Package "shadow-utils-2:4.20.0-2.fc45.aarch64" is already installed.
+
+Wrote: /root/rpmbuild/SRPMS/codeshow-0.1.0~dev.6d01b20.dirty-1.fc45.src.rpm
+    0 unsupported format, 0 errors
+    considered 12 files, read 0 files, linked 0 files, 0 errors
+Wrote: /root/rpmbuild/RPMS/aarch64/codeshow-0.1.0~dev.6d01b20.dirty-1.fc45.aarch64.rpm
+/usr/bin/codeshow
+/usr/share/nvim/site/pack/codeshow/start/codeshow/plugin/codeshow.lua
+>>>       codeshow setup
+Codeshow command: 2
+codeshow 0.1.0-dev.6d01b20.dirty
+setup line       absent
+loaded           yes, from /usr/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua

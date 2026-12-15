@@ -1,0 +1,22 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+codeshow setup
+
+codeshow lets the people watching your stream browse the code you have open in Neovim: read-
+only, in their browser, following your cursor. When you stop, the session becomes a frozen
+snapshot whose link keeps working, or, if you choose throwaway sessions, is deleted.
+
+About a minute: Neovim, your server, your key, and what to share. Run codeshow setup again any
+time to change something (codeshow share for projects, codeshow login for the key).
+
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ⚠ Screen-sharing caution: if you are live, recording or sharing your screen, stop before you   │
+│ go on.                                                                                         │
+│ Setup handles your access key. It is never displayed, but your screen should not be on air     │
+│ while you set up.                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+ › 1. Continue
+   2. Quit
+
+enter choose · esc back · ctrl+c quit

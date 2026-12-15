@@ -1,0 +1,110 @@
+#!/bin/sh
+# codeshow installer, served by a codeshow server (packaging/install.sh.in, rendered by
+# scripts/render-installer.sh). Run it with:
+#
+#   curl -fsSL @SERVER@install.sh | sh
+#
+# - Fedora (dnf): installs the .rpm.  Ubuntu/Debian (apt): installs the .deb.
+#   Both put the program in /usr/bin and the Neovim plugin where Neovim finds it by itself.
+# - macOS: the program in $(brew --prefix)/bin (or /usr/local/bin) and the plugin in
+#   …/share/nvim/site/pack/codeshow/start/codeshow, the same layout as the Homebrew formula;
+#   `codeshow setup` then adds the one line Neovim needs (it asks first).
+# Every download is checked against SHA256SUMS before anything is installed.
+# Nothing in your home folder is touched. Remove it again with:
+#   Fedora: sudo dnf remove codeshow      Ubuntu/Debian: sudo apt remove codeshow
+#   macOS:  rm "$(command -v codeshow)" and the share/nvim/site/pack/codeshow folder next to it
+set -eu
+
+VERSION="@VERSION@"
+BASE="${CODESHOW_DOWNLOADS:-@BASE@}"
+SERVER="@SERVER@"
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'codeshow install: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+as_root() {
+	if [ "$(id -u)" = 0 ]; then "$@"
+	elif have sudo; then sudo "$@"
+	else die "needs root for: $* (sudo not found)"
+	fi
+}
+
+have curl || die "needs curl"
+case "$(uname -m)" in
+	x86_64 | amd64) deb=amd64 rpm=x86_64 go=amd64 ;;
+	arm64 | aarch64) deb=arm64 rpm=aarch64 go=arm64 ;;
+	*) die "unsupported processor: $(uname -m)" ;;
+esac
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT INT TERM
+chmod 755 "$tmp" # apt reads the .deb as its own user
+
+fetch() {
+	curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/$1" "$BASE/$1" || die "could not download $BASE/$1"
+}
+verify() {
+	want=$(awk -v f="$1" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
+	[ -n "$want" ] || die "no checksum listed for $1"
+	if have sha256sum; then got=$(sha256sum "$tmp/$1" | cut -d' ' -f1)
+	else got=$(shasum -a 256 "$tmp/$1" | cut -d' ' -f1)
+	fi
+	[ "$got" = "$want" ] || die "checksum mismatch for $1: refusing to install it"
+	chmod 644 "$tmp/$1"
+}
+get() { fetch "$1" && verify "$1"; }
+
+say "codeshow $VERSION"
+fetch SHA256SUMS
+
+case "$(uname -s)" in
+Linux)
+	if have dnf; then
+		f="codeshow-$VERSION-1.$rpm.rpm"
+		get "$f"
+		say "Installing $f with dnf (asks for your password)…"
+		as_root dnf install -y "$tmp/$f"
+	elif have apt-get; then
+		f="codeshow_${VERSION}_$deb.deb"
+		get "$f"
+		say "Installing $f with apt (asks for your password)…"
+		as_root apt-get install -y "$tmp/$f"
+	else
+		die "this installer knows dnf (Fedora) and apt (Ubuntu, Debian); neither was found"
+	fi
+	;;
+Darwin)
+	f="codeshow-$VERSION-darwin-$go.tar.gz"
+	get "$f"
+	mkdir "$tmp/x"
+	tar -xzf "$tmp/$f" -C "$tmp/x" --strip-components 1
+	[ -x "$tmp/x/bin/codeshow" ] && [ -d "$tmp/x/share/nvim/site/pack/codeshow/start/codeshow" ] || die "$f is not laid out as expected"
+	prefix="${CODESHOW_PREFIX:-}"
+	if [ -z "$prefix" ]; then
+		if have brew; then prefix=$(brew --prefix); else prefix=/usr/local; fi
+	fi
+	run=""
+	mkdir -p "$prefix/bin" "$prefix/share/nvim/site/pack/codeshow/start" 2>/dev/null || true
+	if [ ! -w "$prefix/bin" ] || [ ! -w "$prefix/share/nvim/site/pack/codeshow/start" ]; then
+		say "Installing into $prefix (asks for your password)…"
+		run=as_root
+	fi
+	$run mkdir -p "$prefix/bin" "$prefix/share/nvim/site/pack/codeshow/start"
+	$run install -m 755 "$tmp/x/bin/codeshow" "$prefix/bin/codeshow"
+	$run rm -rf "$prefix/share/nvim/site/pack/codeshow/start/codeshow"
+	$run cp -R "$tmp/x/share/nvim/site/pack/codeshow/start/codeshow" "$prefix/share/nvim/site/pack/codeshow/start/codeshow"
+	case ":$PATH:" in *":$prefix/bin:"*) ;; *) say "Note: $prefix/bin is not on your PATH." ;; esac
+	;;
+*)
+	die "unsupported system: $(uname -s) (macOS, Fedora, Ubuntu and Debian are supported)"
+	;;
+esac
+
+say ""
+say "Installed: $(command -v codeshow 2>/dev/null || echo codeshow) ($VERSION)"
+say ""
+say "Next, if you are live or sharing your screen, stop first. Then run:"
+say ""
+say "  codeshow setup"
+say ""
+say "Your server is $SERVER. Setup asks for it, then for your key (never shown on screen)."

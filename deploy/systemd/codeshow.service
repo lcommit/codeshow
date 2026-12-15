@@ -1,0 +1,33 @@
+# Sample systemd unit for a self-hosted codeshow server.
+#   sudo useradd --system --home /var/lib/codeshow --create-home codeshow
+#   sudo install -m 755 codeshow /usr/local/bin/codeshow      (built with -tags embedviewer)
+#   sudo install -m 644 codeshow.service /etc/systemd/system/ && sudo systemctl enable --now codeshow
+#   sudo cat /var/lib/codeshow/initial-key      # the first admin key; then delete the file
+# Put TLS in front of it (Caddy, nginx, a tunnel); codeshow itself speaks plain HTTP.
+[Unit]
+Description=codeshow server (live code viewer for streams)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=codeshow
+Group=codeshow
+ExecStart=/usr/local/bin/codeshow serve --data /var/lib/codeshow --listen 127.0.0.1:7773 --public-url https://codeshow.example.com/
+Restart=on-failure
+RestartSec=5
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/codeshow
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

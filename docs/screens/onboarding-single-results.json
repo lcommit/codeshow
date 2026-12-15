@@ -1,0 +1,133 @@
+{
+  "bin": "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/build/codeshow",
+  "checks": [
+    {
+      "name": "single-user server wrote its first key to a file (not a terminal)",
+      "ok": true
+    },
+    {
+      "name": "before setup: `codeshow setup --check` says Neovim does not load codeshow yet",
+      "ok": true,
+      "detail": "neovim           /opt/homebrew/bin/nvim\nconfig           /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/.config/cs-onboard/init.lua (does not exist)\nplugin manager   none detected\npackaged plugin  /tmp/cst/site/pack/codeshow/start/codeshow\nsetup line       absent\nloaded           NO: run `codeshow setup` to connect Neovim"
+    },
+    {
+      "name": "codeshow setup exits cleanly",
+      "ok": true,
+      "detail": "\u003cnil\u003e"
+    },
+    {
+      "name": "setup sent no terminal queries (OSC 11, DA, DSR …) in the whole pty byte stream",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "the key never appeared in the pty byte stream (not even 4 characters past its prefix)",
+      "ok": true,
+      "detail": "22773 bytes checked"
+    },
+    {
+      "name": "the key is in none of the dumped frames",
+      "ok": true
+    },
+    {
+      "name": "config.toml has the server and the project, only src/, auto_start off, and no key",
+      "ok": true,
+      "detail": "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/.config/codeshow/config.toml"
+    },
+    {
+      "name": "key file is 0600",
+      "ok": true
+    },
+    {
+      "name": "init.lua of the scratch NVIM_APPNAME has the one setup line",
+      "ok": true,
+      "detail": "if (vim.uv or vim.loop).fs_stat(\"/tmp/cst/site\") then vim.opt.packpath:append(\"/tmp/cst/site\") end -- codeshow: added by \"codeshow setup\" (delete this line to undo)"
+    },
+    {
+      "name": "the default nvim config was not created or touched",
+      "ok": true
+    },
+    {
+      "name": "after setup: `codeshow setup --check` says Neovim loads codeshow from the packaged plugin",
+      "ok": true,
+      "detail": "neovim           /opt/homebrew/bin/nvim\nconfig           /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/.config/cs-onboard/init.lua\nplugin manager   none detected\npackaged plugin  /tmp/cst/site/pack/codeshow/start/codeshow\nsetup line       present\nloaded           yes, from /tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua"
+    },
+    {
+      "name": "setup's \"Try it\" session was deleted again",
+      "ok": true,
+      "detail": "0 sessions"
+    },
+    {
+      "name": "headless Neovim scenario (start → edit → private file → :Codeshow share → offline queue → stop)",
+      "ok": true,
+      "detail": "\u003cnil\u003e"
+    },
+    {
+      "name": "Neovim loaded the plugin from the packaged location, not from the repo",
+      "ok": true,
+      "detail": "/tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua"
+    },
+    {
+      "name": "in the unshared file: cursor is {private:true} only, and Neovim hinted ':Codeshow share'",
+      "ok": true,
+      "detail": "map[private:true] codeshow: not shared — :Codeshow share to share it"
+    },
+    {
+      "name": "server unreachable: statusline shows the queue, :w did not block",
+      "ok": true,
+      "detail": "◌ queued 1 write 10.9 ms"
+    },
+    {
+      "name": "before :Codeshow share, NO request carried the private file's name, folder or content",
+      "ok": true,
+      "detail": "[] 21 requests checked"
+    },
+    {
+      "name": "while in the private file the cursor updates were exactly {\"private\":true}",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "after :Codeshow share its content was uploaded",
+      "ok": true
+    },
+    {
+      "name": ".env (name and content) never reached the server",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "the key never appeared in any request path or body (only in the Authorization header)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "offline: requests failed while the server was unreachable, and the queued save arrived after",
+      "ok": true,
+      "detail": "2 refused"
+    }
+  ],
+  "date": "2026-12-14T14:06:22-06:00",
+  "frames": [
+    "onboarding-single-01-welcome.txt",
+    "onboarding-single-02-neovim-before.txt",
+    "onboarding-single-03-neovim-after.txt",
+    "onboarding-single-04-server.txt",
+    "onboarding-single-05-server-address.txt",
+    "onboarding-single-06-key-methods.txt",
+    "onboarding-single-07-key-pasted.txt",
+    "onboarding-single-08-key-saved.txt",
+    "onboarding-single-09-keep-snapshot.txt",
+    "onboarding-single-10-share-projects.txt",
+    "onboarding-single-11-share-tree.txt",
+    "onboarding-single-12-share-tree-only-src.txt",
+    "onboarding-single-13-share-autostart.txt",
+    "onboarding-single-14-share-done.txt",
+    "onboarding-single-15-share-home-refused.txt",
+    "onboarding-single-16-summary.txt",
+    "onboarding-single-17-summary-tried.txt"
+  ],
+  "mode": "single",
+  "passed": 22,
+  "total": 22
+}

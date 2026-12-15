@@ -1,0 +1,7 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+┃ Server address
+┃ > http://127.0.0.1:58926
+
+shift+tab back • enter submit
+enter choose · esc back · ctrl+c quit

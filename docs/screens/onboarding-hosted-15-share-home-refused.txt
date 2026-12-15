@@ -1,0 +1,11 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Saved: 2 of 5 files in ~/src/demo are shared.
+
+┃ Project folder
+┃ A project folder (its git root is used). Never your home folder or a filesystem root.
+┃ > /var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-1231506703/home
+
+ * that is your home folder (or above it), which holds dotfiles, shell history and tokens;
+pick a project folder inside it
+enter choose · esc back · ctrl+c quit

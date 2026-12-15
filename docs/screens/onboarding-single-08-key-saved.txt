@@ -1,0 +1,16 @@
+codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
+
+✓ Key cs_live_76… checked and saved in ~/.config/codeshow/key (only you can read it).
+
+Your access key
+
+╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ ⚠ Screen-sharing caution: if you are live, recording or sharing your screen, stop before you   │
+│ go on.                                                                                         │
+│ Setup handles your access key. It is never displayed, but your screen should not be on air     │
+│ while you set up.                                                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+ › 1. Continue
+
+enter choose · esc back · ctrl+c quit

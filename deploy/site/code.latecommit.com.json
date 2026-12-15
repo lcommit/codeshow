@@ -1,0 +1,8 @@
+{
+  "repo": "https://github.com/lcommit/codeshow",
+  "branch": "main",
+  "siteUrl": "https://code.latecommit.com/",
+  "sampleTime": "2026-12-14T18:00:00Z",
+  "forwardTo": "session/",
+  "installCmd": "curl -fsSL https://code.latecommit.com/install.sh | sh"
+}

@@ -1,0 +1,57 @@
+$ brew install codeshow-local/test/codeshow
+==> Trusted formula codeshow-local/test/codeshow
+==> Fetching downloads for: codeshow
+✔︎ Formula codeshow (0.1.0-dev.6d01b20.dirty)
+==> Installing codeshow from codeshow-local/test
+🍺  /opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty: 17 files, 82.7MB, built in 1 second
+==> Caveats
+==> codeshow
+Next, run:
+
+  codeshow setup
+
+It connects Neovim (adds one line to your init.lua, after showing it to you
+and making a backup), asks where your server is, signs you in without ever
+showing your key, and lets you pick what to share. Then in Neovim:
+
+  :Codeshow start
+
+If you are live or sharing your screen, stop before running setup.
+
+The following codeshow executables are shadowed by commands in ~/.local/bin:
+codeshow
+Running these by name will not invoke the version provided by Homebrew
+because the shadowing commands come earlier in your PATH.
+$ brew test codeshow-local/test/codeshow
+==> Testing codeshow-local/test/codeshow
+==> /opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/bin/codeshow version
+$ brew list codeshow
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/INSTALL_RECEIPT.json
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/bin/codeshow
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/.brew/codeshow.rb
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/sbom.spdx.json
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/plugin/codeshow.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/clipboard.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/health.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/http.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/config.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/sync.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/exclude.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/lua/codeshow/scan.lua
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/doc/codeshow.txt
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/nvim/site/pack/codeshow/start/codeshow/doc/tags
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/doc/codeshow/LICENSE
+/opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty/share/doc/codeshow/NOTICE
+$ /opt/homebrew/bin/codeshow version
+codeshow 0.1.0-dev.6d01b20.dirty
+$ brew uninstall codeshow
+Uninstalling /opt/homebrew/Cellar/codeshow/0.1.0-dev.6d01b20.dirty... (17 files, 82.7MB)
+$ brew untap codeshow-local/test
+Untapping codeshow-local/test...
+Untapped 1 formula (6 files, 9.7KB).
+$ ls /opt/homebrew/share/nvim/site /opt/homebrew/bin/codeshow
+ls: /opt/homebrew/bin/codeshow: No such file or directory
+ls: /opt/homebrew/share/nvim/site: No such file or directory
+$ brew list --formula | grep codeshow
+(none)

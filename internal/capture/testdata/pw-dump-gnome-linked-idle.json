@@ -1,0 +1,4 @@
+[
+  {"id": 90, "type": "PipeWire:Interface:Node", "info": {"state": "idle", "props": {"media.class": "Video/Source", "node.name": "gnome-shell-screencast", "media.name": "gnome-shell-screencast"}}},
+  {"id": 91, "type": "PipeWire:Interface:Link", "info": {"output-node-id": 90, "input-node-id": 120}}
+]
