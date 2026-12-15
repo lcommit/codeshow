@@ -104,7 +104,7 @@ shares one per-IP bucket.
 ## Throwaway sessions
 
 A throwaway session is live while you stream and **deleted** when it ends: no frozen snapshot,
-nothing kept. It ends on `:Codeshow stop`, when Neovim quits (best effort), after
+nothing kept. It ends on `:Codeshow stop` (an anonymous one also when Neovim quits, best effort), after
 `idle_timeout` with no push (30 min), or at `max_duration` (12 h). The server's reaper deletes
 expired ones, also after a restart (expiry is computed from the database).
 

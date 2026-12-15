@@ -27,11 +27,17 @@ src/desktop.ts   dockview layout (a separate chunk: phones never load it)
 src/phone.ts     phone layout
 src/langs.ts     file name → language pack
 src/text.ts      binary-file check, sizes (no DOM; unit-tested)
+src/comments.ts  comment links (#c=): the codec, limits, excerpts, the 1,800-char fit (unit-tested; same fixtures as Go)
+src/inflate.ts   a strict raw-inflate with a cap (decoding comment links)
+src/notes.ts     comments drawn in CodeMirror (highlighted lines, notes under them, the line selection)
+src/annotate.ts  writing comments: selection bar, composer, drafts in localStorage, share dialog
+src/commentpage.ts  opening a comment link: banner, files verified by sha256 or excerpts, prev/next
 web/             index.html (with the CSP), style.css, favicon
 build.mjs        esbuild → dist/ (content-hashed names, LICENSES.txt, BUILD-INFO.txt, size report)
 test/unit/       node --test (TypeScript run directly by Node ≥ 22.18)
 test/e2e.mjs     Playwright against a scratch `codeshow serve` behind a /codeshow/ proxy
 test/e2e-throwaway.mjs  the same for throwaway sessions (badge, follow, ended page, 404s)
+test/e2e-comments.mjs   comments: select → comment → share → open; gone, tampered, XSS, no payload in requests
 ```
 
 ## The Discord Activity

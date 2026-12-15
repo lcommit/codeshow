@@ -3,23 +3,33 @@
 #   /                    landing page (CODESHOW_SITE_CONFIG=deploy/site/code.latecommit.com.json scripts/build-site.sh)
 #   /install.sh, /dl/    installer and packages (scripts/render-installer.sh, scripts/package.sh)
 #   /session/            the codeshow viewer, live sessions and snapshots (prefix stripped)
-#   /api/, /healthz      the API Neovim talks to: the server address stays https://code.latecommit.com
+#   /park/               latecommit.com's status service (parkd, 127.0.0.1:7790), not codeshow
+#   /api/, /healthz, /site.json, /live/
+#                        at the root too: Neovim and `codeshow setup` call them on the server
+#                        address (https://code.latecommit.com)
 # codeshow runs with --public-url https://code.latecommit.com/session/ and home_url = the landing page.
+# No `encode` on the codeshow routes: compression buffers the live update stream (server-sent
+# events), so viewers would see the first state and never an update. WebSockets (the editor's
+# /api/v1/sessions/<id>/ws at the root, the viewer's /session/live/<id>/ws) pass through
+# reverse_proxy as they are: nothing here may strip the Connection/Upgrade headers.
 code.latecommit.com {
-	encode zstd gzip
 	redir /session /session/ 308
 	handle_path /session/* {
 		reverse_proxy 127.0.0.1:7773 {
 			flush_interval -1
 		}
 	}
-	@codeshow path /api/* /healthz /abuse /terms /discord /discord/*
+	@codeshow path /api/* /healthz /site.json /live/* /abuse /terms /discord /discord/*
 	handle @codeshow {
 		reverse_proxy 127.0.0.1:7773 {
 			flush_interval -1
 		}
 	}
+	handle /park/* {
+		reverse_proxy 127.0.0.1:7790
+	}
 	handle {
+		encode zstd gzip
 		root * /srv/codeshow/site
 		file_server
 	}

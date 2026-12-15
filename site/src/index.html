@@ -77,13 +77,14 @@
 <span class="ln">13</span>             <span class="k">return</span> <span class="t">false</span>
 <span class="ln">14</span>         }
 <span class="ln">15</span>     }
-<span class="ln">16</span>     <span class="k">return</span> <span class="f">len</span>(msg) <span class="o">&gt;</span> <span class="n">0</span></pre>
+<span class="ln">16</span>     <span class="k">return</span> <span class="f">len</span>(msg) <span class="o">&gt;</span> <span class="n">0</span><span class="live-typed"> &amp;&amp; !f.muted</span><span class="edit-caret"></span></pre>
 					<div class="term-status"><span class="mode">NORMAL</span><span class="file">internal/chat/filter.go</span><span class="cs-state"><span class="st-off">○ off</span><span class="st-live">● live</span></span></div>
 					<div class="term-cmd"><span class="typed">:Codeshow start</span><span class="caret"></span></div>
 					<div class="term-msg">codeshow: live at https://code.example.com/#live=q7m2xk</div>
 				</div>
+				<div class="term-mirror" aria-hidden="true"><div class="mirror-head"><span class="mirror-tag">viewer</span><span class="mirror-file">internal/chat/filter.go <b class="mirror-dot">●</b> unsaved</span></div><code><span class="ln">16</span> <span class="k">return</span> <span class="f">len</span>(msg) <span class="o">&gt;</span> <span class="n">0</span><span class="live-typed"> &amp;&amp; !f.muted</span><i class="mirror-caret"></i></code></div>
 				<div class="toast" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Link copied</div>
-				<figcaption class="sr-only">In Neovim, typing <code>:Codeshow start</code> puts the project live and copies the viewer link.</figcaption>
+				<figcaption class="sr-only">In Neovim, typing <code>:Codeshow start</code> puts the project live and copies the viewer link. What you type next shows up in the viewer as you type it, marked unsaved until you save.</figcaption>
 			</figure>
 
 			<figure class="demo">
@@ -104,7 +105,7 @@
 <section class="how" id="how" aria-labelledby="how-title">
 	<div class="wrap">
 		<h2 id="how-title">How it works</h2>
-		<p class="section-lead">Six steps. Two of them happen once.</p>
+		<p class="section-lead">Six steps and a half. Two of them happen once.</p>
 
 		<ol class="steps">
 			<li class="step" id="install">
@@ -189,6 +190,7 @@
 						<li><strong>Following:</strong> the viewer opens the file you are in, scrolls to where you are and shows each save.</li>
 						<li><strong>Browsing:</strong> one click and viewers look around on their own; one click to follow again.</li>
 						<li>A file explorer and tabs on a desktop; a drawer and full-width code on a phone.</li>
+						<li><strong>Quit Neovim whenever you like;</strong> reopen it in that project and the share picks up where it left off, same link. Only <code>:Codeshow stop</code> ends it (a session started without a key ends when Neovim quits). Meanwhile viewers see “The streamer's editor is closed” and the last saved code.</li>
 					</ul>
 				</div>
 				<div class="step-show">
@@ -198,6 +200,21 @@
 						<figure class="shot desktop"><picture><img src="assets/img/viewer-desktop.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The viewer on a desktop: the file explorer on the left, filter.go open in a tab, the streamer's lines shaded, the LIVE badge and the Following button in the header."></picture><figcaption>Desktop</figcaption></figure>
 						<figure class="shot phone"><picture><img src="assets/img/viewer-phone.webp" width="390" height="664" loading="lazy" decoding="async" alt="The viewer on a phone: the code full-width, a tab strip, the LIVE badge and the Following button."></picture><figcaption>Phone</figcaption></figure>
 					</div>
+				</div>
+			</li>
+
+			<li class="step step-half" id="find-link">
+				<div class="step-text">
+					<p class="step-n" aria-hidden="true">4½</p>
+					<h3>Find it again</h3>
+					<p>Lost the link? Clipboard cleared, Neovim restarted, or a stream from last week? <code>:Codeshow link</code> copies it again: the live one, or this project's last snapshot.</p>
+					<p><code>:Codeshow history</code> lists every share from this computer, newest first; choose one to copy its link. In a terminal, <code>codeshow history</code> also asks your server, so shares from another computer show up too, and <code>codeshow link</code> prints and copies the latest.</p>
+					<p class="small">Throwaway sessions are listed as deleted: their code is gone. The history stays on your computer (<code>~/.local/state/codeshow</code>, readable only by you) and never holds your key or your code.</p>
+				</div>
+				<div class="step-show">
+					{{FRAME:history-nvim}}
+					{{FRAME:history-cli}}
+					<p class="small caption">Real output from the plugin's end-to-end test (server address shortened).</p>
 				</div>
 			</li>
 
@@ -233,6 +250,36 @@
 				</div>
 			</li>
 		</ol>
+	</div>
+</section>
+
+<section class="comments" id="comments" aria-labelledby="comments-title">
+	<div class="wrap">
+		<h2 id="comments-title">Viewers can send you annotated code</h2>
+		<div class="comments-grid">
+			<div class="comments-text">
+				<p>Instead of a flurry of chat messages, a viewer selects lines in the viewer, writes a note, and sends you <strong>one link</strong> with all their comments. Open it and you read the file with every comment in place.</p>
+				<ul class="ticks">
+					<li>The comments live in the link itself: nothing is stored on the server. A typical link is a few hundred characters and always fits in a Discord message.</li>
+					<li>The file is fetched by its SHA-256 and checked, so you see exactly the code they commented on. If it is gone or has changed, the short excerpts saved in the link are shown instead.</li>
+					<li>Names are not verified, and comments are shown as plain text: a link can't run anything.</li>
+					<li>In Neovim, <code>:Codeshow open &lt;link&gt;</code> puts the comments on the matching lines of your files (as diagnostics), even after you've edited them.</li>
+				</ul>
+<pre class="nvim-lines"><span class="c">:Codeshow open https://code.example.com/session/#c={{COMMENT_SHORT}}…</span>
+<span class="m">codeshow: 3 comments by sam_from_chat (name not verified, written by a viewer): shown as diagnostics (]d to jump, :copen for the list, :Codeshow comments clear)</span></pre>
+			</div>
+			<figure class="demo">
+				<div class="browser-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" title="An example comment link ({{COMMENT_LEN}} characters as a full link)">…/view/#c={{COMMENT_SHORT}}…</span><a class="open" href="{{COMMENT_LINK}}">Open full size<span class="sr-only"> (an example comment link in the viewer)</span></a></div>
+				<div class="demo-frame" id="cdemo" data-src="{{COMMENT_LINK}}">
+					<div class="demo-poster">
+						<p>A real comment link: three comments on the sample snapshot.</p>
+						<button class="btn primary" type="button" id="cdemo-load">Load the example</button>
+						<p class="small">The comments are in the link's #fragment, which your browser never sends to a server.</p>
+					</div>
+				</div>
+				<figcaption>What you open when a viewer sends you comments: the file with each note under the lines it is about, verified against the snapshot.</figcaption>
+			</figure>
+		</div>
 	</div>
 </section>
 
@@ -311,7 +358,7 @@
 			<h2 class="foot-h">License</h2>
 			<p>codeshow is free software under the <a href="{{DOC:LICENSE}}">MIT License</a>: use it, change it, ship it. The viewer bundles MIT-licensed libraries (dockview, CodeMirror) and this page uses the Manrope and JetBrains Mono fonts (SIL OFL 1.1): see <a href="{{DOC:NOTICE}}">NOTICE</a>.</p>
 		</div>
-		<p class="small">Made by <a href="https://latecommit.com">Late Commit</a> (<a href="https://www.youtube.com/@late-commit" rel="noopener">YouTube</a>) · <a href="{{REPO}}">Source on GitHub</a> · This page makes no requests to any other site.</p>
+		<p class="small">From <a href="https://latecommit.com">Late Commit</a> (<a href="https://www.youtube.com/@late-commit" rel="noopener">YouTube</a>) · <a href="{{REPO}}">Source on GitHub</a> · This page makes no requests to any other site.</p>
 	</div>
 </footer>
 </body>

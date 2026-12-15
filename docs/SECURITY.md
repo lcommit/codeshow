@@ -63,6 +63,44 @@ What is still shared, so the claims stay true:
 - a file git tracks even though `.gitignore` lists it (git ignores only untracked files);
 - anything in a folder outside git that the built-in names don't cover (no `.gitignore` there).
 
+## Live typing: unsaved text, checked before it leaves (D190–D199)
+
+With the codeshow program installed, `codeshow agent` streams what the streamer types before
+they save it (`live_typing = true` by default; `:Codeshow typing off` stops it at once).
+- **The secret check runs first, in the agent, on every edit.** The agent keeps its own copy of
+  each buffer and scans it (the same rules and fingerprints as the plugin; the whole buffer up to
+  512 KB, the changed lines ±3 above that) before anything is queued for the network. A hit holds
+  that buffer back: a `drop` goes out instead (viewers see the saved version again), and Neovim
+  says "held back your typing in config.py: line 3 looks like a GitHub token" — file, line and
+  kind, never the value. Typing in that buffer stays held until the token is gone (or
+  `:Codeshow allow config.py`, this session only). The value is not in any message, log or event.
+- **Only files already shared are streamed.** A buffer is attached only when its file is in the
+  session's shared list and not held back; never-shared names (`.env*`, keys, …), files not chosen
+  for sharing, files over the size limit and files held back on save are never streamed. The server
+  refuses live text for any path that is not in the current manifest or that its own rules
+  exclude. A buffer that stops being shared (unshared, excluded by a new rule, held back by a
+  rescan, no longer readable on save) is dropped from the agent at once, with its queued edits, so
+  a later reconnect cannot send it again (the agent resends what it has, whole, on reconnect).
+- **The key goes in a header.** The agent gets it on stdin (not argv, not the environment) and
+  sends it as `Authorization` on the WebSocket upgrade; a key in the URL is refused (401). It is
+  never printed or logged (tested: `TestAgentKeyNeverInOutput`). An open editor WebSocket checks
+  its key again every 30 s and closes (4401) once it is revoked.
+- **Memory only, and not verified.** Unsaved text is never written to the server's disk, is not in
+  any manifest or frozen snapshot, and is forgotten when the session ends, the editor closes, or 2
+  minutes after the editor's connection dropped. It has no hash, so the viewer cannot verify it:
+  it says "Unsaved changes, live as the streamer types (not verified until saved)" and returns to the verified file version on
+  save. A frozen snapshot holds only saved files.
+- **Limits:** per message (2 × max file size + 64 KiB), per session (8 MiB / 32 buffers; anonymous
+  and Discord 1 MiB / 8), per file (max file size), 120 messages/s; a viewer that cannot keep up is
+  disconnected (it reconnects and gets the current state) rather than buffered without bound.
+- Viewers' WebSockets are read-only; anything a viewer sends is ignored.
+- Tested end to end (`test/e2e/realtime.mjs`, direct and through `deploy/site/Caddyfile`): a token
+  typed into a shared file never appears in the viewer, and the server's data directory, its log
+  and Caddy's log are byte-searched for it afterwards.
+
+Live typing shows what you type as you type it, mistakes included. If a viewer must not see a
+draft, `:Codeshow typing off`, or set `live_typing = false`.
+
 ## Keys (D15, D16, D34)
 
 - **Format and storage:** `cs_live_` + 256 random bits. Only **sha256(key)** is stored. Lookup is
@@ -185,10 +223,24 @@ What is still shared, so the claims stay true:
     B's signed-in browser gets 404 trying to revoke A's key or delete A's session. A is
     unaffected throughout.
 
+## Local history and live shares (D170–D173)
+
+- `~/.local/state/codeshow/history.jsonl` and `active.json` (`$XDG_STATE_HOME`; written by the
+  plugin and by `codeshow history|link|stop`) are 0600 in a 0700 folder. They hold servers,
+  project folders, session ids, links and times: never a key, a token or file contents. The
+  plugin test byte-searches them for the keys, a held-back token and edited file contents.
+- A share outlives Neovim only when it was started with the streamer's key (read again from the
+  key file on resume). An anonymous throwaway token or a Discord sign-in token is never written
+  to disk, so those sessions still end when Neovim quits.
+- On resume the project is rescanned and the secret check runs again; a new hit is held back
+  without a question (the streamer is not there to see one at Neovim's start).
+- Editor presence (`POST …/editor`) carries a random per-Neovim id and nothing else. While the
+  editor is closed the server sends no cursor and forgets the stored one.
+
 ## Throwaway sessions (D77–D86)
 
-A throwaway session is deleted when it ends (stop, Neovim quitting, idle timeout, maximum
-length, operator). **Deletion is real:**
+A throwaway session is deleted when it ends (stop, idle timeout, maximum length, operator; an
+anonymous or Discord one also when Neovim quits, since its token only lives in Neovim's memory). **Deletion is real:**
 - In one transaction: the session row (its cursor included), its manifests and their blob
   lists, the push token, and (anonymous) the session's own account and its blob ownership; for a
   keyed session, the account's ownership of every blob that no other manifest of that account
@@ -284,6 +336,42 @@ With `[discord] enabled = true` the server is also a relay for the codeshow Disc
   members of a voice channel they are in, within the limits, for up to 24 h; a viewer can copy
   what they saw. Discord's proxy signatures are not verified (D136); the relay relies on its own
   tokens instead.
+
+## Viewer comments (D210–D214)
+
+Viewers can send the streamer comments as a link (`#c=…`, docs/PROTOCOL.md). What holds them in:
+- **Nothing reaches a server.** The payload is in the URL fragment, which browsers do not send;
+  there is no endpoint that receives comments. Drafts live in the viewer's localStorage only. The
+  comment page loads the snapshot's manifest and blobs as any viewer does, and nothing else. The
+  e2e suite records every request (URLs, headers, bodies) in every browser and finds the payload
+  in none (`viewer/test/e2e-comments.mjs`, `site/test/e2e.mjs`).
+- **The name is not verified.** Anyone can write a link with any name. The page's banner and
+  Neovim's message say "name not verified · written by a viewer"; the names are never styled as
+  the streamer's.
+- **Text is inert.** Comment text, names, titles and paths are set with `textContent` only (no
+  HTML, no Markdown, no links); bidi controls, C0/C1 controls and line/paragraph separators are
+  refused, so a comment cannot reorder or hide text. The e2e suite injects `<img onerror>`,
+  `<script>` and `javascript:` in every field and checks nothing runs or turns into an element.
+- **Decoding is bounded.** A version byte, a 16,384-character payload cap, a 65,536-byte inflate
+  cap enforced while inflating (64 MiB of zeros, deflated, stops at 64 KiB with a bounded number of allocations), strict varints, per-field
+  limits, and no trailing bytes. The viewer uses its own strict inflate (the browser's
+  DecompressionStream accepts data after the stream) and refuses incomplete Huffman codes as Go
+  does. Go: `FuzzDecode` and 3,000 mutated links; both decoders refuse the same 35 hostile
+  fixtures, and 200,000 mutated deflate streams were checked to get the same answer from both.
+- **"Verified" means the bytes.** A file is verified only when a hash-checked manifest lists it at
+  that sha256 and the blob hashes to it; otherwise the excerpts from the link are shown, labelled
+  as the viewer's copy and not checked. The excerpts and line numbers are the viewer's claim.
+  Verified proves the code is on this server, not that the streamer wrote it: anyone who can share
+  code there (a throwaway session, any push key) can make a verified link to their own code. So
+  the page names the snapshot by its own title (from the verified manifest) and shows the link's
+  title only as "named … in the link".
+- **Neovim.** The link goes to `codeshow comments --json` on stdin (not argv, visible in `ps`);
+  nothing goes over the network. Comments are diagnostics (text, never executed). Paths are
+  resolved under the project folder; `..`, absolute paths and symlinks that leave it count as
+  "not found". Files over 16 MB are not read.
+- **What it does not stop:** a viewer can put anything (within the limits) in a comment, including
+  rude or misleading text, and pretend to be someone else by name. The streamer decides whether to
+  open a link.
 
 ## Serving user content safely
 
@@ -384,5 +472,8 @@ and refuse without a terminal. Tested with pty-driven tests against a local bare
   key name/account in the dashboard, or paste a key instead.
 - **A key pasted into the wrong field shows.** The key screen never echoes; the server address
   field (an ordinary text field) would.
-- **Not tested on Windows or Linux hosts** for the plugin. It avoids OS-specific tools, and the
-  binaries cross-compile.
+- **Comment names are claims.** A comment link says who wrote it, unverified (D210).
+- **Not tested on Windows hosts** for the plugin. The plugin suite runs on macOS and on Linux
+  (Fedora, in a container; D198). It avoids OS-specific tools, and the binaries cross-compile.
+- **Unsaved text is not verifiable.** Viewers trust the server for live typing (it is marked
+  "unsaved"); only saved files are hash-verified.

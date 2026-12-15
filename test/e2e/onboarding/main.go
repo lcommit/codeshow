@@ -137,6 +137,7 @@ type recorder struct {
 	mu      sync.Mutex
 	entries []entry
 	offline bool
+	conns   map[net.Conn]bool // open WebSockets (cut when going offline)
 }
 
 func (r *recorder) add(e entry) {
@@ -164,6 +165,10 @@ func (r *recorder) proxy(upstream string) http.Handler {
 		off := r.offline
 		r.mu.Unlock()
 		r.add(entry{Method: req.Method, Path: req.URL.RequestURI(), Body: string(body), Refused: off})
+		if !off && strings.EqualFold(req.Header.Get("Upgrade"), "websocket") {
+			r.websocket(u.Host, w, req)
+			return
+		}
 		if off { // a real outage: the connection just dies
 			if hj, ok := w.(http.Hijacker); ok {
 				if c, _, err := hj.Hijack(); err == nil {
@@ -178,6 +183,103 @@ func (r *recorder) proxy(upstream string) http.Handler {
 	})
 }
 
+// websocket passes an upgraded connection through byte for byte, and records every text
+// message the client sends (unmasked) as an entry {Method: "WS", Path, Body}, so the privacy
+// checks below see what goes over the editor's WebSocket too, not only plain requests.
+func (r *recorder) websocket(host string, w http.ResponseWriter, req *http.Request) {
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		w.WriteHeader(500)
+		return
+	}
+	up, err := net.Dial("tcp", host)
+	if err != nil {
+		w.WriteHeader(502)
+		return
+	}
+	c, buf, err := hj.Hijack()
+	if err != nil {
+		up.Close()
+		return
+	}
+	r.mu.Lock()
+	if r.conns == nil {
+		r.conns = map[net.Conn]bool{}
+	}
+	r.conns[c], r.conns[up] = true, true
+	r.mu.Unlock()
+	defer func() {
+		c.Close()
+		up.Close()
+		r.mu.Lock()
+		delete(r.conns, c)
+		delete(r.conns, up)
+		r.mu.Unlock()
+	}()
+	if err := req.Write(up); err != nil {
+		return
+	}
+	go io.Copy(c, up)
+	path := req.URL.RequestURI()
+	var msg []byte
+	for {
+		var h [2]byte
+		if _, err := io.ReadFull(buf, h[:]); err != nil {
+			return
+		}
+		op, n := h[0]&0x0f, uint64(h[1]&0x7f)
+		ext := []byte{}
+		switch n {
+		case 126:
+			ext = make([]byte, 2)
+		case 127:
+			ext = make([]byte, 8)
+		}
+		if _, err := io.ReadFull(buf, ext); err != nil {
+			return
+		}
+		if len(ext) > 0 {
+			n = 0
+			for _, b := range ext {
+				n = n<<8 | uint64(b)
+			}
+		}
+		var key [4]byte
+		masked := h[1]&0x80 != 0
+		if masked {
+			if _, err := io.ReadFull(buf, key[:]); err != nil {
+				return
+			}
+		}
+		if n > 64<<20 {
+			return
+		}
+		payload := make([]byte, n)
+		if _, err := io.ReadFull(buf, payload); err != nil {
+			return
+		}
+		frame := append(append(append([]byte{}, h[:]...), ext...), key[:]...)
+		if !masked {
+			frame = frame[:2+len(ext)]
+		}
+		if _, err := up.Write(append(frame, payload...)); err != nil {
+			return
+		}
+		if masked {
+			for i := range payload {
+				payload[i] ^= key[i%4]
+			}
+		}
+		if op == 1 || op == 0 {
+			msg = append(msg, payload...)
+			if h[0]&0x80 != 0 {
+				r.add(entry{Method: "WS", Path: path, Body: string(msg)})
+				msg = nil
+			}
+		}
+	}
+}
+
 func (r *recorder) control() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		switch req.URL.Path {
@@ -186,6 +288,11 @@ func (r *recorder) control() http.Handler {
 		case "/offline", "/online":
 			r.mu.Lock()
 			r.offline = req.URL.Path == "/offline"
+			if r.offline {
+				for c := range r.conns {
+					c.Close()
+				}
+			}
 			r.mu.Unlock()
 			r.add(entry{Mark: strings.TrimPrefix(req.URL.Path, "/")})
 		default:
@@ -531,10 +638,7 @@ func main() {
 
 	t.expect("Where is your server?")
 	t.frame("server")
-	if !hosted {
-		t.send(keyDown) // "Your own server"
-	}
-	t.send(keyEnter)
+	t.send(keyEnter) // "Use a server address" (first choice) for hosted and single-user servers alike
 	t.expect("Server address")
 	t.send(public)
 	t.frame("server-address")
@@ -689,11 +793,14 @@ func main() {
 
 	// What the server could ever have seen: every request through the proxy.
 	es := rec.all()[before:]
-	var privEnd = -1
-	var cursorPrivate, refused int
-	var leakBefore, envLeak, keyLeak []string
+	var privBegin, privEnd = -1, -1
+	var cursorPrivate, refused, wsMessages int
+	var leakBefore, envLeak, keyLeak, cursorLeak []string
 	sawPrivAfter, sawOffline, sawOfflineAfterOnline, online := false, false, false, false
 	for i, e := range es {
+		if e.Mark == "private-begin" {
+			privBegin = i
+		}
 		if e.Mark == "private-end" {
 			privEnd = i
 		}
@@ -719,6 +826,16 @@ func main() {
 		if e.Method == "PUT" && strings.HasSuffix(e.Path, "/cursor") && strings.ReplaceAll(e.Body, " ", "") == `{"private":true}` {
 			cursorPrivate++
 		}
+		if e.Method == "WS" && privBegin >= 0 && privEnd < 0 && strings.Contains(e.Body, `"t":"cur"`) {
+			if strings.Contains(e.Body, `"cursor":{"private":true}`) {
+				cursorPrivate++
+			} else {
+				cursorLeak = append(cursorLeak, e.Body)
+			}
+		}
+		if e.Method == "WS" {
+			wsMessages++
+		}
 		if e.Refused {
 			refused++
 		}
@@ -729,11 +846,11 @@ func main() {
 			}
 		}
 	}
-	summary := map[string]any{"requests": len(es), "private_cursor_updates": cursorPrivate, "refused_while_offline": refused}
+	summary := map[string]any{"requests": len(es), "websocket_messages": wsMessages, "private_cursor_updates": cursorPrivate, "refused_while_offline": refused}
 	sb, _ := json.MarshalIndent(summary, "", "  ")
 	write(filepath.Join(frames, "onboarding-"+*modeFlag+"-proxy-summary.json"), string(sb)+"\n", 0o644)
-	ok("before :Codeshow share, NO request carried the private file's name, folder or content", len(leakBefore) == 0 && privEnd >= 0, leakBefore, len(es), "requests checked")
-	ok("while in the private file the cursor updates were exactly {\"private\":true}", cursorPrivate > 0, cursorPrivate)
+	ok("before :Codeshow share, NO request or WebSocket message carried the private file's name, folder or content", len(leakBefore) == 0 && privEnd >= 0, leakBefore, len(es), "requests checked,", wsMessages, "of them WebSocket messages")
+	ok("while in the private file the cursor updates were exactly {\"private\":true}", cursorPrivate > 0 && len(cursorLeak) == 0, cursorPrivate, cursorLeak)
 	ok("after :Codeshow share its content was uploaded", sawPrivAfter)
 	ok(".env (name and content) never reached the server", len(envLeak) == 0, envLeak)
 	ok("the key never appeared in any request path or body (only in the Authorization header)", len(keyLeak) == 0, keyLeak)

@@ -127,7 +127,7 @@ export class ActivityApi {
 	}
 
 	config() {
-		return this.call<{ application_id: string; scope: string[] }>('GET', 'api/config', undefined, false);
+		return this.call<{ application_id: string; scope: string[]; viewer?: string }>('GET', 'api/config', undefined, false);
 	}
 
 	async exchange(code: string, instanceId: string) {

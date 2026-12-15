@@ -180,7 +180,15 @@ func Login(ctx context.Context, o Options) (*Result, error) {
 	})
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
-	defer srv.Close()
+	// Shutdown, not Close: the callback hands over the code before its "Done" page is on the
+	// wire, and Close would cut that response (the browser saw a reset; the test, EOF).
+	defer func() {
+		c, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		if srv.Shutdown(c) != nil {
+			srv.Close()
+		}
+	}()
 
 	if o.Ready != nil {
 		o.Ready("http://" + host + goPath)

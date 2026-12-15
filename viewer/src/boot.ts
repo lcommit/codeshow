@@ -42,6 +42,9 @@ export interface MountOptions {
 	source: Source;
 	onFatal: (title: string, lines: string[]) => void;
 	onGone: () => void;
+	/** Where comment links point (D211); undefined: the viewer cannot make them. */
+	commentBase?: string;
+	discord?: boolean;
 }
 
 /** Creates the App and gives it the desktop (dockview, a separate chunk) or the phone layout. */
@@ -49,6 +52,7 @@ export async function mountApp(o: MountOptions): Promise<App> {
 	const mql = matchMedia(DESKTOP);
 	const app = new App({
 		root: o.root, base: o.base, fetcher: o.fetcher, site: o.site, source: o.source, wrap: !mql.matches,
+		commentBase: o.commentBase, discord: o.discord,
 		onFatal: (title, lines) => {
 			app.dispose();
 			o.onFatal(title, lines);

@@ -3,6 +3,8 @@
 //   …/#s=<sha256 of manifest.json>   a frozen snapshot
 //   …/#live=<session id>              a live session (switches to #s=<final> when it ends; a
 //                                     throwaway session, or a dead link, shows the "ended" page)
+//   …/#c=<payload>                    a viewer's comments (src/comments.ts, src/commentpage.ts):
+//                                     everything is in the fragment, which is never sent anywhere
 //
 // Every URL is derived from the page's own folder, so the viewer works under any sub-path
 // (e.g. GitHub Pages at /codeshow/) and never talks to another origin. A static export that puts
@@ -41,9 +43,12 @@ async function loadSite(): Promise<Site> {
 	}
 }
 
+// Comment links point at this very page (its address without query or fragment).
+const commentBase = location.origin + location.pathname;
+
 function startApp(site: Site, data: URL, source: { kind: 'frozen' | 'live'; id: string }): Promise<App> {
 	return mountApp({
-		root, base: data, fetcher, site, source,
+		root, base: data, fetcher, site, source, commentBase,
 		onFatal: (title, lines) => show(title, lines, true),
 		onGone: () => showGone(),
 	});
@@ -57,6 +62,14 @@ async function main() {
 	const id = (params.get('s') || '').toLowerCase();
 	const liveId = (params.get('live') || '').toLowerCase();
 	const sitePromise = loadSite();
+
+	if (params.has('c')) {
+		// A comment link. The payload stays in this page: only the code it names is fetched.
+		const { showCommentLink } = await import('./commentpage.ts');
+		const site = await sitePromise;
+		await showCommentLink({ root, payload: params.get('c') || '', data: dataBase(site.data, base), fetcher, viewerBase: commentBase, desktop: matchMedia(DESKTOP).matches });
+		return;
+	}
 
 	if (!params.has('live') && !params.has('s')) {
 		const site = await sitePromise;
@@ -84,7 +97,12 @@ async function main() {
 		}
 		const site = await sitePromise;
 		const data = dataBase(site.data, base);
-		const live = new LiveSession(liveId, new URL('live/', data).href, new URL('snapshots/', data).href, { fetcher });
+		// The live WebSocket (live typing, the live cursor) where a server answers it; a static
+		// export has none. If it cannot be opened (a proxy), long-polls carry the same state.
+		const ws = site.mode !== 'static' && typeof WebSocket === 'function' && !/[?&]transport=poll\b/.test(location.search)
+			? (url: string) => new WebSocket(url) as any
+			: false;
+		const live = new LiveSession(liveId, new URL('live/', data).href, new URL('snapshots/', data).href, { fetcher, webSocket: ws });
 		// Wait for the first state so a dead link shows a clear page instead of an empty viewer.
 		let first: any;
 		try {

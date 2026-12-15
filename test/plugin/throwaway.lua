@@ -17,6 +17,19 @@ vim.env.CS_KEY_A, vim.env.CS_KEY_B = nil, nil -- not in the environment of anyth
 vim.env.CODESHOW_KEY = nil
 
 local fails = {}
+-- :checkhealth's text. Neovim 0.13 fills the buffer asynchronously: wait until it stops growing.
+local function checkhealth_text()
+  vim.cmd("checkhealth codeshow")
+  local n, since = -1, vim.uv.now()
+  vim.wait(15000, function()
+    local c = vim.api.nvim_buf_line_count(0)
+    if c ~= n then
+      n, since = c, vim.uv.now()
+    end
+    return c > 3 and vim.uv.now() - since > 300
+  end, 20)
+  return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+end
 local function check(name, ok, detail)
   if not ok then
     fails[#fails + 1] = name .. (detail ~= nil and (": " .. vim.inspect(detail)) or "")
@@ -177,7 +190,7 @@ do
   sync.file_written(proj .. "/lib/util.go")
   waitfor(5000, function() return state() == "offline" end)
   check("anon: offline", state() == "offline" and sync.pending() > 0, { state(), sync.pending() })
-  check("anon: statusline queued", cs.statusline():find("^◌ queued %d+ %(throwaway%)$"), cs.statusline())
+  check("anon: statusline queued", cs.statusline():find("^⚠ offline · %d+ queued %(throwaway%)$"), cs.statusline())
   S.server = real_server
   sync.retry_now()
   check("anon: caught up after offline", settled(), { state(), sync.state().last_error })
@@ -396,8 +409,7 @@ end
 do
   vim.env.CODESHOW_KEY = nil
   start_anonymous(A, "health")
-  vim.cmd("checkhealth codeshow")
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local text = checkhealth_text()
   check("health: says anonymous throwaway", text:find("anonymous throwaway"), text)
   check("health: no token", not text:find("cs_tmp_"), "token in checkhealth")
   vim.cmd("bwipeout!")

@@ -47,6 +47,9 @@ export class TabModel {
 	 */
 	open(path: string, preview: boolean): Tab {
 		let t = this.byPath(path);
+		if (t && this.active === t.key && (preview || !t.preview)) {
+			return t; // already open and active: nothing changes (the live cursor moves 20 times a second)
+		}
 		if (t) {
 			if (!preview) {
 				t.preview = false;
@@ -100,10 +103,13 @@ export interface Cursor {
 	top?: number;
 	bottom?: number;
 	private?: boolean;
+	/** The visual selection (live cursor; 1-based lines, Neovim byte columns; mode v, V or b). */
+	sel?: { line: number; col: number; end_line: number; end_col: number; mode?: string };
 }
 
 export type CursorStatus =
 	| { kind: 'none' } // no cursor (not started, or the editor has no file)
+	| { kind: 'closed' } // the streamer's editor is closed: they are in no file at all
 	| { kind: 'private' } // the streamer is in a file that isn't shared
 	| { kind: 'missing'; path: string } // a file not in the current manifest (yet)
 	| { kind: 'file'; path: string };
@@ -144,9 +150,15 @@ export class Follower {
 
 	/**
 	 * A new cursor (or manifest). When following, opens the streamer's file in the preview tab
-	 * (or focuses it if it is open) and returns the tab to reveal the cursor in.
+	 * (or focuses it if it is open) and returns the tab to reveal the cursor in. While the
+	 * streamer's editor is closed there is nothing to follow: any cursor is ignored and the last
+	 * target is forgotten (the next one comes with the editor).
 	 */
-	update(c: Cursor | null | undefined, files: { has(p: string): boolean }): { status: CursorStatus; reveal?: Tab } {
+	update(c: Cursor | null | undefined, files: { has(p: string): boolean }, editorClosed = false): { status: CursorStatus; reveal?: Tab } {
+		if (editorClosed) {
+			this.target = undefined;
+			return { status: { kind: 'closed' } };
+		}
 		const status = cursorStatus(c, files);
 		if (status.kind !== 'file') {
 			return { status };

@@ -1,6 +1,6 @@
 codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
 
-✓ http://127.0.0.1:58884 is a codeshow server (single-user mode, version dev)
+✓ http://127.0.0.1:56216 is a codeshow server (single-user mode, version dev)
 
 Your access key
 

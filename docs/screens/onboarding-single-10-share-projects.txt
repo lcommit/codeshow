@@ -9,7 +9,7 @@ leave your computer, whatever you pick. Your home folder and filesystem roots ar
 
 No projects yet. Without one, :Codeshow start shares the git project you are in.
 
- › 1. + Add this project (/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887
+ › 1. + Add this project (/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-314543
    2. + Add another project folder…
    3. Continue
 

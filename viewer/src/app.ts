@@ -7,6 +7,8 @@ import { Follower, TabModel, cursorLines, type Cursor, type CursorStatus, type T
 import { LiveSession, type Connection } from './live.ts';
 import { IntegrityError, type Snapshot, type Fetcher } from './verify.ts';
 import { el, icon } from './dom.ts';
+import { Annotator } from './annotate.ts';
+import type { LineSel } from './notes.ts';
 
 export interface Site {
 	mode?: string;
@@ -43,6 +45,8 @@ export class App {
 	live: LiveSession | undefined;
 	cursor: Cursor | undefined;
 	cursorState: CursorStatus = { kind: 'none' };
+	/** The streamer quit their editor (live.json `editor: "closed"`): they are in no file. */
+	editorClosed = false;
 	wrap: boolean;
 	private layout: Layout | undefined;
 	private base: URL;
@@ -57,6 +61,11 @@ export class App {
 	throwaway = false;
 	/** dispose() ran: nothing is shown or loaded any more. */
 	disposed = false;
+	/** The viewer's own comments (drafts) and the share dialog (D211). */
+	readonly annot: Annotator;
+	private discord: boolean;
+	private flashMsg = '';
+	private flashTimer: ReturnType<typeof setTimeout> | undefined;
 	private onKey = (e: KeyboardEvent) => {
 		if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f') {
 			const pane = this.activePane();
@@ -70,6 +79,10 @@ export class App {
 	constructor(opts: {
 		root: HTMLElement; base: URL; fetcher: Fetcher; site: Site; source: Source; wrap: boolean;
 		onFatal: (title: string, lines: string[]) => void; onGone: () => void;
+		/** Where comment links point (the viewer's address); undefined: no links (D211). */
+		commentBase?: string;
+		/** The Discord Activity: comment links carry no server source (D214). */
+		discord?: boolean;
 	}) {
 		this.root = opts.root;
 		this.base = opts.base;
@@ -80,6 +93,14 @@ export class App {
 		this.onFatal = opts.onFatal;
 		this.onGone = opts.onGone;
 		this.explorer = new Explorer(path => this.userOpen(path));
+		this.discord = !!opts.discord;
+		this.annot = new Annotator(this, opts.commentBase, this.discord);
+		this.annot.onChange(() => {
+			for (const p of this.panes.values()) {
+				this.annot.refreshPane(p);
+			}
+			this.renderStatus();
+		});
 		this.header = new Header(this);
 		this.banner = el('div', { class: 'cs-banner', role: 'status', 'aria-live': 'polite', hidden: true });
 		this.model.onChange(() => this.onTabs());
@@ -108,6 +129,8 @@ export class App {
 		}
 		this.live?.stop();
 		this.live = undefined;
+		this.annot.dispose();
+		clearTimeout(this.flashTimer);
 		document.removeEventListener('keydown', this.onKey);
 		this.layout?.destroy();
 		this.layout = undefined;
@@ -123,6 +146,7 @@ export class App {
 		this.snapshot = undefined;
 		this.cursor = undefined;
 		this.cursorState = { kind: 'none' };
+		this.editorClosed = false;
 		for (const k of Object.keys(this.root.dataset)) {
 			delete this.root.dataset[k];
 		}
@@ -187,6 +211,7 @@ export class App {
 		this.connection = 'frozen';
 		this.setSnapshot(snap);
 		this.setTitle(snap.manifest.title);
+		this.annot.setSource({ kind: 'snapshot', id }, `s:${id}`, snap.manifest.title);
 		const readme = [...snap.files.keys()].filter(p => !p.includes('/') && README.test(p)).sort()[0];
 		if (readme && this.model.tabs.length === 0) {
 			this.model.open(readme, false);
@@ -197,6 +222,8 @@ export class App {
 	startLive(live: LiveSession) {
 		this.source = { kind: 'live', id: live.id };
 		this.live = live;
+		this.annot.setSource(this.discord ? { kind: 'discord' } : { kind: 'live', id: live.id, manifest: '' },
+			`${this.discord ? 'discord' : 'live'}:${live.id}`, '');
 		let opened = false;
 		live.on(e => {
 			if (this.disposed) {
@@ -210,7 +237,13 @@ export class App {
 				case 'state':
 					this.throwaway = e.state.throwaway === true;
 					this.setTitle(e.state.title);
-					this.cursor = e.state.cursor;
+					if (this.live) {
+						this.annot.setSource(this.discord ? { kind: 'discord' } : { kind: 'live', id: this.live.id, manifest: '' },
+							`${this.discord ? 'discord' : 'live'}:${this.live.id}`, this.title);
+					}
+					// A closed editor has no cursor; never keep one from before it closed.
+					this.editorClosed = e.state.editor === 'closed';
+					this.cursor = this.editorClosed ? undefined : e.state.cursor;
 					this.applyCursor();
 					if (!opened) {
 						opened = true;
@@ -225,6 +258,15 @@ export class App {
 				case 'connection':
 					this.connection = e.connection;
 					break;
+				case 'buffer':
+					this.onBuffer(e.path, e.buffer, e.edit);
+					return; // the status line changes only when the set of unsaved files does (onBuffer)
+				case 'cursor':
+					if (!this.editorClosed) {
+						this.cursor = e.cursor;
+						this.applyCursor();
+					}
+					return;
 				case 'ended':
 					void this.switchToFrozen(e.final);
 					break;
@@ -263,6 +305,7 @@ export class App {
 			this.live = undefined;
 			this.cursor = undefined;
 			this.cursorState = { kind: 'none' };
+			this.editorClosed = false;
 			// Our own URL change; a hashchange from the user reloads the page instead.
 			history.replaceState(null, '', `#s=${final}`);
 			this.source = { kind: 'frozen', id: final };
@@ -270,9 +313,14 @@ export class App {
 			this.ended = true;
 			for (const p of this.panes.values()) {
 				p.setMark(null);
+				p.setLive(undefined);
+				p.setCaret(null);
 			}
 			this.setSnapshot(snap);
 			this.setTitle(snap.manifest.title || this.title);
+			if (!this.discord) {
+				this.annot.setSource({ kind: 'snapshot', id: final }, `s:${final}`, this.title);
+			}
 		} catch (err: any) {
 			if (err instanceof IntegrityError) {
 				this.frozenRetry = '';
@@ -286,6 +334,34 @@ export class App {
 
 	ended = false;
 	private frozenRetry = '';
+	private unsavedKey = '';
+
+	/** Files with unsaved live text (live typing), sorted. */
+	unsavedPaths(): string[] {
+		return this.live ? [...this.live.buffers.keys()].sort() : [];
+	}
+
+	isUnsaved(path: string): boolean {
+		return !!this.live?.buffers.has(path);
+	}
+
+	/** Live typing: a buffer changed, appeared or was dropped. */
+	private onBuffer(path: string, buf: import('./live.ts').LiveBuffer | undefined, edit?: import('./live.ts').LiveEdit) {
+		for (const t of this.model.tabs) {
+			if (t.path === path) {
+				this.panes.get(t.key)?.setLive(buf, edit);
+			}
+		}
+		const key = this.unsavedPaths().join('\n');
+		if (key !== this.unsavedKey) {
+			this.unsavedKey = key;
+			this.layout?.sync(); // tab labels show "unsaved"
+			this.renderStatus();
+		}
+		if (this.cursor && this.cursorState.kind === 'file' && this.cursorState.path === path) {
+			this.markPanes(); // the caret follows the text
+		}
+	}
 
 	// ---- state changes ------------------------------------------------------------------------------
 
@@ -309,7 +385,7 @@ export class App {
 			this.explorer.setStreamer(undefined);
 			return;
 		}
-		const { status, reveal } = this.follower.update(this.cursor, this.snapshot.files);
+		const { status, reveal } = this.follower.update(this.cursor, this.snapshot.files, this.editorClosed);
 		this.cursorState = status;
 		this.explorer.setStreamer(status.kind === 'file' ? status.path : undefined);
 		this.markPanes();
@@ -324,7 +400,9 @@ export class App {
 		const target = this.cursorState.kind === 'file' ? this.cursorState.path : undefined;
 		for (const t of this.model.tabs) {
 			const pane = this.panes.get(t.key);
-			pane?.setMark(c && target && t.path === target ? cursorLines(c, Number.MAX_SAFE_INTEGER) : null);
+			const here = c && target && t.path === target;
+			pane?.setMark(here ? cursorLines(c, Number.MAX_SAFE_INTEGER) : null);
+			pane?.setCaret(here && this.live ? c : null);
 		}
 	}
 
@@ -343,16 +421,77 @@ export class App {
 		for (const t of this.model.tabs) {
 			let pane = this.panes.get(t.key);
 			if (!pane) {
-				pane = new EditorPane(this.wrap);
+				const p = (pane = new EditorPane(this.wrap));
+				p.onLineSel = sel => this.onLineSel(p, sel);
+				p.onShown = () => this.annot.refreshPane(p);
+				p.onUserScroll = () => {
+					// Scrolling away from the streamer's lines pauses following; one click resumes.
+					if (this.live && this.follower.following && p.path === this.follower.target) {
+						this.setFollowing(false);
+					}
+				};
 				this.panes.set(t.key, pane);
 			}
 			if (this.snapshot && (pane.path !== t.path || !pane.view)) {
 				void pane.show(t.path, this.snapshot);
+				pane.setLive(this.live?.buffers.get(t.path));
 			}
 		}
 		this.markPanes();
 		this.layout?.sync();
 		this.explorer.setActive(this.model.activeTab?.path);
+		this.annot.syncBar();
+		this.renderStatus();
+	}
+
+	// ---- comments (D211) ----------------------------------------------------------------------------
+
+	private onLineSel(p: EditorPane, sel: LineSel | null) {
+		if (sel) {
+			// Selecting lines is reading on your own: the streamer's cursor must not move the tab.
+			if (this.live && this.follower.following) {
+				this.setFollowing(false);
+			}
+			for (const other of this.panes.values()) {
+				if (other !== p && other.selection) {
+					other.select(null, false);
+				}
+			}
+		}
+		this.annot.syncBar();
+	}
+
+	/** Opens path (pinned) and scrolls to line: the share dialog's "show this comment". */
+	showLine(path: string, line: number) {
+		if (!this.snapshot?.files.has(path)) {
+			this.flash(`${path} is not in the shared files any more.`);
+			return;
+		}
+		this.userOpen(path);
+		const pane = this.activePane();
+		if (!pane) {
+			return;
+		}
+		if (pane.view && pane.path === path) {
+			pane.scrollToLine(line);
+		} else {
+			const prev = pane.onShown;
+			pane.onShown = () => {
+				pane.onShown = prev;
+				prev?.();
+				pane.scrollToLine(line);
+			};
+		}
+	}
+
+	/** A short message in the banner (6 s). */
+	flash(text: string) {
+		this.flashMsg = text;
+		clearTimeout(this.flashTimer);
+		this.flashTimer = setTimeout(() => {
+			this.flashMsg = '';
+			this.renderStatus();
+		}, 6000);
 		this.renderStatus();
 	}
 
@@ -412,6 +551,12 @@ export class App {
 		ds.following = String(live && this.follower.following);
 		ds.source = this.source.kind;
 		ds.connection = this.connection;
+		ds.editor = live && this.editorClosed ? 'closed' : 'open';
+		ds.unsaved = live ? this.unsavedPaths().join(',') : '';
+		const c = live && this.cursorState.kind === 'file' ? this.cursor : undefined;
+		ds.cursor = c ? `${c.file}:${c.line}:${c.col}` : '';
+		ds.sel = c && c.sel ? `${c.sel.line}:${c.sel.col}-${c.sel.end_line}:${c.sel.end_col}` : '';
+		ds.transport = live && this.live ? this.live.transport : '';
 		this.header.render({
 			connection: this.connection,
 			live,
@@ -423,8 +568,13 @@ export class App {
 			hasEditor: !!this.activePane()?.view,
 			integrity: !!this.integrityError,
 			throwaway: live && this.throwaway,
+			comments: this.annot.count,
 		});
+		ds.comments = String(this.annot.count);
 		const msgs: [string, string][] = [];
+		if (this.flashMsg) {
+			msgs.push([this.flashMsg, 'info']);
+		}
 		if (this.integrityError) {
 			msgs.push([this.integrityError, 'error']);
 		}
@@ -437,13 +587,20 @@ export class App {
 		if (this.ended && !this.integrityError) {
 			msgs.push(['The stream has ended. This is its frozen snapshot.', 'info']);
 		}
+		if (live && this.editorClosed) {
+			msgs.push(["The streamer's editor is closed. Showing the last saved code; it updates when they're back.", 'info']);
+		}
+		if (live && !this.editorClosed && this.unsavedPaths().length > 0) {
+			const u = this.unsavedPaths();
+			msgs.push([`Unsaved changes in ${u.length === 1 ? u[0] : `${u.length} files`}, shown live as the streamer types (verified once saved).`, 'live']);
+		}
 		if (live && this.cursorState.kind === 'private') {
 			msgs.push(["The streamer is in a file that isn't shared.", 'info']);
 		}
 		if (live && !this.follower.following && this.cursorState.kind === 'file' && this.model.activeTab?.path !== this.cursorState.path) {
 			msgs.push([`Browsing on your own. The streamer is in ${this.cursorState.path}.`, 'browse']);
 		}
-		if (live && this.snapshot && this.snapshot.files.size === 0) {
+		if (live && !this.editorClosed && this.snapshot && this.snapshot.files.size === 0) {
 			msgs.push(['Waiting for the streamer to share files…', 'info']);
 		}
 		this.banner.replaceChildren(...msgs.map(([t, k]) => el('div', { class: `cs-msg cs-msg-${k}` }, t)));
@@ -462,6 +619,7 @@ interface HeaderState {
 	hasEditor: boolean;
 	integrity: boolean;
 	throwaway: boolean;
+	comments: number;
 }
 
 export const THROWAWAY_NOTE = 'disappears when the stream ends';
@@ -478,6 +636,8 @@ export class Header {
 	readonly followBtn: HTMLButtonElement;
 	readonly searchBtn: HTMLButtonElement;
 	readonly wrapBtn: HTMLButtonElement;
+	/** "Comment" (nothing written yet) or "Comments 3" (opens the share dialog). */
+	readonly commentBtn: HTMLButtonElement;
 	readonly links: HTMLElement;
 	private app: App;
 
@@ -495,6 +655,16 @@ export class Header {
 		this.searchBtn = el('button', { class: 'cs-btn cs-icon-btn cs-search', type: 'button', 'aria-label': 'Find in file', title: 'Find in file (Ctrl/Cmd+F)' }, icon('search'));
 		this.wrapBtn = el('button', { class: 'cs-btn cs-icon-btn cs-wrap', type: 'button', 'aria-label': 'Wrap long lines', title: 'Wrap long lines' }, icon('wrap'));
 		this.links = el('nav', { class: 'cs-links', 'aria-label': 'Links' });
+		this.commentBtn = el('button', { class: 'cs-btn cs-comment-btn', type: 'button' });
+		this.commentBtn.addEventListener('click', () => {
+			if (app.annot.count > 0) {
+				app.annot.share();
+			} else if (app.activePane()?.selection) {
+				app.annot.compose();
+			} else {
+				app.annot.hint();
+			}
+		});
 		this.followBtn.addEventListener('click', () => app.setFollowing(!app.follower.following));
 		this.searchBtn.addEventListener('click', () => app.activePane()?.toggleSearch());
 		this.wrapBtn.addEventListener('click', () => app.setWrap(!app.wrap));
@@ -540,6 +710,12 @@ export class Header {
 			: 'Browsing on your own. Click to follow the streamer again.';
 		this.wrapBtn.setAttribute('aria-pressed', String(s.wrap));
 		this.searchBtn.disabled = !s.hasEditor;
+		this.commentBtn.replaceChildren(icon('comment'), el('span', { class: 'cs-comment-label' }, s.comments ? 'Comments' : 'Comment'),
+			...(s.comments ? [el('span', { class: 'cs-count-badge' }, String(s.comments))] : []));
+		this.commentBtn.title = s.comments
+			? `Your ${s.comments} comment${s.comments === 1 ? '' : 's'}: share them as one link`
+			: 'Comment on lines: select line numbers first (long-press a line on a phone)';
+		this.commentBtn.setAttribute('aria-label', s.comments ? `Comments: ${s.comments}, share` : 'Comment');
 		const items: HTMLElement[] = [];
 		const report = this.app.reportUrl();
 		if (report) {

@@ -15,7 +15,8 @@ Apache-2.0. Build-only tools, not shipped: esbuild (MIT), TypeScript (Apache-2.0
 
 The Go server uses, among others (see go.mod): modernc.org/sqlite (BSD-3-Clause),
 github.com/charmbracelet/huh and bubbletea (MIT), github.com/BurntSushi/toml (MIT),
-github.com/creack/pty (MIT, tests only), golang.org/x/term (BSD-3-Clause).
+github.com/creack/pty (MIT, tests only), golang.org/x/term (BSD-3-Clause),
+github.com/coder/websocket (ISC, Copyright (c) 2025 Coder; the live layer's WebSockets).
 
 The landing page (site/, built by scripts/build-site.sh) self-hosts two fonts under the SIL Open
 Font License 1.1; the licence texts ship next to them (site/src/fonts/OFL-*.txt, copied to

@@ -1,6 +1,6 @@
 neovim           /opt/homebrew/bin/nvim
-config           /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/.config/cs-onboard/init.lua
+config           /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-314543842/home/.config/cs-onboard/init.lua
 plugin manager   none detected
-packaged plugin  /tmp/cst/site/pack/codeshow/start/codeshow
+packaged plugin  /tmp/csreview/site/pack/codeshow/start/codeshow
 setup line       present
-loaded           yes, from /tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua
+loaded           yes, from /tmp/csreview/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua

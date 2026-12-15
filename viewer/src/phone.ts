@@ -35,7 +35,7 @@ export class PhoneLayout implements Layout {
 		this.dom = el('div', { class: 'cs-phone' },
 			el('header', { class: 'cs-header' }, h.menuBtn, el('div', { class: 'cs-title-block' }, h.titleEl, h.badges), h.followBtn),
 			app.banner,
-			el('div', { class: 'cs-strip-row' }, this.strip, h.searchBtn, h.wrapBtn),
+			el('div', { class: 'cs-strip-row' }, this.strip, h.commentBtn, h.searchBtn, h.wrapBtn),
 			this.stage, this.backdrop, this.drawer);
 		app.root.append(this.dom);
 		h.menuBtn.onclick = () => this.openDrawer();
@@ -82,9 +82,10 @@ export class PhoneLayout implements Layout {
 		const items: HTMLElement[] = [];
 		for (const t of app.model.tabs) {
 			const active = t.key === app.model.active;
+			const unsaved = app.isUnsaved(t.path);
 			const tab = el('div', {
-				class: `cs-ptab${active ? ' cs-active' : ''}${t.preview ? ' cs-preview' : ''}`,
-				'data-key': String(t.key), title: t.path,
+				class: `cs-ptab${active ? ' cs-active' : ''}${t.preview ? ' cs-preview' : ''}${unsaved ? ' cs-unsaved' : ''}`,
+				'data-key': String(t.key), title: t.path + (unsaved ? ' (unsaved: the streamer is typing)' : ''),
 			},
 			el('button', { class: 'cs-ptab-main', type: 'button', role: 'tab', 'aria-selected': String(active) }, baseName(t.path)),
 			t.preview ? el('button', { class: 'cs-tab-btn cs-tab-pin', type: 'button', 'aria-label': `Keep ${baseName(t.path)} open` }, icon('pin')) : null,

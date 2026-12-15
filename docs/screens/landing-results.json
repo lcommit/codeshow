@@ -1,5 +1,5 @@
 {
- "when": "2026-12-15T17:45:48.377Z",
+ "when": "2026-12-15T22:45:52.819Z",
  "sample": "27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc",
  "results": [
   {
@@ -15,7 +15,7 @@
   {
    "name": "[desktop-chromium] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[desktop-chromium] every image has alt text",
@@ -25,7 +25,7 @@
   {
    "name": "[desktop-chromium] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[desktop-chromium] hero says what is true (secret files stay; warns before a token goes live)",
@@ -38,9 +38,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[desktop-chromium] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[desktop-chromium] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[desktop-chromium] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[desktop-chromium] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-chromium] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[desktop-chromium] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -73,6 +93,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[desktop-chromium] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[desktop-chromium] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[desktop-chromium] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -85,7 +115,7 @@
   {
    "name": "[desktop-chromium] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "25 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-chromium] old link /#s=… forwards to view/ and opens the viewer",
@@ -115,7 +145,7 @@
   {
    "name": "[desktop-chromium] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[desktop-firefox] renders the hero",
@@ -130,7 +160,7 @@
   {
    "name": "[desktop-firefox] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[desktop-firefox] every image has alt text",
@@ -140,7 +170,7 @@
   {
    "name": "[desktop-firefox] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[desktop-firefox] hero says what is true (secret files stay; warns before a token goes live)",
@@ -153,9 +183,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[desktop-firefox] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[desktop-firefox] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[desktop-firefox] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[desktop-firefox] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-firefox] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[desktop-firefox] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -188,6 +238,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[desktop-firefox] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[desktop-firefox] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[desktop-firefox] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -200,7 +260,7 @@
   {
    "name": "[desktop-firefox] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "27 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-firefox] old link /#s=… forwards to view/ and opens the viewer",
@@ -230,7 +290,7 @@
   {
    "name": "[desktop-firefox] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[desktop-webkit] renders the hero",
@@ -245,7 +305,7 @@
   {
    "name": "[desktop-webkit] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[desktop-webkit] every image has alt text",
@@ -255,7 +315,7 @@
   {
    "name": "[desktop-webkit] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[desktop-webkit] hero says what is true (secret files stay; warns before a token goes live)",
@@ -268,9 +328,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[desktop-webkit] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[desktop-webkit] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[desktop-webkit] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[desktop-webkit] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[desktop-webkit] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[desktop-webkit] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -303,6 +383,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[desktop-webkit] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[desktop-webkit] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[desktop-webkit] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -315,7 +405,7 @@
   {
    "name": "[desktop-webkit] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "25 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-webkit] old link /#s=… forwards to view/ and opens the viewer",
@@ -345,7 +435,7 @@
   {
    "name": "[desktop-webkit] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[iphone-se] renders the hero",
@@ -360,7 +450,7 @@
   {
    "name": "[iphone-se] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[iphone-se] every image has alt text",
@@ -370,7 +460,7 @@
   {
    "name": "[iphone-se] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[iphone-se] hero says what is true (secret files stay; warns before a token goes live)",
@@ -383,9 +473,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[iphone-se] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[iphone-se] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[iphone-se] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[iphone-se] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[iphone-se] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[iphone-se] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -418,6 +528,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[iphone-se] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[iphone-se] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[iphone-se] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -430,7 +550,7 @@
   {
    "name": "[iphone-se] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "22 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "38 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[iphone-se] old link /#s=… forwards to view/ and opens the viewer",
@@ -460,7 +580,7 @@
   {
    "name": "[iphone-se] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[iphone-13] renders the hero",
@@ -475,7 +595,7 @@
   {
    "name": "[iphone-13] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[iphone-13] every image has alt text",
@@ -485,7 +605,7 @@
   {
    "name": "[iphone-13] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[iphone-13] hero says what is true (secret files stay; warns before a token goes live)",
@@ -498,9 +618,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[iphone-13] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[iphone-13] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[iphone-13] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[iphone-13] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[iphone-13] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[iphone-13] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -533,6 +673,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[iphone-13] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[iphone-13] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[iphone-13] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -545,7 +695,7 @@
   {
    "name": "[iphone-13] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "22 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "38 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[iphone-13] old link /#s=… forwards to view/ and opens the viewer",
@@ -575,7 +725,7 @@
   {
    "name": "[iphone-13] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[pixel-7] renders the hero",
@@ -590,7 +740,7 @@
   {
    "name": "[pixel-7] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "123333332333332333322"
+   "detail": "12333333322333332333322"
   },
   {
    "name": "[pixel-7] every image has alt text",
@@ -600,7 +750,7 @@
   {
    "name": "[pixel-7] no \"secrets never leave your machine\" claim anywhere",
    "ok": true,
-   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and tokens in your code are caught before t"
+   "detail": "A Neovim plugin and a small server: the people watching your stream browse the code you have open, live and read-only, in their browser. Ignored files and secret files never leave your machine, and codeshow warns you before a token in your code goes live. | Viewers browse the code you are streaming from Neovim, live and read-only. Secret files stay home, and codeshow asks before a token it recogni"
   },
   {
    "name": "[pixel-7] hero says what is true (secret files stay; warns before a token goes live)",
@@ -613,9 +763,29 @@
    "detail": "ARE YOU SURE YOU WANT TO GO LIVE?\n\nThese shared files look like they contain sec"
   },
   {
+   "name": "[pixel-7] step 4½ \"Find it again\" sits between \"Share the link\" and \"Archive\"",
+   "ok": true,
+   "detail": "install,setup,share,go-live,find-link,archive,unshare"
+  },
+  {
+   "name": "[pixel-7] step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)",
+   "ok": true,
+   "detail": ":Codeshow link\ncodeshow: https://codeshow.example.com/#s=182b6b… (copied via pbcopy) — raytracer, Dec 15 13:18, snapshot\n:Codeshow history\n  Dec 15 13:18  blog "
+  },
+  {
+   "name": "[pixel-7] step 4 says quitting Neovim does not end the share",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "[pixel-7] Neovim mock animates (typing → live)",
    "ok": true,
    "detail": "typing,live"
+  },
+  {
+   "name": "[pixel-7] Neovim mock: typing appears in the viewer strip (unsaved)",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "[pixel-7] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
@@ -648,6 +818,16 @@
    "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
+   "name": "[pixel-7] the example comment link shows 3 comments, the first file verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"3\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/overlay/main.go\",\"notes\":2,\"banner\":\"Comments by sam_from_chat (name not verified) · written by a viewer\"}"
+  },
+  {
+   "name": "[pixel-7] no request carries the comment link's payload",
+   "ok": true,
+   "detail": "800 chars"
+  },
+  {
    "name": "[pixel-7] no horizontal scroll after the viewer loaded",
    "ok": true,
    "detail": ""
@@ -660,7 +840,7 @@
   {
    "name": "[pixel-7] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "24 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "40 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[pixel-7] old link /#s=… forwards to view/ and opens the viewer",
@@ -690,7 +870,7 @@
   {
    "name": "[pixel-7] reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button",
    "ok": true,
-   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false}"
+   "detail": "{\"state\":\"done\",\"typed\":\":Codeshow start\",\"running\":0,\"smooth\":\"auto\",\"replay\":false,\"mirror\":\"16 return len(msg) > 0 && !f.muted\"}"
   },
   {
    "name": "[extras] first Tab: the skip link, visible",
@@ -708,14 +888,14 @@
    "detail": "A:solid:3px A:solid:3px BUTTON:solid:3px A:solid:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px"
   },
   {
-   "name": "[extras] tab order (desktop): 29 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "name": "[extras] tab order (desktop): 33 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
    "ok": true,
-   "detail": "skip brand A A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame frame A copy A A A A A A A A A A"
+   "detail": "skip brand A A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame nvim-lines frame open IFRAME frame A copy A A A A A A A A A A"
   },
   {
-   "name": "[extras] tab order (320 px): 28 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "name": "[extras] tab order (320 px): 32 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
    "ok": true,
-   "detail": "skip brand A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame frame A copy A A A A A A A A A A"
+   "detail": "skip brand A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame nvim-lines frame open IFRAME frame A copy A A A A A A A A A A"
   },
   {
    "name": "[extras] \"Load the viewer\" by keyboard: focus moves to the loaded viewer",
@@ -728,14 +908,14 @@
    "detail": ""
   },
   {
-   "name": "[extras] no absolute URL in what the page loads (11 resources: script, link, img, iframe, CSS url())",
+   "name": "[extras] no absolute URL in what the page loads (12 resources: script, link, img, iframe, CSS url())",
    "ok": true,
    "detail": ""
   },
   {
    "name": "[extras] axe-core WCAG 2.1 AA (desktop): no violations, colour contrast checked",
    "ok": true,
-   "detail": "29 rules pass"
+   "detail": "30 rules pass"
   },
   {
    "name": "[extras] axe-core WCAG 2.1 AA (phone): no violations, colour contrast checked",
@@ -750,7 +930,7 @@
   {
    "name": "[extras] 320 px, whole page scrolled (every lazy image, the demo): zero requests off the site, no console errors",
    "ok": true,
-   "detail": "22 requests"
+   "detail": "38 requests"
   },
   {
    "name": "[extras] works under another sub-path (/pages-test/), demo verifies",
@@ -795,42 +975,48 @@
   {
    "name": "[extras] landing page under 150 KB gzipped (viewer demo excluded)",
    "ok": true,
-   "detail": "57.9 KB first load, 109.7 KB after scrolling"
+   "detail": "60.5 KB first load, 112.4 KB after scrolling"
   }
  ],
  "measures": {
-  "desktop-chromium load event (ms, local)": 15,
-  "desktop-firefox load event (ms, local)": 100,
-  "desktop-webkit load event (ms, local)": 41,
-  "iphone-se load event (ms, local)": 42,
-  "iphone-13 load event (ms, local)": 41,
-  "pixel-7 load event (ms, local)": 14,
-  "axe desktop: rules passed": 29,
+  "desktop-chromium load event (ms, local)": 16,
+  "desktop-firefox load event (ms, local)": 107,
+  "desktop-webkit load event (ms, local)": 43,
+  "iphone-se load event (ms, local)": 43,
+  "iphone-13 load event (ms, local)": 43,
+  "pixel-7 load event (ms, local)": 15,
+  "axe desktop: rules passed": 30,
   "axe phone: rules passed": 30,
-  "landing first load (gzip KB)": 57.9,
-  "landing after scrolling, all images (gzip KB)": 109.7,
-  "landing files": "index.html assets/fonts/manrope-latin-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-400-normal.woff2 assets/site-e176e6e038.css assets/site-452abb7f95.js assets/img/viewer-desktop.webp assets/img/viewer-phone.webp"
+  "landing first load (gzip KB)": 60.5,
+  "landing after scrolling, all images (gzip KB)": 112.4,
+  "landing files": "index.html assets/fonts/manrope-latin-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-400-normal.woff2 assets/site-72e5b32ad3.css assets/site-d425a943b2.js assets/img/viewer-desktop.webp assets/img/viewer-phone.webp"
  },
  "shots": [
   "landing-desktop-chromium-top.png",
   "landing-desktop-chromium-demo.png",
+  "landing-desktop-chromium-comments.png",
   "landing-desktop-chromium-setup.png",
   "landing-desktop-chromium-full.png",
   "landing-desktop-firefox-top.png",
   "landing-desktop-firefox-demo.png",
+  "landing-desktop-firefox-comments.png",
   "landing-desktop-firefox-setup.png",
   "landing-desktop-webkit-top.png",
   "landing-desktop-webkit-demo.png",
+  "landing-desktop-webkit-comments.png",
   "landing-desktop-webkit-setup.png",
   "landing-iphone-se-top.png",
   "landing-iphone-se-demo.png",
+  "landing-iphone-se-comments.png",
   "landing-iphone-se-setup.png",
   "landing-iphone-se-full.png",
   "landing-iphone-13-top.png",
   "landing-iphone-13-demo.png",
+  "landing-iphone-13-comments.png",
   "landing-iphone-13-setup.png",
   "landing-pixel-7-top.png",
   "landing-pixel-7-demo.png",
+  "landing-pixel-7-comments.png",
   "landing-pixel-7-setup.png",
   "landing-focus-tabs.png",
   "landing-w320-top.png",

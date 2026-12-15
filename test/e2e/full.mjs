@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import crypto from 'node:crypto';
 import { spawn, execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -125,6 +126,20 @@ const proxy = http.createServer((req, res) => {
 });
 await new Promise(r => proxy.listen(PPORT, '127.0.0.1', r));
 
+// WebSockets pass through like any proxy that supports them (Caddy does): the upgrade is piped.
+proxy.on('upgrade', (req, sock, head) => {
+	if (!req.url.startsWith('/codeshow/')) { return sock.destroy(); }
+	const up = net.connect(SPORT, '127.0.0.1', () => {
+		let h = `${req.method} ${req.url.slice('/codeshow'.length)} HTTP/1.1\r\n`;
+		for (let i = 0; i < req.rawHeaders.length; i += 2) { h += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`; }
+		up.write(h + '\r\n');
+		up.write(head);
+		sock.pipe(up).pipe(sock);
+	});
+	up.on('error', () => sock.destroy());
+	sock.on('error', () => up.destroy());
+});
+
 // ---- fake GitHub OAuth provider (hosted) ------------------------------------------------------------------
 const gh = { codes: new Map(), tokens: new Map(), calls: [] };
 const ghServer = http.createServer(async (req, res) => {
@@ -210,7 +225,7 @@ async function startNvim(name, key, cwd) {
 	const sock = path.join(tmp, `${name}.sock`);
 	const p = spawn('nvim', ['--headless', '--clean', '-n', '-i', 'NONE', '--listen', sock,
 		'--cmd', `set rtp^=${REPO}`, '--cmd', 'runtime plugin/codeshow.lua', '-c', `luafile ${REPO}/test/e2e/rpc.lua`],
-	{ cwd, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, CODESHOW_KEY: key, XDG_CONFIG_HOME: xdg, TMPDIR: nvimTmp(name) } });
+	{ cwd, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, CODESHOW_KEY: key, XDG_CONFIG_HOME: xdg, XDG_STATE_HOME: path.join(xdg, '..', 'state-' + name), TMPDIR: nvimTmp(name) } });
 	let err = '';
 	p.stderr.on('data', d => { err += d; });
 	nvims.push(p);
@@ -230,7 +245,7 @@ async function startNvim(name, key, cwd) {
 		status() { return nv.call('status'); },
 		async synced() { const s = await nv.status(); return s.state === 'connected' && s.queued === 0 && s.in_flight === 0; },
 	};
-	await nv.call('setup', { opts: { server: SERVER, rescan_interval: 0, cursor_debounce: 50, copy_link_on_start: false } });
+	await nv.call('setup', { opts: { server: SERVER, rescan_interval: 0, cursor_debounce: 50, copy_link_on_start: false, binary: bin } });
 	return nv;
 }
 
@@ -634,7 +649,7 @@ try {
 	check(`no secret content anywhere in the server data dir (${SECRET_MARKERS.length} markers)`, leaks.length === 0, leaks.join(', '));
 	const keysInLog = [keyA, keyB].filter(k => serverLog.includes(k) || serverLog.includes(k.slice(8)));
 	check('server log never contains a key', keysInLog.length === 0);
-	const noErrors = consoleErrors.filter(e => !/favicon|Long running operations during shutdown|Failed to load resource|ERR_CONNECTION_REFUSED|net::ERR/.test(e));
+	const noErrors = consoleErrors.filter(e => !/favicon|Long running operations during shutdown|Failed to load resource|ERR_CONNECTION_REFUSED|net::ERR|WebSocket connection to .* failed/.test(e));
 	check('viewer: no unexpected console errors', noErrors.length === 0, noErrors.slice(0, 3).join(' || '));
 	check('no requests to any host but 127.0.0.1', external.size === 0, [...external].join(', '));
 	exitCode = results.every(r => r.ok) ? 0 : 1;

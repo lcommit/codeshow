@@ -201,7 +201,8 @@ func (r *Relay) activity(next func(http.ResponseWriter, *http.Request, *store.Ac
 // ---- the Activity's API --------------------------------------------------------------------------------
 
 func (r *Relay) config(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, 200, map[string]any{"application_id": r.o.Config.ApplicationID, "scope": []string{"identify"}})
+	// viewer: where comment links made in the Activity point (the server's public viewer; D214).
+	writeJSON(w, 200, map[string]any{"application_id": r.o.Config.ApplicationID, "scope": []string{"identify"}, "viewer": r.o.PublicURL})
 }
 
 type userJSON struct {

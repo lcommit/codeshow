@@ -1,0 +1,730 @@
+{
+ "date": "2026-12-15T22:44:42.961Z",
+ "passed": 140,
+ "failed": 0,
+ "results": [
+  {
+   "name": "[desktop-chromium] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] selecting lines 9–11 (drag) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[desktop-chromium] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "621 chars, excerpts full"
+  },
+  {
+   "name": "[desktop-chromium] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AXWQv2sUQRzFbyMKxiqFSgTlyw"
+  },
+  {
+   "name": "[desktop-chromium] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[desktop-chromium] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[desktop-chromium] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[desktop-chromium] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[desktop-chromium] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "57 requests/frames checked; "
+  },
+  {
+   "name": "[desktop-chromium] no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] throwaway deleted → \"no longer available\" + the excerpts",
+   "ok": true,
+   "detail": "9func main() {10  fmt.Println(greet.Hello(\"stream\"))11}"
+  },
+  {
+   "name": "[desktop-chromium extras] the excerpt keeps its line numbers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] a link from a snapshot names it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] snapshot link: verified",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] tampered blob → warning, the file is not shown, the excerpts are",
+   "ok": true,
+   "detail": "Warning: the server sent content for this file that does not match the hash in the link, so it is not shown. Showing the code excerpts saved in the link."
+  },
+  {
+   "name": "[desktop-chromium extras] the tampered file is never marked verified",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] the file changed since → says so, shows the excerpts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] its manifest was pruned, the file did not change → verified through the current manifest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium extras] over 1,800 characters → \"Too long … delete some comments\", no link to copy",
+   "ok": true,
+   "detail": "2792: Too long: 2,792 characters, 992 over the 1,800 that fit in a Discord messageThe code excerpts are already left out. Delete some comments or make them shorter."
+  },
+  {
+   "name": "[desktop-chromium extras] deleting comments brings the link under the budget",
+   "ok": true,
+   "detail": "1,554 / 1,800 characters · 246 left (fits in a Discord message)"
+  },
+  {
+   "name": "[desktop-chromium extras] hostile link \"characters a link cannot have\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is damaged (it has characters a link cannot have).Nothing was loaded."
+  },
+  {
+   "name": "[desktop-chromium extras] hostile link \"unknown format version\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThis comment link uses format 2, which this viewer does not know (it reads format 1); "
+  },
+  {
+   "name": "[desktop-chromium extras] hostile link \"zip bomb (1 MiB of zeros)\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is too large once unpacked.Nothing was loaded. Ask for the link again"
+  },
+  {
+   "name": "[desktop-chromium extras] hostile link \"name with a right-to-left override\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe name contains control or direction characters.Nothing was loaded. Ask for the link"
+  },
+  {
+   "name": "[desktop-chromium extras] hostile link \"payload over the character cap\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is too long.Nothing was loaded. Ask for the link again (it may have b"
+  },
+  {
+   "name": "[desktop-chromium extras] the markup fixture (name, title, path, text, excerpt) renders as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] selecting lines 9–11 (drag) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[desktop-firefox] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "620 chars, excerpts full"
+  },
+  {
+   "name": "[desktop-firefox] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AXWQv2sUQRzFbyMqRlKk8Ecs5M"
+  },
+  {
+   "name": "[desktop-firefox] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[desktop-firefox] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[desktop-firefox] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[desktop-firefox] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[desktop-firefox] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "58 requests/frames checked; "
+  },
+  {
+   "name": "[desktop-firefox] no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] selecting lines 9–11 (drag) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[desktop-webkit] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "620 chars, excerpts full"
+  },
+  {
+   "name": "[desktop-webkit] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AWOUKqhMT0oqLc0pSEvMTqxKMs"
+  },
+  {
+   "name": "[desktop-webkit] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[desktop-webkit] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[desktop-webkit] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[desktop-webkit] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[desktop-webkit] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "57 requests/frames checked; "
+  },
+  {
+   "name": "[desktop-webkit] no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] selecting lines 9–11 (tap + tap) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[iphone-13] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "610 chars, excerpts full"
+  },
+  {
+   "name": "[iphone-13] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AWOUyiw3KcsvyczLK8oozjFNyz"
+  },
+  {
+   "name": "[iphone-13] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[iphone-13] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[iphone-13] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[iphone-13] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[iphone-13] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "54 requests/frames checked; "
+  },
+  {
+   "name": "[iphone-13] no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] throwaway deleted → \"no longer available\" + the excerpts",
+   "ok": true,
+   "detail": "9func main() {10  fmt.Println(greet.Hello(\"stream\"))11}"
+  },
+  {
+   "name": "[iphone-13 extras] the excerpt keeps its line numbers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] a link from a snapshot names it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] snapshot link: verified",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] tampered blob → warning, the file is not shown, the excerpts are",
+   "ok": true,
+   "detail": "Warning: the server sent content for this file that does not match the hash in the link, so it is not shown. Showing the code excerpts saved in the link."
+  },
+  {
+   "name": "[iphone-13 extras] the tampered file is never marked verified",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] the file changed since → says so, shows the excerpts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] its manifest was pruned, the file did not change → verified through the current manifest",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13 extras] over 1,800 characters → \"Too long … delete some comments\", no link to copy",
+   "ok": true,
+   "detail": "2808: Too long: 2,808 characters, 1,008 over the 1,800 that fit in a Discord messageThe code excerpts are already left out. Delete some comments or make them shorter."
+  },
+  {
+   "name": "[iphone-13 extras] deleting comments brings the link under the budget",
+   "ok": true,
+   "detail": "1,561 / 1,800 characters · 239 left (fits in a Discord message)"
+  },
+  {
+   "name": "[iphone-13 extras] hostile link \"characters a link cannot have\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is damaged (it has characters a link cannot have).Nothing was loaded."
+  },
+  {
+   "name": "[iphone-13 extras] hostile link \"unknown format version\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThis comment link uses format 2, which this viewer does not know (it reads format 1); "
+  },
+  {
+   "name": "[iphone-13 extras] hostile link \"zip bomb (1 MiB of zeros)\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is too large once unpacked.Nothing was loaded. Ask for the link again"
+  },
+  {
+   "name": "[iphone-13 extras] hostile link \"name with a right-to-left override\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe name contains control or direction characters.Nothing was loaded. Ask for the link"
+  },
+  {
+   "name": "[iphone-13 extras] hostile link \"payload over the character cap\" → an error page, no snapshot or session fetched",
+   "ok": true,
+   "detail": "This comment link cannot be openedThe comment link is too long.Nothing was loaded. Ask for the link again (it may have b"
+  },
+  {
+   "name": "[iphone-13 extras] the markup fixture (name, title, path, text, excerpt) renders as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] selecting lines 9–11 (tap + tap) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[iphone-se] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "612 chars, excerpts full"
+  },
+  {
+   "name": "[iphone-se] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AWOUSqqqKDEuSjEqqCgsLcoxLi"
+  },
+  {
+   "name": "[iphone-se] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[iphone-se] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[iphone-se] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[iphone-se] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[iphone-se] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "54 requests/frames checked; "
+  },
+  {
+   "name": "[iphone-se] no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] live session loads (following the streamer)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] selecting lines 9–11 (long-press + drag) shows the comment bar",
+   "ok": true,
+   "detail": "Lines 9–11 · tap or shift-click another line number to extendComment"
+  },
+  {
+   "name": "[pixel-7] selecting lines pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] the draft appears under line 11 as text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] the commented lines are highlighted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] two drafts in two files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] drafts survive a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] the link fits Discord (≤ 1,800 characters)",
+   "ok": true,
+   "detail": "614 chars, excerpts full"
+  },
+  {
+   "name": "[pixel-7] the link points at this viewer",
+   "ok": true,
+   "detail": "http://127.0.0.1:8871/codeshow/#c=AWOUysrKTswpNCsrryotLq7KMS"
+  },
+  {
+   "name": "[pixel-7] Copy link copies and clears the drafts",
+   "ok": true,
+   "detail": "Copied. Your drafts are cleared from this browser: the link is now the only copy of your comments."
+  },
+  {
+   "name": "[pixel-7] the link opens: main.go verified",
+   "ok": true,
+   "detail": "{\"comments\":\"shown\",\"count\":\"2\",\"current\":\"1\",\"status\":\"verified\",\"file\":\"cmd/hello/main.go\"}"
+  },
+  {
+   "name": "[pixel-7] banner: \"Comments by <name> (name not verified) · written by a viewer\"",
+   "ok": true,
+   "detail": "Comments by <img src=x onerror=window.__pwned=5>Mallory (name not verified) · written by a viewer"
+  },
+  {
+   "name": "[pixel-7] the comment is in place under line 11",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] \"verified\" status says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] Next jumps to the comment in the other file (verified)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] hostile text and name render inert (no element, no script ran, no dialog)",
+   "ok": true,
+   "detail": "{\"i1\":{\"bad\":0},\"i2\":{\"bad\":0},\"dialogs\":0,\"dialogs2\":0}"
+  },
+  {
+   "name": "[pixel-7] no request or WebSocket frame carries the payload, a comment or the name",
+   "ok": true,
+   "detail": "54 requests/frames checked; "
+  },
+  {
+   "name": "[pixel-7] no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "measures": {
+  "desktop-chromium.link_chars": 621,
+  "desktop-firefox.link_chars": 620,
+  "desktop-webkit.link_chars": 620,
+  "iphone-13.link_chars": 610,
+  "iphone-se.link_chars": 612,
+  "pixel-7.link_chars": 614
+ },
+ "screenshots": [
+  "comments-desktop-chromium-draft.png",
+  "comments-desktop-chromium-share.png",
+  "comments-desktop-chromium-link.png",
+  "comments-desktop-chromium-gone.png",
+  "comments-desktop-chromium-tampered.png",
+  "comments-desktop-chromium-too-long.png",
+  "comments-iphone-13-draft.png",
+  "comments-iphone-13-share.png",
+  "comments-iphone-13-link.png",
+  "comments-iphone-13-gone.png",
+  "comments-iphone-13-tampered.png",
+  "comments-iphone-13-too-long.png",
+  "comments-pixel-7-link.png"
+ ]
+}

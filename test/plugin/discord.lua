@@ -14,6 +14,19 @@ local RELAY, FAKE = vim.env.CS_RELAY, vim.env.CS_FAKE
 local STREAMER, VIEWER = vim.env.CS_STREAMER, vim.env.CS_VIEWER
 
 local fails = {}
+-- :checkhealth's text. Neovim 0.13 fills the buffer asynchronously: wait until it stops growing.
+local function checkhealth_text()
+  vim.cmd("checkhealth codeshow")
+  local n, since = -1, vim.uv.now()
+  vim.wait(15000, function()
+    local c = vim.api.nvim_buf_line_count(0)
+    if c ~= n then
+      n, since = c, vim.uv.now()
+    end
+    return c > 3 and vim.uv.now() - since > 300
+  end, 20)
+  return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+end
 local function check(name, ok, detail)
   if not ok then
     fails[#fails + 1] = name .. (detail ~= nil and (": " .. vim.inspect(detail)) or "")
@@ -155,8 +168,7 @@ end)
 check("viewer sees the edit", seen)
 
 -- 4. :checkhealth mentions the Discord sign-in, never the token.
-vim.cmd("checkhealth codeshow")
-local health = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+local health = checkhealth_text()
 check("checkhealth Discord", health:find("signed in with Discord as Stream Er", 1, true) ~= nil and health:find("0600", 1, true) ~= nil, health)
 vim.cmd("bwipeout!")
 

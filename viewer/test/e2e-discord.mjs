@@ -360,6 +360,46 @@ async function run(P) {
 		await push(aliceTok, sessA.id, filesA);
 		check(`${tag} a save shows up`, await until(async () => (await visibleCode(bob)).includes('SAVED-IN-DISCORD'), 10000));
 
+		// 4½. Comments in the Activity (D214): Bob comments on lines; the link points at the
+		//     server's public viewer and names no session (Discord sessions are not public), so
+		//     whoever opens it sees the excerpts saved in it. The payload never leaves the page.
+		{
+			const g = bob.frame.locator('.cs-pane[data-path="internal/greet/greet.go"] .cm-lineNumbers .cm-gutterElement');
+			const a = await g.filter({ hasText: /^3$/ }).first().boundingBox();
+			const b = await g.filter({ hasText: /^5$/ }).first().boundingBox();
+			await bob.page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+			await bob.page.mouse.down();
+			await bob.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+			await bob.page.mouse.up();
+			const bar = await until(async () => (await bob.frame.locator('.cs-selbar-text').textContent()).includes('Lines 3–5'), 5000);
+			check(`${tag} comments: selecting lines in the Activity`, bar);
+			await bob.frame.click('.cs-selbar-go');
+			await bob.frame.fill('.cs-compose textarea', 'COMMENT-IN-DISCORD');
+			await bob.frame.click('.cs-compose .cs-primary');
+			await bob.frame.click('.cs-comment-btn');
+			await until(async () => (await bob.frame.locator('.cs-budget').getAttribute('data-length')) !== null, 10000);
+			const link = await bob.frame.inputValue('.cs-link-out');
+			const { decodePayload } = await import('../src/comments.ts');
+			const set = await decodePayload(link.split('#c=')[1] || '');
+			check(`${tag} comments: the link points at the public viewer and names no session`, link.startsWith(`${DIRECT}/#c=`) && set.source.kind === 'discord' &&
+				set.files[0].comments[0].excerpt.includes('func Hello') && !link.includes(sessA.id), link.slice(0, 60));
+			await bob.frame.click('.cs-share .cs-primary');
+			await until(async () => (await bob.frame.locator('.cs-share p.cs-fine[role="status"]').textContent()) !== '', 5000);
+			const said = await bob.frame.locator('.cs-share p.cs-fine[role="status"]').textContent();
+			check(`${tag} comments: Copy link in the Activity (copied, or says to copy by hand)`, /Copied|blocked/.test(said), said);
+			console.log(`      (${P.name}: Copy in the Activity frame: ${said.startsWith('Copied') ? 'copied' : 'blocked, select by hand'})`);
+			await bob.frame.locator('.cs-share').press('Escape');
+			const out = await browser.newContext();
+			const op = await out.newPage();
+			await op.goto(link);
+			const shown = await until(async () => (await op.evaluate(() => document.getElementById('app').dataset.status)) === 'discord', 15000);
+			check(`${tag} comments: opened outside Discord, the excerpt and the note are shown`, shown &&
+				(await op.locator('.cs-cexcerpt').textContent()).includes('func Hello') && (await op.locator('.cs-note-text').textContent()) === 'COMMENT-IN-DISCORD');
+			await out.close();
+			const payload = link.split('#c=')[1];
+			check(`${tag} comments: no Activity request carries the payload or the comment`, !bob.w.requests.some(u => u.includes(payload.slice(0, 40)) || u.includes('COMMENT-IN-DISCORD')));
+		}
+
 		// 5. Bob browses on his own (filter + click), then follows again.
 		const filter = bob.frame.locator('.cs-explorer .cs-filter');
 		await filter.fill('README');

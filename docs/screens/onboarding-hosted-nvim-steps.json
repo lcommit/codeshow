@@ -1,14 +1,14 @@
 [
   {
-    "from": "/tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua",
+    "from": "/tmp/csreview/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua",
     "step": "plugin"
   },
   {
     "files": [
-      "src/util.go",
-      "src/app.go"
+      "src/app.go",
+      "src/util.go"
     ],
-    "session": "wt4xjdqdjepu25vzrg72mgk76y",
+    "session": "xbix2cvtkpodueppis5dqpsaue",
     "statusline": "● live",
     "step": "started"
   },
@@ -39,27 +39,36 @@
   {
     "status": {
       "anonymous": false,
+      "asking": false,
       "deleted": false,
+      "discord": false,
       "excluded": 0,
       "failures": 0,
       "files": 3,
+      "held": 0,
       "in_flight": 1,
-      "key": "cs_live_kmonm4…",
-      "last_push": 1797278800,
-      "link": "http://127.0.0.1:58926/#live=wt4xjdqdjepu25vzrg72mgk76y",
-      "live_link": "http://127.0.0.1:58926/#live=wt4xjdqdjepu25vzrg72mgk76y",
+      "key": "cs_live_w3q5le…",
+      "last_push": 1797376092,
+      "link": "http://127.0.0.1:56278/#live=xbix2cvtkpodueppis5dqpsaue",
+      "live": "ws",
+      "live_buffers": 2,
+      "live_held": 0,
+      "live_link": "http://127.0.0.1:56278/#live=xbix2cvtkpodueppis5dqpsaue",
+      "live_typing": true,
       "private": 2,
       "queued": 1,
-      "root": "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-1231506703/home/src/demo",
-      "server": "http://127.0.0.1:58926",
-      "session": "wt4xjdqdjepu25vzrg72mgk76y",
+      "resumed": false,
+      "root": "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-3817750417/home/src/demo",
+      "secret_check": "ask",
+      "server": "http://127.0.0.1:56278",
+      "session": "xbix2cvtkpodueppis5dqpsaue",
       "state": "connected",
       "throwaway": false,
       "title": "demo"
     },
     "statusline": "◌ queued 1",
     "step": "offline",
-    "write_ms": 9.575166
+    "write_ms": 12.048458
   },
   {
     "statusline": "● live",

@@ -31,6 +31,7 @@ untracked_ok="new_untracked.go"; printf 'package main\n// untracked but not igno
 DATA="$W/data"
 # Never read the user's own ~/.config/codeshow (server.toml, key): everything here is scratch.
 export XDG_CONFIG_HOME="$W/config"
+export XDG_STATE_HOME="$W/state"
 start_server() {
   "$BIN" serve --data "$DATA" --listen "127.0.0.1:$PORT" --public-url "http://127.0.0.1:$PORT/" >>"$W/server.log" 2>&1 &
   echo $! > "$W/pid"

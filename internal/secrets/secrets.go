@@ -20,6 +20,8 @@ package secrets
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"regexp"
 	"sort"
 	"strings"
@@ -31,12 +33,12 @@ type Rule struct {
 	Name    string   // what the streamer is shown ("OpenAI API key")
 	Anchors []string // every match starts with one of these (after lowering, when CI), except for
 	// discord-bot, whose anchor is inside it; the Lua side searches only at anchors
-	Res     []*regexp.Regexp
-	Group   int    // submatch holding the token (0 = the whole match)
-	Front   string // character class (regexp syntax, no brackets) that must not precede the token
-	Back    string // … that must not follow it
-	Tail    int    // length of the part checked for placeholders
-	CI      bool   // case-insensitive (the Lua side lowers the text first)
+	Res   []*regexp.Regexp
+	Group int    // submatch holding the token (0 = the whole match)
+	Front string // character class (regexp syntax, no brackets) that must not precede the token
+	Back  string // … that must not follow it
+	Tail  int    // length of the part checked for placeholders
+	CI    bool   // case-insensitive (the Lua side lowers the text first)
 
 	front, back *[256]bool
 }
@@ -146,7 +148,25 @@ func Placeholder(tail string) bool {
 
 // Scan returns the hits in b, sorted by line, then by rule order; one per line and rule.
 func Scan(b []byte) []Hit {
+	hits, _ := scan(b, false)
+	return hits
+}
+
+// MaxFPs: matches fingerprinted one by one (as lua/codeshow/secrets.lua M.MAX_FPS).
+const MaxFPs = 256
+
+// ScanFP is Scan plus the matches' fingerprints, exactly as the plugin computes them: rule id +
+// ":" + sha256 of the matched value, in order of position; past MaxFPs, "many:" + sha256 of b
+// stands for the rest. What the streamer allowed is remembered by these (never the values).
+func ScanFP(b []byte) ([]Hit, map[string]bool) {
+	return scan(b, true)
+}
+
+type match struct{ s, e, rule int }
+
+func scan(b []byte, wantFP bool) ([]Hit, map[string]bool) {
 	var hits []Hit
+	var found []match
 	seen := map[[2]int]bool{}
 	var lower []byte
 	for ri, r := range Rules {
@@ -157,14 +177,14 @@ func Scan(b []byte) []Hit {
 			}
 			text = lower
 		}
-		found := false
+		ok := false
 		for _, a := range r.Anchors {
 			if bytes.Contains(text, []byte(a)) {
-				found = true
+				ok = true
 				break
 			}
 		}
-		if !found {
+		if !ok {
 			continue
 		}
 		for _, x := range r.Res {
@@ -185,12 +205,28 @@ func Scan(b []byte) []Hit {
 						continue
 					}
 				}
+				found = append(found, match{s, e, ri})
 				line := bytes.Count(b[:s], []byte{'\n'}) + 1
 				k := [2]int{line, ri}
 				if !seen[k] {
 					seen[k] = true
 					hits = append(hits, Hit{Line: line, Rule: r.ID, Name: r.Name})
 				}
+			}
+		}
+	}
+	var fps map[string]bool
+	if wantFP {
+		fps = map[string]bool{}
+		sort.SliceStable(found, func(i, j int) bool { return found[i].s < found[j].s })
+		for i, f := range found {
+			if i < MaxFPs {
+				h := sha256.Sum256(b[f.s:f.e])
+				fps[Rules[f.rule].ID+":"+hex.EncodeToString(h[:])] = true
+			} else {
+				h := sha256.Sum256(b)
+				fps["many:"+hex.EncodeToString(h[:])] = true
+				break
 			}
 		}
 	}
@@ -204,5 +240,5 @@ func Scan(b []byte) []Hit {
 		}
 		return order[hits[i].Rule] < order[hits[j].Rule]
 	})
-	return hits
+	return hits, fps
 }

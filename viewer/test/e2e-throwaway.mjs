@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -102,6 +103,20 @@ const proxy = http.createServer((req, res) => {
 });
 await new Promise(r => proxy.listen(PPORT, '127.0.0.1', r));
 
+// WebSockets pass through like any proxy that supports them (Caddy does): the upgrade is piped.
+proxy.on('upgrade', (req, sock, head) => {
+	if (!req.url.startsWith('/codeshow/')) { return sock.destroy(); }
+	const up = net.connect(SPORT, '127.0.0.1', () => {
+		let h = `${req.method} ${req.url.slice('/codeshow'.length)} HTTP/1.1\r\n`;
+		for (let i = 0; i < req.rawHeaders.length; i += 2) { h += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`; }
+		up.write(h + '\r\n');
+		up.write(head);
+		sock.pipe(up).pipe(sock);
+	});
+	up.on('error', () => sock.destroy());
+	sock.on('error', () => up.destroy());
+});
+
 // ---- the streamer, through the ingest API -----------------------------------------------------------
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 async function call(method, p, { token, body, raw } = {}) {
@@ -178,6 +193,18 @@ function watch(page) {
 			w.live.push({ status: r.status(), ended: /"ended":\s*true/.test(body), throwaway: /"throwaway":\s*true/.test(body) });
 		}
 	});
+	// The same states over the live WebSocket (its first message, and every change).
+	page.on('websocket', ws => {
+		if (!ws.url().includes('/live/')) {
+			return;
+		}
+		ws.on('framereceived', f => {
+			const body = typeof f.payload === 'string' ? f.payload : '';
+			if (body.startsWith('{"t":"state"')) {
+				w.live.push({ status: 200, ws: true, ended: /"ended":\s*true/.test(body), throwaway: /"throwaway":\s*true/.test(body) });
+			}
+		});
+	});
 	return w;
 }
 
@@ -234,8 +261,10 @@ async function runProject(P) {
 	const m2 = await push(TOKEN, sess.id, files);
 	check(`${tag} a save shows up in the open file`, await until(async () => (await visibleText(page)).includes('SAVED-LIVE'), 10000));
 	await setCursor(TOKEN, sess.id, { file: Object.keys(files).find(f => f.startsWith('secret/')), line: 1, col: 1, top: 1, bottom: 1 });
-	await until(async () => (await state(page)).active.startsWith('secret/'), 10000);
-	check(`${tag} the throwaway session's content is on screen before the end`, (await visibleText(page)).includes('SECRET-CONTENT'));
+	// The tab switches first; the file's text follows once its blob is fetched and verified.
+	await until(async () => (await state(page)).active.startsWith('secret/') && (await visibleText(page)).includes('SECRET-CONTENT'), 10000);
+	check(`${tag} the throwaway session's content is on screen before the end`, (await visibleText(page)).includes('SECRET-CONTENT'),
+		JSON.stringify({ state: await state(page), text: (await visibleText(page)).slice(0, 160) }));
 
 	if (P.phone) {
 		const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));

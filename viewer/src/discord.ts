@@ -67,6 +67,21 @@ async function reauth(): Promise<void> {
 }
 let clientIdOf = '';
 
+// Comment links made in the Activity point at the server's public viewer (the relay's api/config
+// says where): the Activity's own address only works inside Discord (D214).
+let commentBase: string | undefined;
+function viewerBase(v: unknown): string | undefined {
+	if (typeof v !== 'string') {
+		return undefined;
+	}
+	try {
+		const u = new URL(v);
+		return u.protocol === 'https:' || u.hostname === '127.0.0.1' || u.hostname === 'localhost' ? u.origin + u.pathname : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 // ---- the top bar ----------------------------------------------------------------------------------
 
 const barTitle = el('span', { class: 'cs-act-title' }, 'codeshow');
@@ -125,7 +140,7 @@ async function openSession(s: InstanceSession) {
 		return markEnded(s.id);
 	}
 	const mounted = await mountApp({
-		root, base: api.base, fetcher: api.fetcher, site: {}, source: { kind: 'live', id: s.id },
+		root, base: api.base, fetcher: api.fetcher, site: {}, source: { kind: 'live', id: s.id }, commentBase, discord: true,
 		onFatal: (title, lines) => show(title, lines, true),
 		onGone: () => markEnded(s.id),
 	});
@@ -310,6 +325,7 @@ async function main() {
 	show('Connecting to Discord…', []);
 	const cfg = await api.config();
 	clientIdOf = cfg.application_id;
+	commentBase = viewerBase(cfg.viewer);
 	sdk = new DiscordSDK(cfg.application_id, { disableConsoleLogOverride: true });
 	instanceId = sdk.instanceId;
 	await sdk.ready();

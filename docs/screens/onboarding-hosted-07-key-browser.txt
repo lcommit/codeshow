@@ -1,6 +1,6 @@
 codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
 
-✓ http://127.0.0.1:58926 is a codeshow server (hosted mode, version dev)
+✓ http://127.0.0.1:56278 is a codeshow server (hosted mode, version dev)
 
 Your access key
 
@@ -17,7 +17,7 @@ Approve "Create a key for codeshow" there (sign in first if asked).
 The key comes straight back to this program; it is never shown, in the browser or here.
 
 If no browser opened, open this address yourself:
-http://127.0.0.1:58933/go/WzdAFWG9NFRE
+http://127.0.0.1:56291/go/obuhG4V9IBgG
 
 Esc to cancel.
 

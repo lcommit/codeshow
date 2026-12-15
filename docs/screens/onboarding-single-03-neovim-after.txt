@@ -4,7 +4,7 @@ Hook codeshow into Neovim
 
 Added the line to ~/.config/cs-onboard/init.lua.
 
-✓ Neovim loads codeshow (/tmp/cst/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua)
+✓ Neovim loads codeshow (/tmp/csreview/site/pack/codeshow/start/codeshow/lua/codeshow/init.lua)
   config: ~/.config/cs-onboard
 
  › 1. Continue

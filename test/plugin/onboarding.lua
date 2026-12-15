@@ -185,7 +185,7 @@ online = false
 write(proj .. "/src/a.go", "package a // EDITED_OFFLINE\n")
 sync.file_written(proj .. "/src/a.go")
 waitfor(3000, function() return sync.state().state == "offline" end)
-check("statusline queued", cs.statusline():find("^◌ "), cs.statusline())
+check("statusline queued", cs.statusline() == "⚠ offline · 1 queued", cs.statusline())
 online = true
 sync.retry_now()
 settled()

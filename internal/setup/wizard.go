@@ -493,8 +493,10 @@ func (w *wizard) serverForm() tea.Cmd {
 		opts = append(opts, huh.NewOption("Keep "+w.cfg.Server, "keep"))
 	}
 	opts = append(opts,
-		huh.NewOption("A hosted server (someone runs it for you; sign in with your browser)", "hosted"),
-		huh.NewOption("Your own server (you run `codeshow serve` somewhere)", "own"),
+		// One choice for any address: setup asks the server what it is (/site.json) and offers browser
+		// sign-in when it is a hosted one. Two choices ("hosted" / "your own") made streamers who
+		// were handed an address and a key pick the wrong one (owner's test, 2026-12-15).
+		huh.NewOption("Use a server address (someone gave you one, or you run your own)", "own"),
 		huh.NewOption("Run one on this computer (only you can open the links)", "local"),
 		huh.NewOption("Discord — show your code in a Discord Activity (sign in with Discord; always throwaway)", "discord"))
 	w.srvKind = opts[0].Value
@@ -1234,8 +1236,10 @@ func (w *wizard) updateShare(msg tea.Msg) tea.Cmd {
 		w.sharePhase = "add"
 		w.addPath = ""
 		w.addForm = huh.NewForm(huh.NewGroup(huh.NewInput().Title("Project folder").
-			Description("A project folder (its git root is used). Never your home folder or a filesystem root.").
+			Description("A project folder (its git root is used). Never your home folder or a filesystem root.\n"+
+				"tab completes a folder name · ↓/↑ (ctrl+n/ctrl+p) pick another match").
 			Placeholder("~/src/my-project").Value(&w.addPath).
+			SuggestionsFunc(func() []string { return FolderCompletions(w.addPath) }, &w.addPath).
 			Validate(func(s string) error {
 				abs, err := filepath.Abs(userconfig.ExpandHome(strings.TrimSpace(s)))
 				if err != nil {
@@ -1251,7 +1255,7 @@ func (w *wizard) updateShare(msg tea.Msg) tea.Cmd {
 					return errors.New(why)
 				}
 				return nil
-			}))).WithTheme(HuhTheme()).WithShowHelp(true).WithWidth(min(w.width, 90))
+			}))).WithTheme(HuhTheme()).WithKeyMap(FolderKeyMap()).WithShowHelp(true).WithWidth(min(w.width, 90))
 		return w.addForm.Init()
 	case label == "Continue":
 		return w.next()

@@ -1,17 +1,17 @@
 {
- "date": "2026-12-15T16:16:14.456Z",
- "passed": 311,
+ "date": "2026-12-15T22:42:11.637Z",
+ "passed": 321,
  "failed": 0,
  "results": [
   {
    "name": "[desktop-chromium] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=u6sideawiamo2ssptrm4nvllwe"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=v2coe2s3sy3gy42ltml3uzgfhq"
   },
   {
    "name": "[desktop-chromium] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-chromium] layout is desktop (dockview)",
@@ -61,7 +61,7 @@
   {
    "name": "[desktop-chromium] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-chromium] follow: the preview tab was replaced (1 tab)",
@@ -71,7 +71,7 @@
   {
    "name": "[desktop-chromium] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "55 ms"
+   "detail": "56 ms"
   },
   {
    "name": "[desktop-chromium] 20k-line file is virtualised (few DOM lines)",
@@ -81,12 +81,12 @@
   {
    "name": "[desktop-chromium] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "22.0 ms per frame"
+   "detail": "21.1 ms per frame"
   },
   {
    "name": "[desktop-chromium] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-chromium] an update refreshes the open tab",
@@ -136,7 +136,7 @@
   {
    "name": "[desktop-chromium] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=0b84f185b1b7dbc5d961cc30b27f8f4f1836e108c1127cd4c9964a2dcde35be2"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=3f3fbe871e0bf458c65b411b36105319549da274e3791ab991086c0295901eab"
   },
   {
    "name": "[desktop-chromium] frozen: badge says verified, tabs kept, follow button gone",
@@ -146,7 +146,7 @@
   {
    "name": "[desktop-chromium] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=0b84f185b1b7dbc5d961cc30b27f8f4f1836e108c1127cd4c9964a2dcde35be2"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=3f3fbe871e0bf458c65b411b36105319549da274e3791ab991086c0295901eab"
   },
   {
    "name": "[desktop-chromium] tampered blob → verification error, content not shown",
@@ -176,12 +176,12 @@
   {
    "name": "[desktop-firefox] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=frsaslu2dz3uxzcfjnpjgkseem"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=eno2szqeu6rnlrycf35jhfneuy"
   },
   {
    "name": "[desktop-firefox] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-firefox] layout is desktop (dockview)",
@@ -231,7 +231,7 @@
   {
    "name": "[desktop-firefox] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-firefox] follow: the preview tab was replaced (1 tab)",
@@ -241,7 +241,7 @@
   {
    "name": "[desktop-firefox] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "55 ms"
+   "detail": "57 ms"
   },
   {
    "name": "[desktop-firefox] 20k-line file is virtualised (few DOM lines)",
@@ -251,12 +251,12 @@
   {
    "name": "[desktop-firefox] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "16.4 ms per frame"
+   "detail": "17.4 ms per frame"
   },
   {
    "name": "[desktop-firefox] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-firefox] an update refreshes the open tab",
@@ -306,7 +306,7 @@
   {
    "name": "[desktop-firefox] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=191a8c82a521cad2385db2342a355529f8fc97b37a0493b6b6bea3f5f0253c78"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=c25cd8ecc9c8d320cf05a536c302d63dc504e7564fbce0defcba928cd064a3eb"
   },
   {
    "name": "[desktop-firefox] frozen: badge says verified, tabs kept, follow button gone",
@@ -316,7 +316,7 @@
   {
    "name": "[desktop-firefox] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=191a8c82a521cad2385db2342a355529f8fc97b37a0493b6b6bea3f5f0253c78"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=c25cd8ecc9c8d320cf05a536c302d63dc504e7564fbce0defcba928cd064a3eb"
   },
   {
    "name": "[desktop-firefox] tampered blob → verification error, content not shown",
@@ -346,12 +346,12 @@
   {
    "name": "[desktop-webkit] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=abhh7dgumlftzcwdrg6cxkh5fe"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=z45iihvc2sw7i2ihzrwate2oqu"
   },
   {
    "name": "[desktop-webkit] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-webkit] layout is desktop (dockview)",
@@ -401,7 +401,7 @@
   {
    "name": "[desktop-webkit] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-webkit] follow: the preview tab was replaced (1 tab)",
@@ -411,7 +411,7 @@
   {
    "name": "[desktop-webkit] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "54 ms"
+   "detail": "57 ms"
   },
   {
    "name": "[desktop-webkit] 20k-line file is virtualised (few DOM lines)",
@@ -421,12 +421,12 @@
   {
    "name": "[desktop-webkit] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "16.8 ms per frame"
+   "detail": "16.7 ms per frame"
   },
   {
    "name": "[desktop-webkit] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[desktop-webkit] an update refreshes the open tab",
@@ -476,7 +476,7 @@
   {
    "name": "[desktop-webkit] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=958f99a74f01776f164cc150f230c298caeefa6fad2e239f3fc05d0fbb2b8061"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=e323602a0d3ccd0513124ca2d11f54dfe7b900c851e81e57ea7d52b7c071df0f"
   },
   {
    "name": "[desktop-webkit] frozen: badge says verified, tabs kept, follow button gone",
@@ -486,7 +486,7 @@
   {
    "name": "[desktop-webkit] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=958f99a74f01776f164cc150f230c298caeefa6fad2e239f3fc05d0fbb2b8061"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=e323602a0d3ccd0513124ca2d11f54dfe7b900c851e81e57ea7d52b7c071df0f"
   },
   {
    "name": "[desktop-webkit] tampered blob → verification error, content not shown",
@@ -516,12 +516,12 @@
   {
    "name": "[iphone-13] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=wl7c2fgrlqxxmfl34ujxumw66e"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=vm3am3kqjubfxgl4bkr5knrhxy"
   },
   {
    "name": "[iphone-13] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13] layout is phone",
@@ -571,7 +571,7 @@
   {
    "name": "[iphone-13] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13] follow: the preview tab was replaced (1 tab)",
@@ -581,7 +581,7 @@
   {
    "name": "[iphone-13] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "57 ms"
+   "detail": "58 ms"
   },
   {
    "name": "[iphone-13] 20k-line file is virtualised (few DOM lines)",
@@ -591,12 +591,12 @@
   {
    "name": "[iphone-13] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "17.9 ms per frame"
+   "detail": "18.1 ms per frame"
   },
   {
    "name": "[iphone-13] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13] an update refreshes the open tab",
@@ -676,7 +676,7 @@
   {
    "name": "[iphone-13] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=0721d5bdcd81dd74e0be06bb739387a27284c9f9bb264fc43ee5d4e6f6bb7f00"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=f911c8e302105e07559ff19a126d43e0cbcc995a99c8cc102be2442753c18a8d"
   },
   {
    "name": "[iphone-13] frozen: badge says verified, tabs kept, follow button gone",
@@ -686,7 +686,7 @@
   {
    "name": "[iphone-13] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=0721d5bdcd81dd74e0be06bb739387a27284c9f9bb264fc43ee5d4e6f6bb7f00"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=f911c8e302105e07559ff19a126d43e0cbcc995a99c8cc102be2442753c18a8d"
   },
   {
    "name": "[iphone-13] tampered blob → verification error, content not shown",
@@ -716,12 +716,12 @@
   {
    "name": "[iphone-se] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=uagdbvvop7ip4e4e7hxymy5pna"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=jdfa54v2kmu2ivcoexrrcakscq"
   },
   {
    "name": "[iphone-se] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-se] layout is phone",
@@ -771,7 +771,7 @@
   {
    "name": "[iphone-se] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-se] follow: the preview tab was replaced (1 tab)",
@@ -781,7 +781,7 @@
   {
    "name": "[iphone-se] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "56 ms"
+   "detail": "55 ms"
   },
   {
    "name": "[iphone-se] 20k-line file is virtualised (few DOM lines)",
@@ -791,12 +791,12 @@
   {
    "name": "[iphone-se] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "16.5 ms per frame"
+   "detail": "16.6 ms per frame"
   },
   {
    "name": "[iphone-se] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-se] an update refreshes the open tab",
@@ -876,7 +876,7 @@
   {
    "name": "[iphone-se] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=87ff85df8b1866efeac43a8ca6d62aa0d1c31f967dd27d8210b13f1142345bae"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=eed2d53ada8726dd359f071761b0077515fc6035a82978f3e5c75adb5c72b8e0"
   },
   {
    "name": "[iphone-se] frozen: badge says verified, tabs kept, follow button gone",
@@ -886,7 +886,7 @@
   {
    "name": "[iphone-se] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=87ff85df8b1866efeac43a8ca6d62aa0d1c31f967dd27d8210b13f1142345bae"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=eed2d53ada8726dd359f071761b0077515fc6035a82978f3e5c75adb5c72b8e0"
   },
   {
    "name": "[iphone-se] tampered blob → verification error, content not shown",
@@ -916,12 +916,12 @@
   {
    "name": "[pixel-7] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=f2op7rwtoyzeynxvh6225czeby"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=znxvr7ivdvvm5fuw5y433xn5ui"
   },
   {
    "name": "[pixel-7] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[pixel-7] layout is phone",
@@ -971,7 +971,7 @@
   {
    "name": "[pixel-7] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[pixel-7] follow: the preview tab was replaced (1 tab)",
@@ -981,7 +981,7 @@
   {
    "name": "[pixel-7] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "55 ms"
+   "detail": "56 ms"
   },
   {
    "name": "[pixel-7] 20k-line file is virtualised (few DOM lines)",
@@ -991,12 +991,12 @@
   {
    "name": "[pixel-7] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "22.6 ms per frame"
+   "detail": "21.5 ms per frame"
   },
   {
    "name": "[pixel-7] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[pixel-7] an update refreshes the open tab",
@@ -1076,7 +1076,7 @@
   {
    "name": "[pixel-7] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=90927f75148d4e7039d101ed78cbe2aa854d3f6e28159de9f9b20e1bd404f1fa"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=5ceb34e9bf6403a5d3c5b3ab0af9ea0676dda079030088addf7656b635d76160"
   },
   {
    "name": "[pixel-7] frozen: badge says verified, tabs kept, follow button gone",
@@ -1086,7 +1086,7 @@
   {
    "name": "[pixel-7] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=90927f75148d4e7039d101ed78cbe2aa854d3f6e28159de9f9b20e1bd404f1fa"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=5ceb34e9bf6403a5d3c5b3ab0af9ea0676dda079030088addf7656b635d76160"
   },
   {
    "name": "[pixel-7] tampered blob → verification error, content not shown",
@@ -1116,12 +1116,12 @@
   {
    "name": "[ipad] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=htqpcunmk3ruasxzdtasjh7vxu"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=dfyaz56lnsgnqs2vqrco3lopd4"
   },
   {
    "name": "[ipad] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[ipad] layout is desktop (dockview)",
@@ -1171,7 +1171,7 @@
   {
    "name": "[ipad] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[ipad] follow: the preview tab was replaced (1 tab)",
@@ -1191,12 +1191,12 @@
   {
    "name": "[ipad] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "16.9 ms per frame"
+   "detail": "18.3 ms per frame"
   },
   {
    "name": "[ipad] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[ipad] an update refreshes the open tab",
@@ -1246,7 +1246,7 @@
   {
    "name": "[ipad] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=cdd798aaf382711940c657252cc9ec35ed238c2737c7e315e60641c09b286adc"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=d8e308ea20ed676b4697ddcc87cc2033bf4ad17ffc302de73a8bd98e8a50a9a4"
   },
   {
    "name": "[ipad] frozen: badge says verified, tabs kept, follow button gone",
@@ -1256,7 +1256,7 @@
   {
    "name": "[ipad] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=cdd798aaf382711940c657252cc9ec35ed238c2737c7e315e60641c09b286adc"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=d8e308ea20ed676b4697ddcc87cc2033bf4ad17ffc302de73a8bd98e8a50a9a4"
   },
   {
    "name": "[ipad] tampered blob → verification error, content not shown",
@@ -1286,12 +1286,12 @@
   {
    "name": "[iphone-13-landscape] server returns the live link under the sub-path",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#live=hk3ufey4c7dkjwm7dxc3zf6qvu"
+   "detail": "http://127.0.0.1:8861/codeshow/#live=wptn6eubzdrfqsb3eibuldirky"
   },
   {
    "name": "[iphone-13-landscape] live link loads and follows the streamer into their file",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13-landscape] layout is phone",
@@ -1341,7 +1341,7 @@
   {
    "name": "[iphone-13-landscape] follow: jump to another file",
    "ok": true,
-   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"internal/greet/greet.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"internal/greet/greet.go:5:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13-landscape] follow: the preview tab was replaced (1 tab)",
@@ -1351,7 +1351,7 @@
   {
    "name": "[iphone-13-landscape] 20k-line file: jump to line 15000, highlighted and visible",
    "ok": true,
-   "detail": "55 ms"
+   "detail": "58 ms"
   },
   {
    "name": "[iphone-13-landscape] 20k-line file is virtualised (few DOM lines)",
@@ -1361,12 +1361,12 @@
   {
    "name": "[iphone-13-landscape] 20k-line file stays responsive while scrolling",
    "ok": true,
-   "detail": "17.9 ms per frame"
+   "detail": "17.1 ms per frame"
   },
   {
    "name": "[iphone-13-landscape] pinned tab survives the next jump (2 tabs)",
    "ok": true,
-   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\"}"
+   "detail": "{\"active\":\"cmd/hello/main.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"cmd/hello/main.go:10:1\",\"sel\":\"\",\"transport\":\"ws\",\"comments\":\"0\"}"
   },
   {
    "name": "[iphone-13-landscape] an update refreshes the open tab",
@@ -1446,7 +1446,7 @@
   {
    "name": "[iphone-13-landscape] end → the page switches to the frozen URL",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=28b21e283a8485323ad72edb940e979c3528d2e5cbce415d83b8ca82a5c1e120"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=d2d9a79aae0b2974ef7e374c9cddaf3e44fc7717032f81721fc27ae2941afcb9"
   },
   {
    "name": "[iphone-13-landscape] frozen: badge says verified, tabs kept, follow button gone",
@@ -1456,7 +1456,7 @@
   {
    "name": "[iphone-13-landscape] late visitor to an ended live link lands on the frozen snapshot",
    "ok": true,
-   "detail": "http://127.0.0.1:8861/codeshow/#s=28b21e283a8485323ad72edb940e979c3528d2e5cbce415d83b8ca82a5c1e120"
+   "detail": "http://127.0.0.1:8861/codeshow/#s=d2d9a79aae0b2974ef7e374c9cddaf3e44fc7717032f81721fc27ae2941afcb9"
   },
   {
    "name": "[iphone-13-landscape] tampered blob → verification error, content not shown",
@@ -1489,6 +1489,56 @@
    "detail": ""
   },
   {
+   "name": "[extras] editor closed (desktop): open editor → explorer dot, line mark, data-editor=open",
+   "ok": true,
+   "detail": "{\"banner\":\"\",\"here\":[\"src/a.go\"],\"streamerRows\":1,\"hereTitle\":true,\"marks\":[\"src/a.go:// a line 5\"],\"ranges\":20,\"active\":\"src/a.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"src/a.go:5:undefined\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (desktop): browsing → \"The streamer is in src/a.go\"",
+   "ok": true,
+   "detail": "Browsing on your own. The streamer is in src/a.go."
+  },
+  {
+   "name": "[extras] editor closed (desktop): closed → no \"streamer is in\", no dot, no line mark; closed banner",
+   "ok": true,
+   "detail": "{\"banner\":\"The streamer's editor is closed. Showing the last saved code; it updates when they're back.\",\"here\":[],\"streamerRows\":0,\"hereTitle\":false,\"marks\":[],\"ranges\":0,\"active\":\"src/b.go\",\"tabs\":\"2\",\"following\":\"false\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"closed\",\"unsaved\":\"\",\"cursor\":\"\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (desktop): following while closed jumps nowhere",
+   "ok": true,
+   "detail": "{\"banner\":\"The streamer's editor is closed. Showing the last saved code; it updates when they're back.\",\"here\":[],\"streamerRows\":0,\"hereTitle\":false,\"marks\":[],\"ranges\":0,\"active\":\"src/b.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"closed\",\"unsaved\":\"\",\"cursor\":\"\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (desktop): editor back → indicators at the new cursor, banner gone",
+   "ok": true,
+   "detail": "{\"banner\":\"\",\"here\":[\"lib/c.go\"],\"streamerRows\":1,\"hereTitle\":true,\"marks\":[\"lib/c.go:// c line 12\"],\"ranges\":20,\"active\":\"lib/c.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"lib/c.go:12:undefined\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (phone): open editor → explorer dot, line mark, data-editor=open",
+   "ok": true,
+   "detail": "{\"banner\":\"\",\"here\":[\"src/a.go\"],\"streamerRows\":1,\"hereTitle\":true,\"marks\":[\"src/a.go:// a line 5\"],\"ranges\":20,\"active\":\"src/a.go\",\"tabs\":\"1\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"src/a.go:5:undefined\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (phone): browsing → \"The streamer is in src/a.go\"",
+   "ok": true,
+   "detail": "Browsing on your own. The streamer is in src/a.go."
+  },
+  {
+   "name": "[extras] editor closed (phone): closed → no \"streamer is in\", no dot, no line mark; closed banner",
+   "ok": true,
+   "detail": "{\"banner\":\"The streamer's editor is closed. Showing the last saved code; it updates when they're back.\",\"here\":[],\"streamerRows\":0,\"hereTitle\":false,\"marks\":[],\"ranges\":0,\"active\":\"src/b.go\",\"tabs\":\"2\",\"following\":\"false\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"closed\",\"unsaved\":\"\",\"cursor\":\"\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (phone): following while closed jumps nowhere",
+   "ok": true,
+   "detail": "{\"banner\":\"The streamer's editor is closed. Showing the last saved code; it updates when they're back.\",\"here\":[],\"streamerRows\":0,\"hereTitle\":false,\"marks\":[],\"ranges\":0,\"active\":\"src/b.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"closed\",\"unsaved\":\"\",\"cursor\":\"\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
+   "name": "[extras] editor closed (phone): editor back → indicators at the new cursor, banner gone",
+   "ok": true,
+   "detail": "{\"banner\":\"\",\"here\":[\"lib/c.go\"],\"streamerRows\":1,\"hereTitle\":true,\"marks\":[\"lib/c.go:// c line 12\"],\"ranges\":20,\"active\":\"lib/c.go\",\"tabs\":\"2\",\"following\":\"true\",\"source\":\"live\",\"connection\":\"live\",\"editor\":\"open\",\"unsaved\":\"\",\"cursor\":\"lib/c.go:12:undefined\",\"sel\":\"\",\"transport\":\"poll\",\"comments\":\"0\"}"
+  },
+  {
    "name": "[extras] viewer works at the server root too",
    "ok": true,
    "detail": ""
@@ -1496,7 +1546,7 @@
   {
    "name": "[extras] index.html has the CSP header, nosniff, no-referrer",
    "ok": true,
-   "detail": "{\"accept-ranges\":\"bytes\",\"cache-control\":\"no-cache\",\"content-encoding\":\"gzip\",\"content-length\":\"661\",\"content-security-policy\":\"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'\",\"content-type\":\"text/html; charset=utf-8\",\"date\":\"Tue, 15 Dec 2026 16:15:39 GMT\",\""
+   "detail": "{\"accept-ranges\":\"bytes\",\"cache-control\":\"no-cache\",\"content-encoding\":\"gzip\",\"content-length\":\"675\",\"content-security-policy\":\"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'\",\"content-type\":\"text/html; charset=utf-8\",\"date\":\"Tue, 15 Dec 2026 22:41:35 GMT\",\""
   },
   {
    "name": "[extras] bundle is served gzipped and immutable",
@@ -1521,7 +1571,7 @@
   {
    "name": "[extras] end → frozen switch retries an unreachable final manifest",
    "ok": true,
-   "detail": "2 failures, http://127.0.0.1:8861/codeshow/#s=8e63555ac4adcb2b08e10087f17cc3c7908f28d8d081d8fb2801db419d8de04a"
+   "detail": "2 failures, http://127.0.0.1:8861/codeshow/#s=163122b7c830fba582793b571d43f386582a20000af83e1f5dbb664e1d0cff99"
   },
   {
    "name": "[extras] no page errors (review fixes)",
@@ -1531,73 +1581,73 @@
   {
    "name": "[extras] Pages-style static export works, old /#s= link forwarded to view/ (desktop)",
    "ok": true,
-   "detail": "http://127.0.0.1:8862/codeshow/view/#s=27317393e7c96204ca4ebcb4bd1d380210f66eb82e103dcffe20a7e7cdc16faf"
+   "detail": "http://127.0.0.1:8862/codeshow/view/#s=ce50d34a97b9a4f4b9ba16d347213c94158d790b5567c3e540ebb3c50bba0b88"
   },
   {
    "name": "[extras] Pages-style static export works, old /#s= link forwarded to view/ (phone)",
    "ok": true,
-   "detail": "http://127.0.0.1:8862/codeshow/view/#s=27317393e7c96204ca4ebcb4bd1d380210f66eb82e103dcffe20a7e7cdc16faf"
+   "detail": "http://127.0.0.1:8862/codeshow/view/#s=ce50d34a97b9a4f4b9ba16d347213c94158d790b5567c3e540ebb3c50bba0b88"
   },
   {
    "name": "[extras] first load (desktop_local): README visible",
    "ok": true,
-   "detail": "48 / 50 / 51 ms, 315 KB transferred"
+   "detail": "50 / 51 / 54 ms, 333 KB transferred"
   },
   {
    "name": "[extras] first load (desktop_fast3g): README visible",
    "ok": true,
-   "detail": "4772 / 4778 / 4782 ms, 315 KB transferred"
+   "detail": "4853 / 4859 / 4862 ms, 333 KB transferred"
   },
   {
    "name": "[extras] first load (phone_local): README visible",
    "ok": true,
-   "detail": "41 / 44 / 46 ms, 223 KB transferred"
+   "detail": "42 / 43 / 46 ms, 241 KB transferred"
   },
   {
    "name": "[extras] first load (phone_fast3g): README visible",
    "ok": true,
-   "detail": "4758 / 4760 / 4766 ms, 223 KB transferred"
+   "detail": "4838 / 4858 / 4858 ms, 241 KB transferred"
   }
  ],
  "measures": {
   "desktop-chromium.live_first_file_ms": 139,
-  "desktop-chromium.big_file_jump_ms": 55,
-  "desktop-chromium.big_file_ms_per_scroll_frame": 22,
-  "desktop-firefox.live_first_file_ms": 232,
-  "desktop-firefox.big_file_jump_ms": 55,
-  "desktop-firefox.big_file_ms_per_scroll_frame": 16.4,
-  "desktop-webkit.live_first_file_ms": 151,
-  "desktop-webkit.big_file_jump_ms": 54,
-  "desktop-webkit.big_file_ms_per_scroll_frame": 16.8,
-  "iphone-13.live_first_file_ms": 144,
-  "iphone-13.big_file_jump_ms": 57,
-  "iphone-13.big_file_ms_per_scroll_frame": 18,
-  "iphone-se.live_first_file_ms": 144,
-  "iphone-se.big_file_jump_ms": 56,
-  "iphone-se.big_file_ms_per_scroll_frame": 16.5,
-  "pixel-7.live_first_file_ms": 120,
-  "pixel-7.big_file_jump_ms": 55,
-  "pixel-7.big_file_ms_per_scroll_frame": 22.6,
-  "ipad.live_first_file_ms": 151,
+  "desktop-chromium.big_file_jump_ms": 56,
+  "desktop-chromium.big_file_ms_per_scroll_frame": 21.1,
+  "desktop-firefox.live_first_file_ms": 233,
+  "desktop-firefox.big_file_jump_ms": 57,
+  "desktop-firefox.big_file_ms_per_scroll_frame": 17.4,
+  "desktop-webkit.live_first_file_ms": 154,
+  "desktop-webkit.big_file_jump_ms": 57,
+  "desktop-webkit.big_file_ms_per_scroll_frame": 16.7,
+  "iphone-13.live_first_file_ms": 146,
+  "iphone-13.big_file_jump_ms": 58,
+  "iphone-13.big_file_ms_per_scroll_frame": 18.1,
+  "iphone-se.live_first_file_ms": 146,
+  "iphone-se.big_file_jump_ms": 55,
+  "iphone-se.big_file_ms_per_scroll_frame": 16.7,
+  "pixel-7.live_first_file_ms": 123,
+  "pixel-7.big_file_jump_ms": 56,
+  "pixel-7.big_file_ms_per_scroll_frame": 21.5,
+  "ipad.live_first_file_ms": 153,
   "ipad.big_file_jump_ms": 55,
-  "ipad.big_file_ms_per_scroll_frame": 16.9,
-  "iphone-13-landscape.live_first_file_ms": 143,
-  "iphone-13-landscape.big_file_jump_ms": 55,
-  "iphone-13-landscape.big_file_ms_per_scroll_frame": 18,
-  "first_load_desktop_local_ms_median": 50,
-  "first_load_desktop_local_bytes": 322414,
-  "first_load_desktop_fast3g_ms_median": 4778,
-  "first_load_desktop_fast3g_bytes": 322414,
-  "first_load_phone_local_ms_median": 44,
-  "first_load_phone_local_bytes": 228675,
-  "first_load_phone_fast3g_ms_median": 4760,
-  "first_load_phone_fast3g_bytes": 228675,
+  "ipad.big_file_ms_per_scroll_frame": 18.3,
+  "iphone-13-landscape.live_first_file_ms": 148,
+  "iphone-13-landscape.big_file_jump_ms": 58,
+  "iphone-13-landscape.big_file_ms_per_scroll_frame": 17.2,
+  "first_load_desktop_local_ms_median": 51,
+  "first_load_desktop_local_bytes": 340921,
+  "first_load_desktop_fast3g_ms_median": 4859,
+  "first_load_desktop_fast3g_bytes": 340921,
+  "first_load_phone_local_ms_median": 43,
+  "first_load_phone_local_bytes": 247126,
+  "first_load_phone_fast3g_ms_median": 4858,
+  "first_load_phone_fast3g_bytes": 247126,
   "bundle": {
-   "files": 93,
-   "raw": 2941356,
-   "gzip": 870490,
-   "initialGzip": 121904,
-   "activityInitialGzip": 169695
+   "files": 95,
+   "raw": 3056901,
+   "gzip": 906856,
+   "initialGzip": 139838,
+   "activityInitialGzip": 184414
   }
  },
  "screenshots": [
@@ -1646,6 +1696,8 @@
   "lite-iphone-13-landscape-frozen.png",
   "lite-iphone-13-landscape-tampered-blob.png",
   "lite-private-file.png",
+  "lite-editor-closed-desktop.png",
+  "lite-editor-closed-phone.png",
   "lite-pages-export-phone.png"
  ]
 }

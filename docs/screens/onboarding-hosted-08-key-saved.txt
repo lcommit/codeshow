@@ -1,6 +1,6 @@
 codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
 
-✓ Key cs_live_km… created by signing in with your browser, and saved in ~/.config/codeshow/key
+✓ Key cs_live_w3… created by signing in with your browser, and saved in ~/.config/codeshow/key
 (only you can read it).
 
 Your access key

@@ -1,6 +1,6 @@
 codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
 
-✓ http://127.0.0.1:58884 is a codeshow server (single-user mode, version dev)
+✓ http://127.0.0.1:56216 is a codeshow server (single-user mode, version dev)
 
 Your access key
 
@@ -11,7 +11,7 @@ Your access key
 │ while you set up.                                                                              │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
 
-Server: http://127.0.0.1:58884
+Server: http://127.0.0.1:56216
 The key is saved in ~/.config/codeshow/key (readable only by you). Never in the config file.
 
  › 1. Paste the key (nothing is shown while you paste)

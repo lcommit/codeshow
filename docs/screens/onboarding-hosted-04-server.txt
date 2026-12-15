@@ -2,9 +2,9 @@ codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share 
 
 ┃ Where is your server?
 ┃ It serves the code to your viewers.
-┃ > A hosted server (someone runs it for you; sign in with your browser)
-┃   Your own server (you run `codeshow serve` somewhere)
+┃ > Use a server address (someone gave you one, or you run your own)
 ┃   Run one on this computer (only you can open the links)
+┃   Discord — show your code in a Discord Activity (sign in with Discord; always
 
 ↑ up • ↓ down • / filter • enter select
 enter choose · esc back · ctrl+c quit

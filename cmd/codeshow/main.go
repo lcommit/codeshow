@@ -4,7 +4,7 @@
 //	codeshow admin …            accounts, keys, quotas, takedowns (hosted operators)
 //	codeshow keys new|list|revoke
 //	codeshow sessions           list sessions and frozen snapshots
-//	codeshow end [session]      freeze a live session (via the server API)
+//	codeshow end [session]      freeze a live session (via the server API; operators)
 //	codeshow publish            export a frozen snapshot to GitHub Pages (full-screen review)
 //	codeshow live               expose the read-only viewer API with tailscale funnel (review)
 //	codeshow setup|share|login      the setup TUI (streamers)
@@ -12,6 +12,10 @@
 //	codeshow capture [--json]       is the screen being captured? (best effort)
 //	codeshow check [DIR]            tokens in the files that would be shared (never the values)
 //	codeshow discord login|logout|status   Discord sign-in for the codeshow Activity
+//	codeshow history|hist           your past and live shares (local history + your server's list)
+//	codeshow link [DIR]             the latest link of a project, copied to the clipboard
+//	codeshow stop [DIR]             stop the live share of a project (not "end": that is all sessions)
+//	codeshow comments <link>        print a viewer's comment link (#c=…), matched against your files
 //	codeshow version
 package main
 
@@ -35,6 +39,16 @@ Streamers:
                                     path:line and the kind of token, never the value; exit 1 if any)
   codeshow discord login|logout|status   sign in with Discord for the codeshow Activity
                                     (what :Codeshow discord runs; the token stays in a 0600 file)
+  codeshow history [--json] [--project DIR] [-n 20] [--clear]
+                                    your shares, newest first: live, snapshot, deleted, ended
+                                    (also "codeshow hist"; checks your server's list when it can)
+  codeshow link [DIR] [--print]     the latest link of the project in DIR (live, else the frozen
+                                    snapshot), copied to the clipboard
+  codeshow stop [DIR]               stop the live share of the project in DIR (keeps a frozen
+                                    snapshot; a throwaway share is deleted)
+  codeshow comments [--json] [--dir DIR] <link>
+                                    print the comments in a viewer's comment link (…#c=…), matched
+                                    against your files (nothing is sent anywhere)
 
 Servers:
   codeshow serve [--hosted] [flags] run the server (ingest API + viewer + live/frozen snapshots;
@@ -67,8 +81,14 @@ func main() {
 		err = cmdKeys(args)
 	case "sessions":
 		err = cmdSessions(args)
-	case "end", "stop":
+	case "end":
 		err = cmdEnd(args)
+	case "stop":
+		err = cmdStop(args)
+	case "history", "hist":
+		err = cmdHistory(args)
+	case "link":
+		err = cmdLink(args)
 	case "admin":
 		err = cmdAdmin(args)
 	case "publish":
@@ -83,6 +103,10 @@ func main() {
 		err = cmdCapture(args)
 	case "check":
 		err = cmdCheck(args)
+	case "comments":
+		err = cmdComments(args)
+	case "agent":
+		err = cmdAgent(args)
 	case "discord":
 		err = cmdDiscord(args)
 	case "version", "--version", "-v":
@@ -93,7 +117,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "codeshow: unknown command %q\n\n%s", cmd, usage)
 		os.Exit(2)
 	}
-	if err == errHits {
+	if err == errHits || err == errQuiet {
 		os.Exit(1)
 	}
 	if err != nil {

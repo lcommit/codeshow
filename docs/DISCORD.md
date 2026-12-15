@@ -35,6 +35,14 @@ Decisions and the research behind them: docs/DECISIONS.md D120–D136.
 written anywhere else (the plugin hands it to curl from memory, so it needs curl 8.3 or newer).
 What is shared follows the same rules as always (README: never `.env`, keys, gitignored files…).
 
+**Comments in the Activity** (D214). Viewers can select lines and comment in the Activity as in
+the browser viewer. Discord sessions are not public, so the link they get names no session: it
+points at the relay's public viewer (`/discord/` → `PublicURL`) and carries only the comments and
+short excerpts of the lines (kind `discord`), which is what anyone who opens it sees. **Copy link**
+works in the tested browsers inside a fake Discord frame (Chromium; `e2e-discord.mjs`); if
+Discord's client blocks the clipboard, the dialog says so and the link is selected for copying by
+hand. Web Share is not offered inside the Activity. Not yet tried in the real Discord client.
+
 ## For the owner: setting up the relay
 
 You need: a Mac (or any machine) running `codeshow serve`, reachable over HTTPS from the internet

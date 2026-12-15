@@ -22,7 +22,7 @@ func TestPluginReview(t *testing.T) {
 	tmp, _ := filepath.EvalSymlinks(t.TempDir())
 	out := filepath.Join(tmp, "out.json")
 	cmd := exec.Command(nvim, "--headless", "--clean", "-l", "review.lua", repo, tmp, out)
-	cmd.Env = append(os.Environ(), "XDG_CONFIG_HOME="+filepath.Join(tmp, "xdg"), "CODESHOW_KEY=")
+	cmd.Env = append(os.Environ(), "XDG_CONFIG_HOME="+filepath.Join(tmp, "xdg"), "XDG_STATE_HOME="+filepath.Join(tmp, "state"), "CODESHOW_KEY=")
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("nvim: %v\n%s", err, b)
 	}

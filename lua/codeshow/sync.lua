@@ -7,10 +7,23 @@ local config = require("codeshow.config")
 local http = require("codeshow.http")
 local scan = require("codeshow.scan")
 local secrets = require("codeshow.secrets")
+local history = require("codeshow.history")
 
 local M = {}
 
 local BATCH_BYTES = 8 * 1024 * 1024
+
+-- Editor presence (D173): a heartbeat every HEARTBEAT_MS while this Neovim shares, a goodbye when
+-- it quits. The server shows viewers "the streamer's editor is closed" after ~60 s of silence.
+M.HEARTBEAT_MS = 20000
+local function random_id()
+  local ok, b = pcall(vim.uv.random, 9)
+  if not ok or not b then
+    b = tostring(vim.uv.hrtime()) .. tostring(math.random())
+  end
+  return "nvim-" .. (b:gsub(".", function(c) return ("%02x"):format(c:byte()) end)):sub(1, 18)
+end
+M.EDITOR_ID = random_id()
 
 ---@class codeshow.State
 local S
@@ -62,6 +75,10 @@ local function new_state(root, title, rules, kind)
     held = {},         -- rel -> { hits, fps, sticky, kept }: not uploaded (kept: the last safe version, still shown)
     allowed = {},      -- rel -> { [fp] = true }: "Go live anyway" / :Codeshow allow, this session only
     gate = false,      -- waiting for the go-live (or share) question: nothing is sent meanwhile
+    resumed = false,   -- picked up from active.json (a share that outlived an earlier Neovim)
+    checking = false,  -- resuming: waiting for the server to confirm the session is still live
+    no_presence = kind.discord == true, -- the server (or the Discord relay) has no presence API
+    hb_timer = nil,
   }
 end
 
@@ -237,6 +254,87 @@ local function mark_excluded(rel, reason)
     S.excluded[#S.excluded + 1] = { rel, reason }
     S.excluded_dirty = true
     notify(("not sharing %s (%s)"):format(rel, reason), vim.log.levels.WARN)
+  end
+end
+
+-- History and active shares (D170-D172) --------------------------------------------------------------
+
+---Shares that outlive this Neovim (until :Codeshow stop): keyed ones. An anonymous throwaway
+---token or a Discord sign-in only ever lives in memory, so those still end when Neovim quits.
+local function persistent()
+  return S ~= nil and not S.anonymous and not S.discord
+end
+M.persistent = function()
+  return persistent()
+end
+
+local function event(ev, extra)
+  local e = {
+    event = ev, server = S.server, project = vim.fs.basename(S.root), root = S.root, session = S.session,
+    throwaway = S.throwaway or nil, anonymous = S.anonymous or nil, discord = S.discord or nil,
+  }
+  for k, v in pairs(extra or {}) do
+    e[k] = v
+  end
+  return e
+end
+
+local function record_start()
+  history.append(event("start", { link = (not S.discord) and S.link or nil }))
+  if persistent() then
+    history.set_active({ root = S.root, server = S.server, session = S.session, link = S.link, title = S.title,
+      throwaway = S.throwaway, started = history.iso(S.started_at) })
+  end
+end
+
+---The share is over (stopped, deleted, ended on the server): history + no longer active.
+local function record_end(ev, extra, sync_write)
+  if not S or not S.session or S.recorded_end then
+    return
+  end
+  S.recorded_end = true
+  if sync_write then
+    history.append_sync(event(ev, extra))
+  else
+    history.append(event(ev, extra))
+  end
+  if persistent() then
+    history.remove_active(S.session)
+  end
+end
+
+local function live_off()
+  if M.on_live_off then
+    pcall(M.on_live_off)
+  end
+end
+
+local function stop_heartbeat()
+  if S and S.hb_timer then
+    pcall(function()
+      S.hb_timer:stop()
+      S.hb_timer:close()
+    end)
+    S.hb_timer = nil
+  end
+end
+
+---The server ended this (keyed, not throwaway) share: idle timeout, takedown, stopped from another
+---Neovim or `codeshow stop`. Stop sending, say so once, forget it locally.
+local function server_ended(reason)
+  if not S or S.state == "ended" or S.state == "stopped" then
+    return
+  end
+  S.state = "ended"
+  S.want_end = false
+  S.last_error = "the server ended this session (" .. reason .. ")"
+  stop_heartbeat()
+  live_off()
+  record_end("ended", { reason = reason })
+  notify(("your share of %s has ended on the server (%s); :Codeshow start begins a new one"):format(
+    vim.fs.basename(S.root), reason), vim.log.levels.WARN)
+  if M.on_ended then
+    pcall(M.on_ended)
   end
 end
 
@@ -427,6 +525,11 @@ local function session_started(body, cb)
   S.remote, S.remote_hash, S.cursor_sent = nil, nil, nil
   S.idle_timeout, S.max_duration = tonumber(body.idle_timeout), tonumber(body.max_duration)
   done_ok()
+  record_start()
+  M.start_heartbeat()
+  if M.on_session then
+    pcall(M.on_session) -- live typing and the live cursor (codeshow agent)
+  end
   if S.discord then
     -- No link: viewers watch in the codeshow Activity of the voice channel the streamer opens it in.
     S.link = nil
@@ -437,10 +540,11 @@ local function session_started(body, cb)
   if config.options.copy_link_on_start then
     require("codeshow.clipboard").copy(S.link)
   end
+  local stays = persistent() and "; it stays live when you quit Neovim, until :Codeshow stop" or ""
   if S.throwaway then
-    notify("live at " .. S.link .. " (throwaway: deleted when you stop)")
+    notify("live at " .. S.link .. " (throwaway: deleted when you stop" .. stays .. ")")
   else
-    notify("live at " .. S.link)
+    notify("live at " .. S.link .. (stays ~= "" and (" (" .. stays:sub(3) .. ")") or ""))
   end
   cb(true)
 end
@@ -615,9 +719,7 @@ local function handle_manifest_result(res, sent_files, cb)
         M.expired()
         return cb(false)
       end
-      S.state = "ended"
-      S.last_error = "the server ended this session"
-      notify("the server ended this session; :Codeshow start begins a new one", vim.log.levels.WARN)
+      server_ended("it was ended there")
       return cb(false)
     end
     -- base mismatch: send everything next time
@@ -633,7 +735,14 @@ local function handle_manifest_result(res, sent_files, cb)
     return cb(true)
   end
   if res.status == 404 and not S.throwaway then
+    if S.resumed then
+      -- A share picked up after a restart: never replace its link silently.
+      server_ended("it is no longer on the server")
+      return cb(false)
+    end
     -- The server forgot the session (data reset): start a new one.
+    record_end("ended", { reason = "no longer on the server" })
+    S.recorded_end = nil
     S.session, S.remote, S.remote_hash = nil, nil, nil
     notify("the server no longer knows this session; starting a new one", vim.log.levels.WARN)
     return cb(true)
@@ -766,11 +875,17 @@ local function step_cursor(cb)
       if S.throwaway then
         M.expired()
       else
-        S.state = "ended"
+        server_ended("it was ended there")
       end
       return cb(false)
     end
     if res.status == 404 and not S.throwaway then
+      if S.resumed then
+        server_ended("it is no longer on the server")
+        return cb(false)
+      end
+      record_end("ended", { reason = "no longer on the server" })
+      S.recorded_end = nil
       S.session, S.remote, S.remote_hash = nil, nil, nil
       return cb(true)
     end
@@ -789,6 +904,9 @@ local function step_delete(cb)
     S.state = "ended"
     S.deleted = true
     S.last_push = os.time()
+    stop_heartbeat()
+    live_off()
+    record_end("stop", { deleted = true })
     if S.anonymous or S.discord then
       http.clear_key() -- drop the token from memory too (Discord: read again from its file on start)
     end
@@ -809,6 +927,13 @@ local function step_end(cb)
     S.state = "ended"
     S.frozen_link = res.body.link
     S.last_push = os.time()
+    stop_heartbeat()
+    live_off()
+    if res.body.deleted then -- an older server's answer for a throwaway session
+      record_end("stop", { deleted = true })
+    else
+      record_end("stop", { frozen_link = S.frozen_link })
+    end
     notify("stream ended; frozen snapshot: " .. tostring(S.frozen_link))
     cb(false)
   end)
@@ -827,6 +952,9 @@ pump = function()
   end
   if S.gate then
     return -- the streamer has not answered the go-live question yet: nothing is sent
+  end
+  if S.checking then
+    return -- resuming: the server has not confirmed yet that the session is still live
   end
   -- Never send a file with a hit the streamer has not allowed (whatever path put it here).
   for rel, e in pairs(S.files) do
@@ -959,19 +1087,39 @@ function M.ask_secrets(list, what)
     return
   end
   hold_all(list)
-  notify(("held back %d file%s that look%s like %s contain secrets (not uploaded): %s. "
+  notify(("held back %d file%s that look%s like %s secrets (not uploaded): %s. "
     .. ":Codeshow allow <file> shares one anyway."):format(#list, #list == 1 and "" or "s", #list == 1 and "s" or "",
-    #list == 1 and "it" or "they", list_text(list, 10)), vim.log.levels.WARN)
+    #list == 1 and "it contains" or "they contain", list_text(list, 10)), vim.log.levels.WARN)
 end
 
 ---Rescan the whole project (files changed outside Neovim, deletions).
 ---opts.ask: new holds are asked about (:Codeshow share) instead of only announced.
 function M.rescan(cb, opts)
-  if not S or not S.scanned or S.rescanning then
+  if not S or not S.scanned then
+    return
+  end
+  if S.rescanning then
+    -- One already running read the files with the old rules (a :Codeshow share right after
+    -- another): run once more when it ends, so the new rules apply and cb is called.
+    local again = S.rescan_again or { cbs = {} }
+    again.cbs[#again.cbs + 1] = cb
+    again.ask = again.ask or (opts and opts.ask)
+    S.rescan_again = again
     return
   end
   S.rescanning = true
   local gen = S.generation
+  local function next_rescan()
+    local again = S and S.rescan_again
+    if again then
+      S.rescan_again = nil
+      M.rescan(function()
+        for _, f in ipairs(again.cbs) do
+          f()
+        end
+      end, { ask = again.ask })
+    end
+  end
   scan.scan(S.root, function(files, excluded)
     if not S or S.generation ~= gen then
       return
@@ -979,7 +1127,7 @@ function M.rescan(cb, opts)
     S.rescanning = false
     if not files then
       notify("rescan failed: " .. tostring(excluded), vim.log.levels.WARN)
-      return
+      return next_rescan()
     end
     files, excluded, S.private = apply_rules(files, excluded)
     local fresh
@@ -997,10 +1145,17 @@ function M.rescan(cb, opts)
       end
       M.ask_secrets(fresh, "share")
     end
+    if M.on_files_changed then
+      -- Live typing: a buffer that is no longer shared (unshared, excluded, held back) leaves
+      -- codeshow agent now, not on its next keystroke (the agent resends what it has whole on
+      -- every reconnect).
+      pcall(M.on_files_changed)
+    end
     pump()
     if cb then
       cb()
     end
+    next_rescan()
   end)
 end
 
@@ -1028,9 +1183,17 @@ function M.file_written(abs)
         gate_files(one, S.files, false)
         S.files[rel] = one[rel]
       end
+      if M.on_saved then
+        -- Live typing: the saved text replaces the unsaved one (or, held back, stops streaming).
+        local f = S.files[rel]
+        pcall(M.on_saved, rel, (f and f.sha == entry.sha and not S.held[rel]) and entry.sha or nil)
+      end
     else
       if S.files[rel] then
         S.files[rel] = nil
+      end
+      if M.on_saved then
+        pcall(M.on_saved, rel, nil) -- no longer shared: its unsaved text stops streaming too
       end
       if why and why ~= "missing" then
         local known = false
@@ -1149,6 +1312,9 @@ function M.expired()
   S.state = "expired"
   S.want_end = false
   S.last_error = "the throwaway session ended on the server"
+  stop_heartbeat()
+  live_off()
+  record_end("ended", { deleted = true, reason = "ended on the server" })
   if S.anonymous then
     http.clear_key()
   end
@@ -1174,6 +1340,7 @@ function M.delete_previous(cb)
     return cb()
   end
   local req = { method = "DELETE", url = url("/api/v1/sessions/" .. S.session), timeout = 5 }
+  record_end("stop", { deleted = true })
   S.generation = -1 -- stop the pump; in-flight answers are ignored
   -- http builds the curl call (with the current credential) before returning, so the credential
   -- can be dropped right after.
@@ -1183,13 +1350,215 @@ function M.delete_previous(cb)
   M.discard()
 end
 
----VimLeavePre: best effort, a few seconds at most, delete a live throwaway session.
+---VimLeavePre, best effort, a few seconds at most. A keyed share stays live (until :Codeshow
+---stop, D171): the last changes get a moment to go out, then the server is told this editor is
+---closed (viewers see it at once). An anonymous or Discord session cannot outlive Neovim (its
+---token only lives in memory): it is deleted, as before.
 function M.leave()
-  if not throwaway_live() then
+  if not S or not S.session or S.state == "ended" or S.state == "stopped" or S.state == "expired" then
     return false
   end
-  local res = http.request_sync({ method = "DELETE", url = url("/api/v1/sessions/" .. S.session), timeout = 3 }, 3500)
-  return res.status >= 200 and res.status < 300
+  stop_heartbeat()
+  if not persistent() then
+    if not throwaway_live() then
+      return false
+    end
+    local res = http.request_sync({ method = "DELETE", url = url("/api/v1/sessions/" .. S.session), timeout = 3 }, 3500)
+    local okd = res.status >= 200 and res.status < 300
+    if okd or res.status == 404 or (S.anonymous and res.status == 401) then
+      record_end("stop", { deleted = true }, true)
+    end
+    return okd
+  end
+  if S.state ~= "unauthorized" and S.state ~= "error" then
+    -- Unsent changes (a :w just before :q): up to 1.5 s to send them.
+    vim.wait(1500, function()
+      return not S or (not S.busy and M.pending() == 0) or S.state == "offline" or S.retry_timer ~= nil
+    end, 20)
+  end
+  if S and S.session and not S.no_presence then
+    local res = http.request_sync({ method = "POST", url = url("/api/v1/sessions/" .. S.session .. "/editor"),
+      json = { id = M.EDITOR_ID, open = false }, timeout = 2 }, 2200)
+    return res.status >= 200 and res.status < 300
+  end
+  return false
+end
+
+-- Heartbeat ------------------------------------------------------------------------------------------
+
+local function heartbeat_answer(res, gen)
+  if not S or S.generation ~= gen then
+    return
+  end
+  if res.status == 404 and type(res.body) == "table" and res.body.error == "no such API endpoint" then
+    S.no_presence = true -- an older server: no presence, nothing else changes
+    stop_heartbeat()
+    return
+  end
+  if res.status == 409 then
+    if S.throwaway then
+      return M.expired()
+    end
+    return server_ended("it was ended there")
+  end
+  if res.status == 404 then
+    if S.throwaway then
+      return M.expired()
+    end
+    return server_ended("it is no longer on the server")
+  end
+end
+
+---Send one heartbeat now (cb(res) optional).
+function M.heartbeat(cb)
+  if not S or not S.session or S.no_presence then
+    return cb and cb({ status = 0 })
+  end
+  local gen = S.generation
+  http.request({ method = "POST", url = url("/api/v1/sessions/" .. S.session .. "/editor"),
+    json = { id = M.EDITOR_ID, open = true }, timeout = 10 }, function(res)
+    heartbeat_answer(res, gen)
+    if cb then
+      cb(res)
+    end
+  end)
+end
+
+function M.start_heartbeat()
+  if not S or S.no_presence then
+    return
+  end
+  stop_heartbeat()
+  local gen = S.generation
+  M.heartbeat()
+  S.hb_timer = vim.uv.new_timer()
+  S.hb_timer:start(M.HEARTBEAT_MS, M.HEARTBEAT_MS, vim.schedule_wrap(function()
+    if not S or S.generation ~= gen then
+      return
+    end
+    local st = S.state
+    if st == "ended" or st == "stopped" or st == "expired" or st == "unauthorized" then
+      return stop_heartbeat()
+    end
+    M.heartbeat()
+  end))
+end
+
+-- Resume (D172) ----------------------------------------------------------------------------------------
+
+---Pick up a share that outlived an earlier Neovim (active.json): same session, same link. The
+---server is asked first whether it is still live; meanwhile the project is rescanned (edits made
+---while Neovim was closed are sent too). Files with a token are held back without a question
+---(the streamer already chose to share; :Codeshow allow shares one). cb(ok, why).
+function M.resume(root, title, key, rules, share, cb)
+  if S then
+    M.discard()
+  end
+  S = new_state(root, title, rules, { throwaway = share.throwaway == true, server = share.server })
+  S.session, S.link, S.resumed, S.checking = share.session, share.link, true, true
+  S.key_hint = config.key_hint(key)
+  S.started_at = history.parse_time(share.started) or os.time()
+  S.state = "scanning"
+  http.set_key(key)
+  local gen = S.generation
+  local function check()
+    M.heartbeat(function(res)
+      if not S or S.generation ~= gen then
+        return
+      end
+      if S.state == "ended" or S.state == "expired" then
+        return cb(false, S.last_error)
+      end
+      if res.status == 401 or res.status == 403 then
+        S.checking = false
+        failed(res, "resume")
+        return cb(false, S.last_error)
+      end
+      S.checking = false
+      if res.status == 0 or res.status >= 500 or res.status == 429 then
+        -- Offline: resume anyway; the pump retries and the server answers later.
+        S.failures = S.failures + 1
+      end
+      M.start_heartbeat()
+      if M.on_session then
+        pcall(M.on_session)
+      end
+      cb(true)
+      pump()
+    end)
+  end
+  scan.scan(root, function(files, excluded)
+    if not S or S.generation ~= gen then
+      return
+    end
+    if not files then
+      S.state = "error"
+      S.last_error = excluded
+      S.scanned = true
+      notify("not sharing: " .. tostring(excluded), vim.log.levels.ERROR)
+      return
+    end
+    S.files, S.excluded, S.private = apply_rules(files, excluded)
+    S.scanned = true
+    if S.state == "scanning" then
+      S.state = "syncing"
+    end
+    S.scan_done = os.time()
+    local list = blocked_list(S.files)
+    if #list > 0 then
+      hold_all(list)
+      notify(("held back %d file%s that look%s like %s secrets (not uploaded): %s. "
+        .. ":Codeshow allow <file> shares one anyway."):format(#list, #list == 1 and "" or "s", #list == 1 and "s" or "",
+        #list == 1 and "it contains" or "they contain", list_text(list, 10)), vim.log.levels.WARN)
+    end
+    if M.on_scanned then
+      pcall(M.on_scanned)
+    end
+    pump()
+  end)
+  check()
+end
+
+---End a share this Neovim is not running (another project, or one not resumed): POST end (a
+---throwaway one: DELETE) with the key. cb(ok, message).
+function M.stop_remote(share, key, cb)
+  local throwaway = share.throwaway == true
+  local req = throwaway and { method = "DELETE", url = share.server .. "/api/v1/sessions/" .. share.session }
+    or { method = "POST", url = share.server .. "/api/v1/sessions/" .. share.session .. "/end", json = vim.empty_dict() }
+  local running = S
+  if not running then
+    http.set_key(key)
+  end
+  local function base_event(ev, extra)
+    local e = { event = ev, server = share.server, project = vim.fs.basename(share.root), root = share.root,
+      session = share.session, throwaway = throwaway or nil }
+    for k, v in pairs(extra or {}) do
+      e[k] = v
+    end
+    return e
+  end
+  http.request(req, function(res)
+    if not S then
+      http.clear_key()
+    end
+    local body = type(res.body) == "table" and res.body or {}
+    if res.status >= 200 and res.status < 300 then
+      history.remove_active(share.session)
+      if throwaway or body.deleted then
+        history.append(base_event("stop", { deleted = true }))
+        return cb(true, "deleted the throwaway share of " .. vim.fs.basename(share.root))
+      end
+      history.append(base_event("stop", { frozen_link = body.link }))
+      return cb(true, "stream ended; frozen snapshot: " .. tostring(body.link))
+    end
+    if res.status == 404 or res.status == 409 then
+      history.remove_active(share.session)
+      history.append(base_event("ended", { reason = "already ended on the server", deleted = throwaway or nil }))
+      return cb(true, "that share had already ended on the server")
+    end
+    cb(false, res.status == 0 and ("server unreachable: " .. tostring(res.err))
+      or ("HTTP " .. res.status .. " " .. tostring(body.error or "")))
+  end)
 end
 
 ---Request the end of the session (freeze; throwaway: delete). Retries until it succeeds.
@@ -1224,6 +1593,8 @@ end
 ---Forget the session locally (no network).
 function M.discard()
   if S then
+    stop_heartbeat()
+    live_off()
     S.generation = -1
     if S.retry_timer then
       pcall(function()

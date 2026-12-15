@@ -1,0 +1,6 @@
+:Codeshow link
+codeshow: http://127.0.0.1:64206/#s=182b6b45eab30fcc705c444049cc2e8bed69a26f1a07a35a1c43d89d7d6a1cfd (copied via test clipboard) — raytracer, Dec 15 13:18, snapshot
+:Codeshow history
+  Dec 15 13:18  blog           live now             http://127.0.0.1:64206/#live=5dc3mlv4kac3njk2bswouipbaa
+  Dec 15 13:18  scratchpad     throwaway — deleted  (the code is gone)
+  Dec 15 13:18  raytracer      snapshot             http://127.0.0.1:64206/#s=182b6b45eab30fcc705c444049cc2e8bed69a26f1a07a35a1c43d89d7d6a1cfd

@@ -18,6 +18,19 @@ vim.env.CS_KEY = nil
 vim.env.CODESHOW_KEY = KEY
 
 local fails, passes = {}, 0
+-- :checkhealth's text. Neovim 0.13 fills the buffer asynchronously: wait until it stops growing.
+local function checkhealth_text()
+  vim.cmd("checkhealth codeshow")
+  local n, since = -1, vim.uv.now()
+  vim.wait(15000, function()
+    local c = vim.api.nvim_buf_line_count(0)
+    if c ~= n then
+      n, since = c, vim.uv.now()
+    end
+    return c > 3 and vim.uv.now() - since > 300
+  end, 20)
+  return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+end
 local function check(name, ok, detail)
   if not ok then
     fails[#fails + 1] = name .. (detail ~= nil and (": " .. vim.inspect(detail)) or "")
@@ -271,8 +284,7 @@ do
   check("without: still held after a save and a rescan", server_files()["config.py"] == nil and sync.state().held["config.py"], vim.tbl_keys(server_files()))
   check("without: no repeated notice", not noted("held back config.py", n0, true), vim.list_slice(notes, n0 + 1))
   -- :checkhealth lists it (no value)
-  vim.cmd("checkhealth codeshow")
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local text = checkhealth_text()
   check("health: held back listed", text:find("held back: config.py (line 3: OpenAI API key)", 1, true), text)
   check("health: secret check mode", text:find('secret_check = "ask"', 1, true), text)
   vim.cmd("bwipeout!")
@@ -359,6 +371,36 @@ do
   check("share cancel: said so", noted("cancelled: not sharing", n6, true), vim.list_slice(notes, n6 + 1))
   check("share cancel: not shared, not held", server_files()["notes/other.md"] == nil and not sync.state().held["notes/other.md"]
     and not config.allowed(sync.state().rules, "notes/other.md"), sync.held_list())
+  -- Merge of setup-ux: :Codeshow share on a new, unsaved file waits for its first :w, and then
+  -- the same go-live question runs (a token in it is still caught).
+  local tok3 = token("github")
+  local prev_buf = vim.api.nvim_get_current_buf()
+  vim.cmd("edit " .. p1 .. "/notes/fresh.md")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "# fresh", "token " .. tok3 })
+  local n7 = #notes
+  vim.cmd("Codeshow share")
+  check("new file: waits for :w", noted("fresh.md is new: it will be shared when you save it (:w)", n7, true), vim.list_slice(notes, n7 + 1))
+  vim.cmd("silent write")
+  check("new file: asked after :w", waitfor(10000, function() return prompt.is_open() end))
+  local fl = prompt_lines() or {}
+  check("new file: lists it", vim.tbl_contains(fl, "  notes/fresh.md:2  GitHub token"), fl)
+  press("1")
+  settled()
+  vim.wait(300)
+  check("new file: held, not on the server", server_files()["notes/fresh.md"] == nil and sync.state().held["notes/fresh.md"], vim.tbl_keys(server_files()))
+  vim.cmd("Codeshow unshare " .. p1 .. "/notes/fresh.md")
+  settled()
+  vim.cmd("buffer " .. prev_buf)
+  vim.cmd("bwipeout! " .. vim.fn.bufnr(p1 .. "/notes/fresh.md"))
+  -- a new file without a token is simply shared on its first :w
+  vim.cmd("edit " .. p1 .. "/notes/clean.md")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "# clean" })
+  vim.cmd("Codeshow share")
+  vim.cmd("silent write")
+  check("new clean file: shared on :w", waitfor(10000, function() return server_files()["notes/clean.md"] ~= nil end), vim.tbl_keys(server_files()))
+  vim.cmd("Codeshow unshare " .. p1 .. "/notes/clean.md")
+  settled()
+  vim.cmd("buffer " .. prev_buf)
   vim.cmd("Codeshow unshare " .. p1 .. "/notes/plan.md")
   settled()
   os.remove(p1 .. "/lib/keys.py")

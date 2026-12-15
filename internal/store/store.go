@@ -5,6 +5,8 @@
 package store
 
 import (
+	"github.com/lcommit/codeshow/internal/live"
+
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -477,15 +479,9 @@ func (s *Store) ReadBlob(sha string) ([]byte, error) {
 // ---- sessions and manifests -------------------------------------------------------------------
 
 // Cursor is where the streamer is in the editor. Lines are 1-based.
-type Cursor struct {
-	File   string `json:"file,omitempty"`
-	Line   int    `json:"line,omitempty"`
-	Col    int    `json:"col,omitempty"`
-	Top    int    `json:"top,omitempty"`
-	Bottom int    `json:"bottom,omitempty"`
-	// Private: the streamer is in a file that isn't shared. Nothing else about it is sent.
-	Private bool `json:"private,omitempty"`
-}
+// Cursor is the streamer's position (the same type the live layer uses: file, line, column,
+// visible range, selection; Private: in a file that isn't shared, nothing else is sent).
+type Cursor = live.Cursor
 
 // Session is a live (or ended) streaming session.
 type Session struct {
@@ -561,6 +557,40 @@ func (s *Store) CreateSessionOpts(ctx context.Context, accountID int64, title st
 	_, err := s.DB.ExecContext(ctx, `INSERT INTO sessions(id,account_id,title,started,updated,throwaway) VALUES(?,?,?,?,?,?)`,
 		ss.ID, accountID, title, now.Unix(), now.Unix(), throwaway)
 	return ss, err
+}
+
+// SetSessionKey records the key that created a session (D215). Throwaway and anonymous
+// sessions are not given one.
+func (s *Store) SetSessionKey(ctx context.Context, sessionID string, keyID int64) error {
+	_, err := s.DB.ExecContext(ctx, `UPDATE sessions SET key_id=? WHERE id=?`, keyID, sessionID)
+	return err
+}
+
+// SessionKey is the name and prefix of the key that created a session (never the key itself).
+type SessionKey struct {
+	Name   string
+	Prefix string
+}
+
+// SessionKeys maps the account's session ids to the key that created them; sessions without a
+// recorded key (older ones, throwaway ones) are absent.
+func (s *Store) SessionKeys(ctx context.Context, accountID int64) (map[string]SessionKey, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT s.id, k.name, k.prefix FROM sessions s JOIN keys k ON k.id=s.key_id
+		WHERE s.account_id=? AND k.account_id=s.account_id`, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]SessionKey{}
+	for rows.Next() {
+		var id string
+		var sk SessionKey
+		if err := rows.Scan(&id, &sk.Name, &sk.Prefix); err != nil {
+			return nil, err
+		}
+		out[id] = sk
+	}
+	return out, rows.Err()
 }
 
 // GetSession loads a session by id.
@@ -707,6 +737,35 @@ func (s *Store) SetCursor(ctx context.Context, sessionID string, c *Cursor) (*Se
 		cj = string(b)
 	}
 	res, err := s.DB.ExecContext(ctx, `UPDATE sessions SET cursor=?, seq=seq+1, updated=? WHERE id=? AND ended IS NULL`, cj, s.unix(), sessionID)
+	if err != nil {
+		return nil, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		if _, err := s.GetSession(ctx, sessionID); err != nil {
+			return nil, err
+		}
+		return nil, ErrEnded
+	}
+	return s.GetSession(ctx, sessionID)
+}
+
+// Touch marks a session as active without changing what viewers see (live typing counts as
+// activity for the idle timeout, D193).
+func (s *Store) Touch(ctx context.Context, sessionID string) error {
+	_, err := s.DB.ExecContext(ctx, `UPDATE sessions SET updated=? WHERE id=? AND ended IS NULL`, s.unix(), sessionID)
+	return err
+}
+
+// EditorChanged records that the streamer's editor connected or left (D173): it bumps seq so
+// waiting viewers wake, and on leaving (closed) forgets the last cursor so no viewer is shown a
+// stale "streamer is here". It does not touch `updated`: presence is not activity, so the idle
+// timeout still counts from the last push.
+func (s *Store) EditorChanged(ctx context.Context, sessionID string, closed bool) (*Session, error) {
+	q := `UPDATE sessions SET seq=seq+1 WHERE id=? AND ended IS NULL`
+	if closed {
+		q = `UPDATE sessions SET seq=seq+1, cursor=NULL WHERE id=? AND ended IS NULL`
+	}
+	res, err := s.DB.ExecContext(ctx, q, sessionID)
 	if err != nil {
 		return nil, err
 	}

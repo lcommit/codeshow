@@ -2,7 +2,7 @@
 // Builds the codeshow landing page into site/dist (or OUT_DIR), ready for GitHub Pages under any
 // sub-path. Run through scripts/build-site.sh, which builds the viewer first.
 //
-//   site/dist/index.html                 the landing page (forwards /#s=… and /#live=… to view/)
+//   site/dist/index.html                 the landing page (forwards /#s=…, /#live=… and /#c=… to view/)
 //   site/dist/assets/                    site-<hash>.css, site-<hash>.js, fonts/, img/
 //   site/dist/view/                      the viewer bundle (viewer/dist), site.json {"data":"../"}
 //   site/dist/snapshots/<id>/            the sample snapshot the embedded viewer shows
@@ -88,6 +88,21 @@ function renderFrame(name) {
 		.replace(/\/(?:private\/)?var\/folders\/\S+/g, '~/src/demo')
 		.replace(/http:\/\/127\.0\.0\.1:\d+(?=[\s)]|$)/gm, 'https://codeshow.example.com')
 		.replace(/\s+$/, '');
+	// Links: a short prefix of the id is enough on a page (the real ones are 26 or 64 characters).
+	text = text.replace(/http:\/\/127\.0\.0\.1:\d+\//g, 'https://codeshow.example.com/').replace(/#s=([0-9a-f]{6})[0-9a-f]{58}/g, '#s=$1…').replace(/#live=([a-z2-7]{6})[a-z2-7]{10,}/g, '#live=$1…')
+		.replace(/\(copied via test clipboard\)/g, '(copied via pbcopy)');
+	if (name === 'history-nvim') {
+		// :Codeshow link and :Codeshow history as Neovim shows them (test/plugin TestPluginHistory).
+		const out = text.split('\n').map(raw => `<span class="${raw.startsWith(':') ? 'c' : 'm'}">${esc(raw)}</span>`);
+		return `<pre class="nvim-lines nvim-wide" role="region" tabindex="0" aria-label="Neovim: :Codeshow link copies the link again; :Codeshow history lists your shares">${out.join('\n')}</pre>`;
+	}
+	if (name === 'history-cli') {
+		const out = text.split('\n').map((raw, i) => {
+			const l = esc(raw);
+			return i === 0 ? `<span class="fh">${l}</span>` : /throwaway — deleted/.test(raw) ? `<span class="dim">${l}</span>` : l;
+		});
+		return `<pre class="frame" role="region" tabindex="0" aria-label="Terminal: codeshow history lists your shares, newest first">${out.join('\n')}</pre>`;
+	}
 	if (name === 'secret-prompt') {
 		// The go-live question as the plugin draws it (test/plugin TestSecretPromptFrame).
 		const out = text.split('\n').map((raw, i) => {
@@ -145,7 +160,7 @@ fs.writeFileSync(path.join(OUT, jsName), jsOut);
 
 // The fragment forwarder runs first, inline (allowed by its hash in the CSP). Keep it identical to
 // forwardScript in internal/publish/layout.go (site/test/e2e.mjs checks).
-const FORWARD = '(function(){function f(){var h=location.hash,p=new URLSearchParams(h.slice(1));if(p.has("s")||p.has("live")){location.replace("' + forwardTo + '"+h);}}f();addEventListener("hashchange",f);})();';
+const FORWARD = '(function(){function f(){var h=location.hash,p=new URLSearchParams(h.slice(1));if(p.has("s")||p.has("live")||p.has("c")){location.replace("' + forwardTo + '"+h);}}f();addEventListener("hashchange",f);})();';
 const fwdHash = crypto.createHash('sha256').update(FORWARD).digest('base64');
 const csp = [
 	"default-src 'none'",
@@ -158,6 +173,31 @@ const csp = [
 	"form-action 'none'",
 ].join('; ');
 
+// ---- an example comment link on the sample snapshot (D216): made with the viewer's own encoder ---
+const { encodePayload, buildExcerpt } = await import('../viewer/src/comments.ts');
+const sampleText = p => fs.readFileSync(path.join(sampleDir, p), 'utf8').split('\n');
+const shaOf = p => files.find(f => f.path === p).sha256;
+const at = Math.floor(Date.parse(t) / 1000) - 1800;
+const cm = (p, line, end, dt, text) => ({ line, end, time: at + dt, text, excerpt: buildExcerpt(sampleText(p).slice(line - 1, end), 'full') });
+const exampleSet = {
+	source: { kind: 'snapshot', id: sampleId }, title: 'stream-overlay (sample)', author: 'sam_from_chat',
+	files: [
+		{ path: 'cmd/overlay/main.go', sha256: shaOf('cmd/overlay/main.go'), comments: [
+			cm('cmd/overlay/main.go', 12, 12, 0, 'Blocked words are hard-coded. A flag or a file would let mods add words without a rebuild.'),
+			cm('cmd/overlay/main.go', 15, 18, 95, 'Nice: 422 instead of 500. Maybe log the filtered message (or a hash of it) so you can see what the filter catches?'),
+		] },
+		{ path: 'internal/chat/broadcast.go', sha256: shaOf('internal/chat/broadcast.go'), comments: [
+			cm('internal/chat/broadcast.go', 22, 27, 240, 'The lock is held while sending to every client. With buffered channels it is fine, but a client that never reads will drop every message silently. Count the drops?'),
+		] },
+	],
+};
+const examplePayload = await encodePayload(exampleSet);
+// The example opens in the site's own viewer (view/), which has the sample snapshot (like #demo);
+// forwardTo may be a codeshow server that does not.
+const exampleLink = `view/#c=${examplePayload}`;
+const exampleFullLen = `${siteUrl}${forwardTo}#c=${examplePayload}`.length;
+console.log(`example comment link: ${exampleLink.length} characters after the address (${examplePayload.length} payload)`);
+
 let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
 	.replace('{{COMING_SOON}}', fs.readFileSync(path.join(SRC, 'coming-soon.html'), 'utf8').trimEnd())
 	.replace('{{CSP}}', csp)
@@ -168,6 +208,9 @@ let html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')
 	.replaceAll('{{REPO}}', esc(repo))
 	.replaceAll('{{SAMPLE}}', sampleId)
 	.replaceAll('{{SAMPLE_SHORT}}', sampleId.slice(0, 12))
+	.replaceAll('{{COMMENT_LINK}}', exampleLink)
+	.replaceAll('{{COMMENT_SHORT}}', examplePayload.slice(0, 10))
+	.replaceAll('{{COMMENT_LEN}}', String(exampleFullLen))
 	.replace(/\{\{DOC:([^}]+)\}\}/g, (_, p) => esc(docUrl(p)))
 	.replace(/\{\{FRAME:([^}]+)\}\}/g, (_, n) => renderFrame(n));
 if (cfg.installCmd) {
@@ -190,7 +233,7 @@ const sum = list => list.reduce((n, f) => n + gz(path.join(OUT, f)), 0);
 const first = sum(page.map(p => p[0]));
 const all = first + sum(lazyImgs);
 const kb = n => `${(n / 1024).toFixed(1)} KB`;
-const report = { firstLoadGzip: first, withImagesGzip: all, sampleSnapshot: sampleId, siteUrl, repo };
+const report = { firstLoadGzip: first, withImagesGzip: all, sampleSnapshot: sampleId, siteUrl, repo, exampleCommentPayloadChars: examplePayload.length };
 fs.writeFileSync(path.join(HERE, '.last-build-size.json'), JSON.stringify(report, null, 1) + '\n');
 console.log(`landing page built into ${OUT}: first load ${kb(first)} gzipped, ${kb(all)} with the lazily loaded screenshots (viewer demo excluded)`);
 console.log(`sample snapshot ${sampleId}; site URL ${siteUrl}`);

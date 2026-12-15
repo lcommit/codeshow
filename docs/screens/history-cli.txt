@@ -1,0 +1,6 @@
+$ codeshow history
+today 13:18  chess       snapshot             http://127.0.0.1:64206/#s=e7a29c0436ab55f53bcc326d1dc73fe5e0fb66efd151bbe9eb0b5ebf577933dd
+today 13:18  sandbox     throwaway — deleted
+today 13:18  blog        snapshot             http://127.0.0.1:64206/#s=47a45a68280b33bfe9ec55a306a417defaa9fabd65070ab0676d097903defd3b
+today 13:18  scratchpad  throwaway — deleted
+today 13:18  raytracer   snapshot             http://127.0.0.1:64206/#s=182b6b45eab30fcc705c444049cc2e8bed69a26f1a07a35a1c43d89d7d6a1cfd

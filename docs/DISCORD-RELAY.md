@@ -88,7 +88,9 @@ burst 200) → 429 + `Retry-After`. Not per address: Discord's proxy hides addre
 
 Same paths and answers as the server's read API (docs/PROTOCOL.md), under the prefix:
 
-- `GET /discord/live/<id>/live.json[?after=<seq>&wait=<s>]`
+- `GET /discord/live/<id>/live.json[?after=<seq>&wait=<s>&lafter=<live seq>]`
+- `GET /discord/live/<id>/buffers.json` (the streamer's unsaved text, D197; the Activity reads it
+  when live.json's `live.seq` moves)
 - `GET /discord/snapshots/<manifest>/manifest.json`
 - `GET /discord/snapshots/<manifest>/blobs/<sha256>`
 - `GET /discord/live/<id>/events` (SSE; the Activity does not use it, Discord's proxy may not
@@ -108,6 +110,7 @@ The server protocol (docs/PROTOCOL.md) with `<relay>/discord` as the server base
 | `POST /discord/api/v1/sessions` | `{"title"}` (optional `"throwaway": true`; `false` → 400). 201 `{id, seq, throwaway:true, discord:true, idle_timeout, max_duration, expires, limits}`. **No `link`.** 429 per-user/per-address limits; 503 server full. |
 | `POST /discord/api/v1/blobs/missing`, `POST /discord/api/v1/blobs` | as the server |
 | `PUT`/`PATCH /discord/api/v1/sessions/{id}/manifest`, `PUT …/cursor` | own sessions only (others: 404) |
+| `GET /discord/api/v1/sessions/{id}/ws`, `POST …/live` | live typing and the live cursor (PROTOCOL.md "Live layer"), anonymous-size limits |
 | `POST /discord/api/v1/sessions/{id}/end`, `DELETE /discord/api/v1/sessions/{id}` | delete the session (it is throwaway) |
 
 Lifetimes: a Discord session is deleted when ended, after the idle timeout (default 30 min

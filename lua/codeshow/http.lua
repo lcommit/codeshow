@@ -45,6 +45,11 @@ function M.clear_key()
   current_memory = false
 end
 
+---The credential, for `codeshow agent` only (handed over on its stdin, never written anywhere).
+function M._credential()
+  return current_key
+end
+
 ---Is a credential set? (Never returns the credential itself.)
 function M.has_auth()
   return current_key ~= nil
@@ -86,10 +91,24 @@ function M.in_flight()
   return in_flight
 end
 
--- Run curl with a pipe on fd 3 carrying one header line (old curl, memory-only token).
+-- Run curl with a pipe on fd 3 carrying one header line (old curl, memory-only token). The pipe is
+-- a real OS pipe (uv.pipe), not a libuv stream: libuv's stdio streams are socketpairs, and on
+-- Linux opening /dev/fd/3 (/proc/self/fd/3) of a socket fails (ENXIO), so curl could not read
+-- the header there (macOS dup()s the descriptor, which works for both).
 local function spawn_fd3(args, stdin, secret_line, on_exit)
   local uv = vim.uv
-  local pin, pout, perr, p3 = uv.new_pipe(false), uv.new_pipe(false), uv.new_pipe(false), uv.new_pipe(false)
+  local fds = uv.pipe({ nonblock = false }, { nonblock = false })
+  if not fds then
+    error("cannot create a pipe")
+  end
+  -- One short header line fits in the pipe buffer: write it all now, then close our end.
+  local w = uv.fs_write(fds.write, secret_line)
+  uv.fs_close(fds.write)
+  if w ~= #secret_line then
+    uv.fs_close(fds.read)
+    error("cannot write the token to the pipe")
+  end
+  local pin, pout, perr = uv.new_pipe(false), uv.new_pipe(false), uv.new_pipe(false)
   local out, err = {}, {}
   local pending, code = 3, nil
   local function finish()
@@ -99,15 +118,16 @@ local function spawn_fd3(args, stdin, secret_line, on_exit)
     end
   end
   local handle, perr_msg
-  handle, perr_msg = uv.spawn(args[1], { args = vim.list_slice(args, 2), stdio = { pin, pout, perr, p3 } }, function(c)
+  handle, perr_msg = uv.spawn(args[1], { args = vim.list_slice(args, 2), stdio = { pin, pout, perr, fds.read } }, function(c)
     code = c
     if handle and not handle:is_closing() then
       handle:close()
     end
     finish()
   end)
+  uv.fs_close(fds.read) -- the child has its copy
   if not handle then
-    for _, p in ipairs({ pin, pout, perr, p3 }) do
+    for _, p in ipairs({ pin, pout, perr }) do
       p:close()
     end
     error(perr_msg or "spawn failed")
@@ -123,11 +143,6 @@ local function spawn_fd3(args, stdin, secret_line, on_exit)
   end
   pout:read_start(reader(out))
   perr:read_start(reader(err))
-  p3:write(secret_line, function()
-    p3:shutdown(function()
-      p3:close()
-    end)
-  end)
   if stdin then
     pin:write(stdin)
   end

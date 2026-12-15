@@ -3,7 +3,7 @@
 # Your key is NOT in this file. It is in the "key" file next to it, readable only by you.
 
 # The codeshow server your code is shared to.
-server = "http://127.0.0.1:58884"
+server = "http://127.0.0.1:56216"
 
 # Colours of the setup screens: "dark" or "light" (never detected from the terminal).
 theme = "dark"
@@ -25,7 +25,7 @@ keep_snapshot = true
 #   keep_snapshot (optional) overrides the global keep_snapshot for this project
 
 [[project]]
-path = "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-542887255/home/src/demo"
+path = "/private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-onboard-e2e-314543842/home/src/demo"
 only = ["src"]
 exclude = []
 share = []

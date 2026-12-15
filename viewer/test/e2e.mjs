@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -96,6 +97,20 @@ const proxy = http.createServer((req, res) => {
 	req.pipe(up);
 });
 await new Promise(r => proxy.listen(PPORT, '127.0.0.1', r));
+
+// WebSockets pass through like any proxy that supports them (Caddy does): the upgrade is piped.
+proxy.on('upgrade', (req, sock, head) => {
+	if (!req.url.startsWith('/codeshow/')) { return sock.destroy(); }
+	const up = net.connect(SPORT, '127.0.0.1', () => {
+		let h = `${req.method} ${req.url.slice('/codeshow'.length)} HTTP/1.1\r\n`;
+		for (let i = 0; i < req.rawHeaders.length; i += 2) { h += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`; }
+		up.write(h + '\r\n');
+		up.write(head);
+		sock.pipe(up).pipe(sock);
+	});
+	up.on('error', () => sock.destroy());
+	sock.on('error', () => up.destroy());
+});
 
 // ---- the streamer, through the ingest API -----------------------------------------------------------
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
@@ -396,10 +411,69 @@ async function extras() {
 			} catch { /* context closed while a long-poll was waiting */ }
 		});
 		const page = await ctx.newPage();
-		await page.goto(`${BASE}#live=${sess.id}`);
+		await page.goto(`${BASE}?transport=poll#live=${sess.id}`); // live.json is rewritten by the route above: long-poll, not the WebSocket
 		const ok = await until(async () => (await page.textContent('.cs-banner')).includes("isn't shared"), 10000);
 		check('[extras] private-file cursor → "the streamer is in a file that isn\'t shared"', ok);
 		await shot(page, 'private-file');
+		await ctx.unrouteAll({ behavior: 'ignoreErrors' });
+		await ctx.close();
+	}
+	// the streamer quits their editor (live.json `editor: "closed"`, no cursor; injected here):
+	// every "where the streamer is" indicator goes, the closed banner shows; when the editor is
+	// back, the indicators return at the new cursor (not the old one)
+	for (const [label, opts, phone] of [['desktop', { viewport: { width: 1280, height: 800 } }, false], ['phone', devices['Pixel 7'], true]]) {
+		const lines = n => Array.from({ length: 30 }, (_, i) => `// ${n} line ${i + 1}`).join('\n') + '\n';
+		const sess = await api('POST', '/sessions', { title: `editor closed ${label}` });
+		await push(sess.id, { 'src/a.go': lines('a'), 'src/b.go': lines('b'), 'lib/c.go': lines('c') });
+		await cursor(sess.id, { file: 'src/a.go', line: 5, top: 1, bottom: 20 });
+		const ctx = await browser.newContext({ ...opts });
+		let closed = false;
+		await ctx.route('**/live.json*', async route => {
+			try {
+				const r = await route.fetch();
+				const j = await r.json();
+				if (closed && !j.ended) { delete j.cursor; j.editor = 'closed'; }
+				await route.fulfill({ response: r, json: j });
+			} catch { /* context closed while a long-poll was waiting */ }
+		});
+		const page = await ctx.newPage();
+		const tag = `[extras] editor closed (${label})`;
+		const look = () => page.evaluate(() => ({
+			banner: document.querySelector('.cs-banner').textContent,
+			here: [...document.querySelectorAll('.cs-here')].map(e => e.closest('.cs-row').dataset.path),
+			streamerRows: document.querySelectorAll('.cs-streamer, .cs-streamer-in').length,
+			hereTitle: [...document.querySelectorAll('.cs-row')].some(e => e.title.includes('streamer is here')),
+			marks: [...document.querySelectorAll('.cs-pane')].flatMap(p => [...p.querySelectorAll('.cs-cursor')].map(c => `${p.dataset.path}:${c.textContent}`)),
+			ranges: document.querySelectorAll('.cs-range').length,
+			...document.getElementById('app').dataset,
+		}));
+		await page.goto(`${BASE}?transport=poll#live=${sess.id}`); // live.json is rewritten by the route above: long-poll, not the WebSocket
+		const open1 = await until(async () => { const s = await look(); return s.active === 'src/a.go' && s.here.join() === 'src/a.go' && s.marks.join() === 'src/a.go:// a line 5'; }, 10000);
+		let s = await look();
+		check(`${tag}: open editor → explorer dot, line mark, data-editor=open`, open1 && s.editor === 'open', JSON.stringify(s));
+		await openFile(page, phone, 'src/b.go');
+		if (phone) { // the (closed) phone drawer keeps the filter text: clear it so every file is listed
+			await page.evaluate(() => { const f = document.querySelector('.cs-drawer .cs-filter'); f.value = ''; f.dispatchEvent(new Event('input')); });
+		}
+		const browsing = await until(async () => (await look()).banner.includes('Browsing on your own. The streamer is in src/a.go.'), 5000);
+		check(`${tag}: browsing → "The streamer is in src/a.go"`, browsing, (await look()).banner);
+		closed = true;
+		await cursor(sess.id, { file: 'src/a.go', line: 7, top: 1, bottom: 20 }); // bumps seq; sent as closed
+		const gone = await until(async () => (await look()).editor === 'closed', 5000);
+		s = await look();
+		check(`${tag}: closed → no "streamer is in", no dot, no line mark; closed banner`, gone &&
+			!/streamer is in/i.test(s.banner) && s.banner.includes("The streamer's editor is closed. Showing the last saved code; it updates when they're back.") &&
+			s.here.length === 0 && s.streamerRows === 0 && !s.hereTitle && s.marks.length === 0 && s.ranges === 0 && s.following === 'false' && s.active === 'src/b.go', JSON.stringify(s));
+		await shot(page, `editor-closed-${label}`);
+		await page.click('.cs-follow'); // follow: nothing to follow, nothing jumps
+		await sleep(500);
+		s = await look();
+		check(`${tag}: following while closed jumps nowhere`, s.following === 'true' && s.active === 'src/b.go' && s.here.length === 0 && s.marks.length === 0 && s.ranges === 0 && s.banner.includes('editor is closed'), JSON.stringify(s));
+		closed = false;
+		await cursor(sess.id, { file: 'lib/c.go', line: 12, top: 1, bottom: 20 });
+		const back = await until(async () => { const s = await look(); return s.editor === 'open' && s.active === 'lib/c.go' && s.here.join() === 'lib/c.go' && s.marks.join() === 'lib/c.go:// c line 12'; }, 5000);
+		s = await look();
+		check(`${tag}: editor back → indicators at the new cursor, banner gone`, back && !s.banner.includes('editor is closed'), JSON.stringify(s));
 		await ctx.unrouteAll({ behavior: 'ignoreErrors' });
 		await ctx.close();
 	}

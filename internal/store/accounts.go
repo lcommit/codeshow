@@ -20,7 +20,7 @@ import (
 )
 
 // SchemaVersion is the current database schema version (meta "schema").
-const SchemaVersion = 6
+const SchemaVersion = 7
 
 // migrate brings an existing database up to SchemaVersion. Phase-2 databases (version 1, no
 // meta row) get identities, per-account blob ownership, browser sessions and moderation tables;
@@ -222,6 +222,14 @@ func (s *Store) migrate(ctx context.Context) error {
 			if _, err := tx.ExecContext(ctx, q); err != nil {
 				return fmt.Errorf("schema 6: %w", err)
 			}
+		}
+	}
+	if v < 7 {
+		// The key that created each session (D215): GET /api/v1/sessions names it, so a status
+		// page reading the list can publish only the sessions of the keys it trusts. Old
+		// sessions have none.
+		if _, err := tx.ExecContext(ctx, `ALTER TABLE sessions ADD COLUMN key_id INTEGER`); err != nil {
+			return fmt.Errorf("schema 7: %w", err)
 		}
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO meta(k,v) VALUES('schema',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`, strconv.Itoa(SchemaVersion)); err != nil {

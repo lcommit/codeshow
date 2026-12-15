@@ -1,7 +1,7 @@
 # site: the codeshow landing page
 
 A hand-written static page for GitHub Pages (no framework): what codeshow is, the steps
-(install → setup → add a file → share the link → archive → remove a file), what is never shared,
+(install → setup → add a file → share the link → 4½ find it again → archive → remove a file), what is never shared,
 servers, docs and licence, with the real viewer embedded on a sample snapshot.
 
 ```sh

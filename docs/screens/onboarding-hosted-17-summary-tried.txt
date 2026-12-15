@@ -4,8 +4,8 @@ codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share 
 
 You're set
 
-  Server    http://127.0.0.1:58926
-  Key       cs_live_km… in ~/.config/codeshow/key
+  Server    http://127.0.0.1:56278
+  Key       cs_live_w3… in ~/.config/codeshow/key
   Snapshot  yes: a frozen snapshot link when you stop
   Settings  ~/.config/codeshow/config.toml
 

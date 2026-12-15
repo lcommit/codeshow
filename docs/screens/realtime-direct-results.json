@@ -1,0 +1,262 @@
+{
+ "mode": "direct",
+ "passed": 46,
+ "total": 46,
+ "measures": {
+  "typing_ms": {
+   "n": 60,
+   "p50": 4,
+   "p95": 28,
+   "max": 45
+  },
+  "cursor_ms": {
+   "n": 60,
+   "p50": 1,
+   "p95": 42,
+   "max": 51
+  },
+  "recover_ms": 2505,
+  "poll_typing_ms": 115,
+  "big_file_typing": {
+   "chars": 400,
+   "max_gap_ms": 12.125208,
+   "gaps_over_100ms": 0,
+   "ticks": 353,
+   "done": true,
+   "sent": 400,
+   "ms": 3622
+  }
+ },
+ "results": [
+  {
+   "name": "server starts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim: live",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim: the agent is on the WebSocket",
+   "ok": true,
+   "detail": "\"ws\""
+  },
+  {
+   "name": "the live link is under the public URL",
+   "ok": true,
+   "detail": "http://127.0.0.1:7841/#live=tog35z5mporz7cyd3s5qrdfeki"
+  },
+  {
+   "name": "viewer: live over the WebSocket",
+   "ok": true,
+   "detail": "ws"
+  },
+  {
+   "name": "viewer: follows the streamer into main.go",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "typed text appears in the viewer within 300 ms (p95 of 60)",
+   "ok": true,
+   "detail": "{\"n\":60,\"p50\":4,\"p95\":28,\"max\":45}"
+  },
+  {
+   "name": "viewer: the tab says unsaved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: the pane says unsaved (not verified until saved)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cursor moves appear in the viewer within 200 ms (p95 of 60)",
+   "ok": true,
+   "detail": "{\"n\":60,\"p50\":1,\"p95\":42,\"max\":51}"
+  },
+  {
+   "name": "viewer: a caret is drawn",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: the visual selection is shown",
+   "ok": true,
+   "detail": "12:1-14:1"
+  },
+  {
+   "name": "viewer: scrolling away pauses following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: one click resumes following",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "save: the unsaved mark goes once the save is shared",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim: synced after :w",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "save: manifest sha256 matches its hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "save: the manifest has the saved bytes (sha256)",
+   "ok": true,
+   "detail": "87"
+  },
+  {
+   "name": "save: the blob verifies and is the saved file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: no verification error",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "save: no unsaved buffer left on the server",
+   "ok": true,
+   "detail": "{\"buffers\":{},\"seq\":225}"
+  },
+  {
+   "name": "viewer: follows into config.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "typing in config.py is live",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim says the typing is held back (file:line + kind, no value)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer never shows the token (nor typing after it)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: config.py shows the saved version again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim: the token is never in its messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer notices the outage",
+   "ok": true,
+   "detail": "reconnecting"
+  },
+  {
+   "name": "Neovim queues while offline (no stutter, no error)",
+   "ok": true,
+   "detail": "{\"state\":\"offline\",\"queued\":2,\"live\":\"offline\"}"
+  },
+  {
+   "name": "after the outage: the saved change reaches the viewer",
+   "ok": true,
+   "detail": "2505 ms"
+  },
+  {
+   "name": "after the outage: the viewer is live on the WebSocket again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after the outage: the agent is on the WebSocket again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "after the outage: typing is live again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "poll viewer: live over long-polls",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "poll viewer: unsaved typing arrives (buffers.json)",
+   "ok": true,
+   "detail": "115 ms"
+  },
+  {
+   "name": "no stutter: max event-loop gap typing fast in a 20 000-line file < 50 ms",
+   "ok": true,
+   "detail": "{\"max_gap_ms\":12.125208,\"gaps_over_100ms\":0,\"ticks\":353}"
+  },
+  {
+   "name": "plugin only: live over curl",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "plugin only: no agent, no live typing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "plugin only: a save reaches the viewer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "plugin only: the cursor reaches the viewer (curl)",
+   "ok": true,
+   "detail": "app.go:2:1"
+  },
+  {
+   "name": "plugin only: unsaved typing is not shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "server data: no token (searched every file)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "server data: the search works (the saved offline marker is there)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "server log: no token, no key",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Neovim temp, state: no token",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "viewer: no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

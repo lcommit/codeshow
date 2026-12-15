@@ -892,7 +892,7 @@ img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; for
   - closes the followed tab. Otherwise the next jump would reopen it at once, which felt like
     a fight.
   One tap on the button resumes Following and jumps.
-- **Scrolling** does not switch to Browsing (same as the old viewer).
+- **Scrolling** does not switch to Browsing (same as the old viewer). Superseded by D195: it now does.
 - **Reveal:** the streamer's top line goes at the top of the view. If their cursor would fall
   below a shorter viewport, the cursor is centred instead.
 
@@ -1796,3 +1796,454 @@ clash with the throwaway-sessions branch (D77+).
   question open (live) only closed the question; the stream stayed live. It now cancels the
   question (that file stays out) and stops. With the go-live question open, cancelling still is
   the whole stop (nothing was sent). Test 8e.
+
+### D170. A local history of shares
+- The plugin appends one JSON line per event to `$XDG_STATE_HOME/codeshow/history.jsonl`
+  (`~/.local/state/codeshow` when unset, macOS too; `%LOCALAPPDATA%\codeshow` on Windows): `start`
+  (time, server, project name and folder, session id, live link, throwaway/anonymous/Discord),
+  `stop` (frozen link, or `deleted`) and `ended` (the server ended it, with a short reason).
+  Discord sessions have no link and the entry says so. Never a key, a token or file contents.
+- 0600 files in a 0700 folder. Bounded: past 64 KB each append counts the lines and keeps the last 1000
+  events. Writes go through a queue of asynchronous libuv calls (temporary file + rename for
+  rewrites), so the editor never waits for the disk; on quitting Neovim the queue is finished
+  first (a `:Codeshow stop` followed by `:q` lost its last write before this; caught by the test).
+- One entry per share for display: live now (in `active.json`) / snapshot / throwaway — deleted /
+  Discord (no link) / ended on the server / may have ended (started, nothing more known).
+- The `codeshow` program reads and writes the same files (`internal/history`), so the format is
+  shared; unknown fields are kept and ignored.
+
+### D171. A share lasts until :Codeshow stop
+- Owner: "Even when I quit; it should be stateful in the sense that until I say codeshow stop it
+  shouldn't stop sharing the updates". A share started with a key (kept or throwaway) is recorded
+  in `active.json` (root, server, session, link, title, throwaway, started; no key) and quitting
+  Neovim no longer ends or deletes it. Only `:Codeshow stop`, `codeshow stop`, the idle timeout,
+  the maximum length (throwaway) or the operator end it.
+- Exception: anonymous throwaway sessions and Discord sessions still end when Neovim quits. Their
+  token only ever lives in Neovim's memory (D79, D127), so a later Neovim could not push to them;
+  keeping them alive would only leave a session nobody can stop.
+- On quitting: up to 1.5 s for unsent changes (a `:w` just before `:q`), then a goodbye to the
+  server (≤ 2 s) so viewers are told at once (D173).
+- `:Codeshow stop` with nothing running in this Neovim ends this project's share; another
+  project's share only after asking which (a stray `:Codeshow stop` must not end someone's stream
+  elsewhere). It needs the key and calls `POST …/end` (throwaway: `DELETE`) directly.
+- `codeshow stop` was an alias of the operator's `codeshow end`, which ends *every* live session
+  when given none. `stop` is now the streamer's command (the share of DIR/cwd, from
+  `active.json`); `end` is unchanged.
+- `:Codeshow start` in a project whose share is live replaces its entry as before (the previous
+  session stays live on the server until it idles out, unchanged behaviour).
+
+### D172. Automatic resume
+- When Neovim starts in a project with a live share (after the settings are read), or `:cd`s into
+  one, or opens one of its files, the plugin resumes that session: same id, same link. Only
+  armed when `active.json` lists something (one `stat` at startup otherwise). Tried once per
+  share per Neovim. The server must be the configured one (else one notice, not resumed) and the
+  key comes from the key file as for a start.
+- The server is asked first (a heartbeat, D173): 409 → ended there, 404 → gone; either is said
+  once ("your share of X has ended on the server …; :Codeshow start begins a new one"), the share
+  is forgotten and the history says `ended`. Unreachable: resume anyway, the pump retries.
+- Meanwhile a full rescan runs and the whole file list is sent (`PUT …/manifest`), so edits made
+  while Neovim was closed reach viewers. One notice: `codeshow: still live at <link> (resumed)`.
+  The link is not copied again (the clipboard is the streamer's).
+- Secret check on resume: files with a token are held back without a question (Neovim is just
+  starting; the streamer chose to share already). "Go live anyway" from an earlier Neovim is not
+  remembered (it was for that session's memory only, D152): `:Codeshow allow` again.
+- A resumed share whose session the server no longer knows (404) is never replaced by a new
+  session silently (a different link); a share started in this Neovim keeps the old "server
+  forgot it, start a new one" behaviour.
+- Two Neovims in one project both resume and push to the one session: the last write wins (a
+  base mismatch makes the other send the whole list), and the periodic rescan converges.
+
+### D173. Editor presence; viewers told when the editor is closed
+- `POST /api/v1/sessions/{id}/editor {"id": <random per Neovim>, "open": true|false}`: a heartbeat
+  every 20 s while Neovim shares, and a goodbye on quitting. The server keeps it in memory. With
+  no editor seen for 60 s (or after the last goodbye) `live.json` and the event stream carry
+  `"editor": "closed"` and no cursor, and the stored cursor is forgotten (a viewer arriving later
+  isn't told where the streamer was). It is closed only when every editor of the session is.
+- Not activity: heartbeats don't move `updated`, so the idle timeout still counts from the last
+  push. They bump `seq` only when the presence changes. One request per 20 s per Neovim is far
+  below every rate limit (the test asserts no 429 in the server log).
+- A session whose editor never sent one since the server started (an older plugin, or a server
+  restart while the editor was closed) is never shown as closed. After such a restart the cursor
+  was already forgotten, so no stale "streamer is here" comes back; only the banner is missing.
+- Discord sessions send none (the relay does not pass this endpoint; they end on quit anyway).
+  An older server answers 404 "no such API endpoint": the plugin stops sending them.
+- The viewer (desktop, phone, Discord Activity: one App) drops every "where the streamer is"
+  indicator while closed (the "streamer is in" messages, the explorer dot, the line mark, follow
+  jumps; Following stays as chosen with nothing to follow) and says: "The streamer's editor is
+  closed. Showing the last saved code; it updates when they're back." They come back with the
+  next cursor, never the stale one. `data-editor` on the root says which.
+- Statusline: offline now reads `⚠ offline · 3 queued` (was `◌ queued 3` / `◌ offline`).
+
+### D174. :Codeshow link, :Codeshow history, and step 4½
+- `:Codeshow link` with nothing running here (restart, cleared clipboard): the newest usable link
+  from the history, this project's first (live, else its last snapshot), then any project's, and
+  it says which ("— raytracer, Dec 15 13:10, snapshot"). Deleted throwaway sessions and Discord
+  sessions have no link.
+- `:Codeshow history` (`hist`): `vim.ui.select` over the shares, newest first; choosing one copies
+  its link. It does not open the browser: on a stream, opening a page shows it to the audience;
+  copying is what the streamer asked for. A throwaway entry says its code is gone. Neovim reads
+  the local file only (no network on a keypress); `codeshow history` merges the server's list.
+- Landing page: a half-step "4½ Find it again" between "Share the link" and "Archive". Keeping
+  1–6 and adding a half keeps the owner's idea and every existing step number and anchor; the
+  badge is a little lighter and the lead says "Six steps and a half". The frames are real output
+  from `TestPluginHistory` (`CODESHOW_WRITE_SCREENS=1` writes `docs/screens/history-{nvim,cli}.txt`;
+  the build shortens ids and the test address). Step 4 also says "Quit Neovim whenever you like;
+  reopen it and the share picks up where it left off. Only :Codeshow stop ends it."
+
+### D175. codeshow history / link / stop
+- `codeshow history [--json] [--project DIR] [-n N] [--clear]` (alias `hist`): the local list,
+  plus the server's own list (`GET /api/v1/sessions` with the key, 5 s) when a server and key are
+  set: shares from another computer appear ("(from the server)"), local ones the server no longer
+  has are marked "gone from the server" (no link), and the server's state wins (ended → its frozen
+  link). Other servers' entries are shown unchecked. `--clear` empties history.jsonl only.
+- `codeshow link [DIR] [--print]`: the live link if the project's share is active, else its newest
+  frozen link, else the newest of any project (said on stderr). With a key it checks the server's
+  list first (5 s, as `history`; D179).
+- `codeshow stop`: a 404 clears the share only after checking that the key can list sessions on
+  that server (a key for another server must not wipe a live share). Anonymous shares are refused
+  ("stop it in Neovim").
+- Tests set `CODESHOW_CLIPBOARD_WRITE` so the real clipboard is never touched.
+
+### D176. Root routes and the live-update check
+- `test/deploy`: every server path a client calls on the server address (string literals in
+  lua/codeshow, internal/setup, cmd/codeshow whose first segment is a route the server registers)
+  must be in deploy/site/Caddyfile's `@codeshow` list. It fails without `/site.json` and `/live/*`.
+- `test/e2e/deploy-check.sh` now opens, through the public URL the printed link uses, the update
+  stream (`live/<id>/events`) and the viewer's long-poll, saves an edit, and fails unless each
+  delivers it within 5 s; with Playwright it also checks the viewer page shows a second save
+  within 5 s. Checked against a scratch server behind a path-routing proxy: passes (~85 ms);
+  with a proxy that holds responses until complete (like `encode`), the stream check fails.
+- Finding: the viewer reads live state by long-poll (`live.json?after=…&wait=25`), not by the
+  event stream, and long-poll answers are complete responses, so a buffering proxy alone does not
+  stop the viewer page from updating (in the buffered run the page still updated). The owner's
+  "first state, never an update" is more likely the editor-side lifecycle (D171) plus the 60 s
+  question below than compression; the Caddyfile fix stays right for the stream.
+
+### D177. "The first push came ~60 s after start"
+- Not reproduced. A scratch run of the owner's setup (non-git folder, keyed, keep_snapshot = true,
+  `nvim main.c`, `:Codeshow start`) is live with the file uploaded in ~100 ms
+  (`TestPluginHistory` logs it every run). Nothing in the start path waits on a timer that long
+  (rescan 15 s, capture poll 15 s, retry backoff ≤ 10 s, request timeout 20 s).
+- Likely: if `main.c` was new (not yet saved), the start sends an empty list and the first push
+  with code is the first `:w`. The server log of that session (POST /api/v1/sessions vs the first
+  PUT manifest, and its file count) would settle it; left as an open question.
+
+### D178. Merging setup-ux into the secrets build
+- `:Codeshow share` on a new, unsaved file waits for its first `:w` and then runs the normal
+  share, so a token in it still gets the go-live question (new checks in test/plugin/secrets.lua).
+- setup-ux made "Use a server address" the first choice; two setup tests in cmd/codeshow still
+  pressed ↓ to reach the old "Your own server" and timed out. They now expect the new label.
+- "held back 1 file that looks like it contain secrets" → "… it contains secrets".
+
+### D179. Review fixes (independent review of the history branch)
+- `:Codeshow link` (nothing running here) handed out dead links: a share that ended on the server
+  with no snapshot kept its live link, and a share with no end recorded (an anonymous throwaway
+  whose Neovim crashed) was offered as "may have ended". Now Neovim and `codeshow link` use one
+  rule: a live share first, else the newest frozen snapshot; never ended, deleted or unknown ones.
+  A throwaway with no end recorded has no link anywhere (its code is gone or soon will be).
+- A share recorded as live that no Neovim is running may have ended meanwhile (idle timeout,
+  takedown, a reaped throwaway). `:Codeshow link` copies it at once, then asks its public
+  `live/<id>/live.json` (no key, no wait on the keypress); if it is over, it says so, records the
+  end (with the frozen link when the server has one) and copies the next good link.
+  `codeshow link` merges the server's list (with the key, configured server only) first.
+- `:Codeshow stop` / `codeshow stop` of a share on another server than the configured one sent
+  the configured key to that other server. Both now refuse and say how to stop it there
+  (`CODESHOW_SERVER=… CODESHOW_KEY=… codeshow stop DIR`). The key only goes to its own server.
+- The project's own link is found when its folder was recorded through a symlink (macOS
+  /tmp → /private/tmp): both sides are resolved.
+- History permissions: Neovim now also closes a state folder or history file that already
+  existed with wider permissions (0700/0600), as the CLI already did.
+- Landing step 4: "Only :Codeshow stop ends it" now adds "(a session started without a key ends
+  when Neovim quits)", which is what the code does.
+- New test: `TestPluginLinkFromHistory` (dead links never offered, the symlinked project, the
+  live.json check sends no key, the stop on another server sends nothing, and the `:codeshow`
+  abbreviation expands only as the command name: not in a search or inside `:s/codeshow/`).
+
+## Real-time: live typing and the live cursor (2026-12-15)
+
+### D190. One agent per Neovim, one WebSocket
+- `codeshow agent` is started by the plugin (vim.system, JSON lines on stdin/stdout) once per
+  Neovim and keeps one WebSocket per session at `/api/v1/sessions/<id>/ws`. Neovim never touches a
+  socket: it writes small JSON lines and never waits on an answer, so a slow network cannot make
+  the editor stutter. Measured: the longest event-loop gap while typing 400 characters at 8 ms
+  each into a 20 000-line file is 12.9 ms (`test/e2e/realtime.mjs`, both modes).
+- The key reaches the agent on stdin (the `connect` line), not argv or the environment, and goes
+  out only in the `Authorization` header of the upgrade. A key in the query string is refused.
+- Go side: github.com/coder/websocket (ISC; small, context-based, no other dependencies), from
+  the module cache. It replaces nothing: saves still go over curl from the plugin, exactly as
+  before, so the offline queue, resume and every save path are unchanged.
+- The plugin restarts a crashed agent up to 5 times per Neovim; after that, live typing is off
+  and saves continue. Plugin-only installs (no codeshow program) never start an agent and behave
+  as before: the cursor over `PUT cursor`, no unsaved text.
+
+### D191. Live edits: line ranges with versions, 100 ms coalescing
+- `nvim_buf_attach` on_lines gives line ranges; the plugin merges them per buffer and flushes on
+  the leading edge, then at most every 100 ms (`edit {path, v, s, e, lines}`). The agent keeps
+  its own copy, so a version gap or a range that does not apply turns into a full `buf`, both in
+  the agent and on the server (`resync`). After a reconnect every live buffer is sent in full.
+- Only buffers of files in the session's shared list are attached (not held back, not excluded,
+  ≤ max_file_size). The server checks again: a path not in the current manifest, or one its own
+  exclude rules refuse, gets an `error` and is never stored.
+- Saved content stays the file version as before. `saved {path, v, sha256}` (from BufWritePost)
+  tells the server which buffer version is on disk; once the manifest lists that sha256, the
+  buffer is not "unsaved" any more, even before the next edit (no flash of "unsaved" after :w).
+  Line endings and 'noeol': a buffer matches a file sha with or without its final newline.
+- Live text is not in manifests or frozen snapshots (PROTOCOL.md, SECURITY.md, :help
+  codeshow-typing). The server keeps it in memory only.
+- `live_typing = true` by default (the owner's decision); `:Codeshow typing on|off` per Neovim.
+
+### D192. The secret guard is in the agent, before the queue
+- Every buffer change is scanned in the agent before anything is queued for the network (the
+  same rules as the plugin, `secrets.ScanFP`; the whole text up to 512 KB, and the changed lines
+  ±3 in larger buffers). A hit holds the buffer: the agent sends `drop` (viewers fall back to the
+  saved version) and tells Neovim `held {path, hits}`: file, line and rule name, never the value.
+  Typing stays held until no unallowed hit is left (`released`, then a full `buf`).
+- `:Codeshow allow <file>` hands the agent the fingerprints of the buffer's current hits
+  (rule id + sha256 of the value). Fingerprints are the same in Lua and Go
+  (`TestSecretFingerprintParity`), so allowing a file once covers its typing too.
+- Checked end to end: a GitHub-format token typed into a shared file never reaches the viewer,
+  and the server's data directory and log (and Caddy's log) do not contain it afterwards.
+
+### D193. Server limits for the live layer
+- One message ≤ 2 × max file size + 64 KiB (a full buffer as JSON); unsaved text ≤ 8 MiB and 32
+  buffers per session (1 MiB / 8 for anonymous and Discord sessions); each buffer ≤ the account's
+  max file size; 120 messages/s per session, burst 600. Over the rate, a `buf`/`edit` answers
+  `resync` and a cursor move is skipped; `drop` and `saved` are never limited (a lost `drop`
+  would leave text on screen the editor took back; found while documenting, now tested).
+- Viewers: each WebSocket has a queue of 1024 messages; a viewer that falls behind is closed
+  with 4008 and reconnects (it gets the whole current state), so one slow phone cannot grow the
+  server's memory.
+- Live state is dropped when the session ends, when the editor is closed (D173 presence), and 2
+  minutes after the last editor connection went away. Live messages touch the session's
+  `updated` at most every 30 s, so a streamer who types without saving is not idle-timed-out.
+
+### D194. Viewers: WebSocket first, long-poll as the fallback
+- The viewer opens `/live/<id>/ws`: the state, every unsaved buffer, then `ready`; afterwards
+  edits, cursor moves and state changes as they happen. Measured on one machine, keystroke in
+  Neovim → text in the viewer's DOM: p50 4–5 ms, p95 50–54 ms, max 65 ms (60 samples each, direct
+  and through Caddy). Cursor: p50 1 ms, p95 36–49 ms.
+- If the WebSocket cannot be opened twice in a row and live.json answers over plain HTTP, the
+  viewer long-polls (`lafter=` wakes it on live-only changes; `buffers.json` carries the text).
+  If live.json does not answer either, it is an outage, not a proxy: the viewer keeps trying the
+  WebSocket (found by making the e2e outage 5 s long; before, a long outage left the viewer on
+  long-poll for good).
+- A proxy that takes the upgrade and never answers (the Node test proxies do this; so can real
+  ones) left both sides waiting: the viewer's socket stayed "connecting" forever with nothing on
+  screen, and the agent called it an outage. Now a viewer socket that says nothing for 4 s counts
+  as hung (checked against live.json at once), and the agent's dial gives up after 6 s and asks
+  `/healthz`: if plain HTTP answers, it switches to HTTP batches. Found by viewer/test/e2e.mjs;
+  tests: `TestAgentHungUpgrade`, a viewer unit test.
+- SSE stays on the server for older viewers and scripts (it now emits on live-only changes as
+  well); the viewer itself goes WebSocket → long-poll, as long-poll is what works through every
+  proxy we have met. `?transport=poll` forces the fallback (tests, debugging).
+- Older viewers (no `lafter`) are not woken by typing, so their behaviour does not change.
+
+### D195. The live cursor and following
+- Cursor, visual selection (v, V, block) and the visible range go through the agent at up to
+  20/s (leading edge, then every 50 ms), and only while the agent is connected (ws or http);
+  otherwise the plugin's `PUT cursor` path as before (so a cursor is never lost to an agent that
+  is still connecting).
+- The cursor (WebSocket) can now overtake the save that shares its file (curl): `:Codeshow
+  share` in the file you are in sent a cursor the server did not yet know was shared, so it was
+  shown as private until the next move (found by the onboarding e2e). The server keeps such a
+  cursor pending and shows it once the manifest lists the file; unsharing the file under the
+  cursor makes it private again (`TestLiveCursorWaitsForShare`).
+- The viewer draws a caret (90 ms transition, blinking; static with reduced motion) and the
+  selection, and the tab follows the streamer's buffer. Following stays on by default; the
+  existing "Following / Browsing" button is the toggle (D71's labels are kept, as they already
+  say what happens). Scrolling away (wheel, touch, keys) now pauses following (it switches to
+  Browsing), which replaces D71's "scrolling does not switch": with a caret moving 20 times a
+  second, a viewer who scrolls to read must not be pulled back. One click resumes it. The tab of a file with unsaved text has a dot, and the pane says "Unsaved changes,
+  live as the streamer types (not verified until saved)".
+
+### D196. Caddy: WebSockets at the root and under /session/
+- Caddy's `reverse_proxy` passes WebSocket upgrades by itself; the Caddyfile needed no new
+  directive, only a comment. `TestCaddyfileStreams` (test/deploy) now checks that the codeshow
+  blocks have no `encode`, keep `flush_interval -1`, and touch no Connection/Upgrade header; the
+  root-path check also reads the agent's code (`/api/v1/sessions/…/ws` must be under `@codeshow`).
+- `test/e2e/realtime.mjs caddy` runs the deployment's own Caddyfile (only the host, upstream port
+  and landing folder are replaced) with Caddy 2.10.2, and deploy-check gained the live-typing
+  checks (editor WebSocket via the server address, viewer WebSocket via the public link, unsaved
+  typing on the page within 5 s): 13/13 against a scratch server behind that Caddyfile.
+- The Node sub-path proxies in viewer/test/e2e*.mjs and test/e2e/full.mjs now pass WebSocket
+  upgrades (as Caddy does), so those suites run the viewer on its WebSocket. Checks that rewrite
+  live.json with request routing open their page with `?transport=poll`. The onboarding proxy
+  decodes the editor's WebSocket frames and records each message like a request, so its "the
+  private file never left the machine" check covers the live channel too.
+
+### D197. Discord Activity: long-poll with buffers.json
+- Discord's proxy supports WebSockets (the Embedded App SDK's `patchUrlMappings` patches
+  `WebSocket` too), but the Activity authenticates every request with its token in a header,
+  which a browser WebSocket cannot send. Rather than put a token in a URL, the Activity stays on
+  long-poll: the relay serves `buffers.json` like live.json, and `lafter` wakes it on typing, so
+  Discord viewers see live typing within a long-poll round trip (≈ 100 ms + the 80 ms gathering
+  window) instead of ~50 ms. The relay also accepts the editor's `ws` and `live` endpoints for
+  Discord sessions (with the small anonymous limits).
+
+### D198. Linux: the fd3 token pipe, a rescan race, Neovim 0.13, the CLI sign-in race
+- fd3 (TestPluginThrowaway on Linux): libuv's stdio pipes are socketpairs, and Linux cannot
+  open `/proc/self/fd/3` (what curl does for `/dev/fd/3`) on a socket. The token now goes through
+  a real OS pipe (`uv.pipe`): the header is written, the write end closed, the read end passed as
+  fd 3. Works on macOS and Linux.
+- The plugin suite on Fedora 45 (Neovim 0.13.0, Go 1.27.5, in a container) found two more:
+  `:checkhealth` fills its buffer asynchronously in Neovim 0.13, so tests that read it right away
+  saw nothing (they now wait for it to settle); and a real plugin bug: `sync.rescan` dropped a
+  request (and its callback) when another rescan was running, so `:Codeshow share` of a new file
+  right after an unshare never shared it. It now runs once more after the current scan, with
+  every waiting callback. Both fail on the old commit too (not caused by this branch).
+- TestCLILoginSignedIn's EOF: the loopback callback hands the code to `Login` before its "Done"
+  page is on the wire, and `Login` returned and `srv.Close()` cut that response. Reproduced 1 in
+  600 runs on macOS; `Shutdown` with a 2 s limit instead: 0 in 1800.
+- Whole Go tree on Linux: every package passes.
+
+### D199. Landing page
+- The hero's Neovim mock now continues after "live": a few characters are typed into line 16,
+  and a "viewer" strip below the editor shows the same line a moment later with "● unsaved". The
+  final frame (no JavaScript, reduced motion) shows the finished edit in both. The embedded
+  viewer demo stays a frozen snapshot (a static site has no live session to show).
+
+### D200. Review fixes (independent review of the real-time branch)
+- **Unshared buffers left the agent too late.** A buffer whose file stopped being shared
+  (`:Codeshow unshare`, a new exclude rule, held back by a rescan) stayed in `codeshow agent`
+  until its next keystroke, and the agent resends every buffer it has, whole, on each reconnect
+  and on queue compaction: a network blip after an unshare sent the unsaved text again (the
+  server refused it, but it had left the machine). The plugin now re-checks every attached buffer
+  after each rescan and when a written file stops being shared, and the agent's `drop` also
+  removes that path's queued edits (`test/plugin/live.lua`, `TestAgentDropForgetsQueued`).
+- **Stale cursor after a reconnect.** While the agent was offline the plugin sent the cursor over
+  curl; on reconnecting the agent replayed the last cursor *it* had sent, older than that one, and
+  viewers saw the streamer jump back. The agent no longer replays a cursor; it reports its mode on
+  every new connection and the plugin sends a fresh cursor then
+  (`TestAgentNoStaleCursorAfterReconnect`).
+- **Revoked keys kept streaming.** The editor WebSocket checked the key only at the upgrade. It now
+  re-checks every 30 s and closes with 4401; the reconnect gets 401 and the agent stops
+  (`TestLiveRevokedKeyClosesWS`).
+- **The HTTP fallback starved saves.** Its batches (every 40 ms) went through the key / throwaway
+  token request limiter; an anonymous token (5/s, burst 50) ran dry after ~2 s of typing and the
+  streamer's own saves got 429. The `ws` and `live` endpoints now use only the per-session live
+  limit (one token per request plus one per message), and batches go at most every 100 ms
+  (`TestLiveFallbackSpendsNoTokenBudget`).
+- **Memory and CPU with many viewers.** Viewer WebSockets negotiated permessage-deflate with
+  context takeover: a fixed ~1.2 MB flate writer per viewer (1000 viewers: >1 GB) and the same
+  message compressed once per viewer. Compression is off (`TestLiveViewerWSUncompressed`). A
+  viewer joining got its own JSON copy of every unsaved buffer, built under the hub's lock (a
+  crowd reconnecting after a restart: one 8 MiB copy each); the encoded buffer is now built once
+  per change and shared, and buffers.json (read by every long-poll / Discord viewer on every
+  keystroke) is built once per change (`TestLiveViewersShareBuffers`).
+- **Hashing on every keystroke.** Deciding whether a buffer equals the saved file hashed the whole
+  buffer twice per edit under the hub's global lock (1.08 ms per keystroke on a 1 MB buffer). The
+  manifest's file size is checked first; only a buffer of the right size is hashed (0.057 ms,
+  `BenchmarkLiveEditBigBuffer`). The manifest is also read from the database outside that lock.
+
+## Viewer comments (2026-12-15)
+
+### D210. The comment link format
+- A viewer's comments are one link: `<viewer>#c=` + base64url(no padding) of a version byte
+  (`0x01`) and a raw deflate stream of a small binary body (docs/PROTOCOL.md). Binary + deflate
+  beat JSON + deflate by ~30% on realistic sets and gave room for excerpts within the budget.
+  The version byte comes before the compression so a later format can change it too.
+- Contents: the source (snapshot hash; or live session id + the manifest the viewer was on; or
+  "discord", no fetchable source), the session title, the (unverified) author name, and per file
+  the path, the blob sha256 and the comments (line, span, time as an offset from the oldest, text,
+  excerpt). Times are seconds. The title is in the link so a gone session still says what it was.
+- **Nothing on the server.** The fragment is never sent; no endpoint receives, stores or relays
+  comments. Drafts are in the viewer's localStorage.
+- **Budget: the whole URL ≤ 1,800 characters** (Discord's message limit is 2,000; leaves room for
+  a sentence). The writer tries full excerpts (3 lines × 80 chars, tabs as 2 spaces, common indent
+  removed, cut with "…"), then short (1 line × 48), then none; over that, the share dialog says to
+  shorten or remove comments and disables Copy. Measured (real repo code, distinct notes, on
+  `https://code.latecommit.com/session/`): 1 comment 313 chars; 3 comments in 1 file 595; 5 in 2
+  files (live) 843; 8 in 3 files 1,082; 12 in 4 files 1,635; 20 in 4 files 1,369 (short
+  excerpts → none); 10 long prose comments 1,869 (does not fit).
+- Strict decoding, same in Go and TS: a payload cap (16,384 chars) and an inflate cap (65,536 B)
+  checked while inflating; shortest-form varints; no bytes after the stream or the body; per-field
+  limits; invalid UTF-8, controls, bidi controls and U+2028/9 refused (comment text may have tab
+  and newline). The encoder runs the same validation, so it cannot write a link the decoder
+  refuses. Both implementations are pinned to `internal/comments/testdata/fixtures.json`
+  (6 valid sets byte-for-byte, 31 hostile payloads).
+
+### D211. Commenting in the viewer
+- Select lines on the line-number gutter: click, drag, shift-click; on touch, long-press (450 ms)
+  then drag, or tap one number and then another. A bar then offers "Comment"; the composer is a
+  plain textarea (at most 4,000 bytes; longer text is cut) with an optional name kept in localStorage
+  (`codeshow.comments.name`), on this device only.
+- Notes are CodeMirror block widgets under the commented lines, built with textContent only.
+  Drafts can be edited and deleted in place.
+- Drafts: localStorage `codeshow.comments.v1:<s:hash | live:id | discord:id>`, pruned after 30
+  days; they survive reloads and move with a live session when it ends (frozen link). The header
+  button reads "Comment" / "Comments N".
+- **Share clears the drafts.** Copy (or Web Share on phones) is the moment the link becomes the
+  copy; keeping drafts after that made people send the same comments twice in testing. "Discard
+  all" asks twice. A "Preview" opens the link in a new tab.
+- Comments are anchored to saved files only. While a file shows unsaved live text the gutter is
+  not selectable: a sha256 of text that was never saved cannot be verified.
+
+### D212. Opening a link: rendering and verification
+- `#c=` loads a separate chunk (`commentpage.ts`): a banner "Comments by <name> (name not
+  verified) · written by a viewer", the source, prev/next (buttons; keys n/j, p/k), a chip per
+  file with its status, and each file with its comments in place.
+- Each file is verified: a manifest whose bytes hash to its id must list the path at that sha256,
+  and the blob must hash to it ("Verified" badge). Manifests tried: the snapshot; for live links
+  the link's manifest, then live.json's `final` and `manifest` (servers keep only the last 3 live
+  manifests, so an older link would otherwise read "gone" while the code is still there).
+- Otherwise the excerpts are shown, labelled "from the link, not checked", with why: gone (404),
+  taken down (451), changed (the path now has another sha), tampered (the bytes do not match),
+  unavailable (network), discord.
+- **Strict inflate in TS.** DecompressionStream('deflate-raw') accepted data after the end of the
+  stream where Go's flate refused it, so the two disagreed on hostile fixtures. The viewer decodes
+  with its own small inflate (`viewer/src/inflate.ts`, ~200 lines, stops at the cap). Encoding
+  still uses CompressionStream.
+
+### D213. Neovim and the CLI
+- `codeshow comments [--json] [--dir DIR] <link | ->` decodes a link, compares each file in DIR
+  (default: the project root of the current folder) with the commented sha256, and places the
+  comments: exact (same file), moved (the excerpt was found elsewhere: nearest match wins; a "…"
+  ending matches as a prefix), guess (not found: the original line, said so). Paths that leave DIR
+  (including through symlinks) and files over 16 MB count as missing.
+- `:Codeshow open <link>` runs it with the link on stdin (not argv) and shows the comments as
+  diagnostics in namespace `codeshow_comments` (INFO, a 💬 sign and virtual text, the whole text
+  in the float) and the quickfix list. A changed file gives a warning naming it and the count of
+  moved/not found; missing files are listed. `:Codeshow comments [list|clear]`.
+- Decoding is in Go only (no Lua inflate): one decoder fewer to keep identical. Without the
+  program, the command says it needs it.
+
+### D214. The Discord Activity
+- The Activity gets the same UI. Discord sessions are not public (D126), so its links point at
+  the relay's public viewer (api/config `viewer` = PublicURL; https or localhost only) and are
+  kind `discord`: excerpts only, no session id. Copy worked in the fake Discord frame (Chromium);
+  the dialog falls back to "select it yourself" when the clipboard is blocked. Web Share is hidden
+  in the Activity (its frame has no web-share permission). Untested in the real Discord client.
+
+### D215. GET /api/v1/sessions names the key
+- Sessions record the key that created them (`sessions.key_id`, schema 7, nullable). The list adds
+  `key_name` and `key_prefix` for those; throwaway, anonymous and older sessions have none. A revoked
+  key still names its sessions. `TestSessionListNamesKey`.
+
+### D216. Landing page
+- A section "Viewers can send you annotated code" with a real link built at site build time from
+  the sample snapshot (3 comments in 2 files by "sam_from_chat", 839 characters on
+  code.latecommit.com) and rendered in a lazy embedded viewer (`#cdemo`). The build uses the
+  viewer's own encoder, so the example cannot drift from the format. The publish/site forward
+  script carries `c=` along with `s=` (both copies kept identical).
+
+### D217. Caddy: /park/*
+- deploy/site/Caddyfile proxies `/park/*` to 127.0.0.1:7790 before the catch-all. The deploy test
+  checks it is not a codeshow route, comes before the catch-all, and is in the root-path check.
+
+### D218. Review fixes (independent review of the comments branch)
+- **TS and Go disagreed on deflate.** The viewer's inflate accepted incomplete Huffman codes that
+  Go's compress/flate refuses, so a hand-made link could open in the browser and fail in
+  `codeshow comments`. The viewer now refuses them the same way (the fixed distance code, 30 of
+  32, stays allowed). Three such streams are in the shared hostile fixtures; 200,000 mutated
+  streams give the same answer on both sides.
+- **Two versions of one file broke Share.** On a live session, a comment, a save by the
+  streamer, and another comment on the same file left drafts for one path at two hashes; the link
+  must list a path once, so building it threw and the dialog stayed empty. The link now takes the
+  newest version (latest comment, then the later draft); the dialog says how many comments on an
+  older version are left out, and Copy/Share keeps those as drafts. The format is unchanged.
+- **"Verified" with a borrowed name.** Anyone who can share code on the server can make a link to
+  their own snapshot that verifies. The link's title was shown as if it were the snapshot's. The
+  verified status now names the snapshot by its manifest title and id, the source line says
+  "(named … in the link)", and a different link title is called out. Fallback excerpts are labelled
+  "Code excerpt from the link (not verified)".
+- **U+061C** (Arabic letter mark), a bidi control, is refused like the others, on both sides.

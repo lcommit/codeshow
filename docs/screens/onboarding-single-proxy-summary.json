@@ -1,5 +1,6 @@
 {
   "private_cursor_updates": 1,
-  "refused_while_offline": 2,
-  "requests": 21
+  "refused_while_offline": 6,
+  "requests": 30,
+  "websocket_messages": 6
 }

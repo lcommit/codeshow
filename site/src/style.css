@@ -134,13 +134,28 @@ p { margin: 0 0 1em; }
 .term-msg { color: var(--sky); padding-bottom: 0.6rem; visibility: hidden; }
 .term[data-state="live"] .term-msg, .term[data-state="done"] .term-msg { visibility: visible; }
 .term[data-state="live"] .term-cmd, .term[data-state="done"] .term-cmd { color: var(--muted); }
-.toast { position: absolute; right: 0.8rem; bottom: 5.4rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.8rem; border-radius: 999px; background: #0f3a2a; color: #c9ffe6; border: 1px solid #2d8a63; font-weight: 700; font-size: 0.85rem; opacity: 0; transform: translateY(-6px); }
+.toast { position: absolute; right: 0.8rem; bottom: 6.7rem; /* on the status line, above the viewer strip */ display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.8rem; border-radius: 999px; background: #0f3a2a; color: #c9ffe6; border: 1px solid #2d8a63; font-weight: 700; font-size: 0.85rem; opacity: 0; transform: translateY(-6px); }
 .toast svg { width: 16px; height: 16px; }
 .term[data-state="live"] .toast, .term[data-state="done"] .toast { opacity: 1; transform: none; }
 .term[data-state="live"] .toast { transition: opacity 0.3s, transform 0.3s; }
 .replay { margin-left: auto; flex: none; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0.2rem 0.7rem; font: 600 0.8rem var(--sans); cursor: pointer; min-height: 30px; }
 .replay:hover { color: var(--text); border-color: var(--sky); }
 @keyframes blink { 50% { opacity: 0; } }
+/* live typing: the edit in Neovim and the same line in the viewer strip below it */
+.edit-caret, .mirror-caret { display: none; width: 0.55em; height: 1.1em; vertical-align: -0.2em; background: var(--sky); margin-left: 1px; }
+.term[data-edit="typing"] .edit-caret { display: inline-block; }
+.term[data-edit="typing"] .mirror-caret { display: inline-block; width: 2px; transition: none; }
+.term-mirror { display: grid; gap: 0.2rem; height: 3.4rem; box-sizing: border-box; align-content: center; padding: 0.35rem 0.9rem; background: #0a1734; border-top: 1px solid var(--line); font-family: var(--mono); font-size: clamp(0.64rem, 2.4vw, 0.78rem); color: #cfdcf5; white-space: nowrap; overflow: hidden; }
+.term-mirror .mirror-head { display: flex; gap: 0.6rem; align-items: baseline; overflow: hidden; text-overflow: ellipsis; }
+.term-mirror .mirror-tag { flex: none; font: 700 0.72rem var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: #a9bbe0; }
+.term-mirror .mirror-file { color: #c2d1ee; overflow: hidden; text-overflow: ellipsis; }
+.term-mirror .mirror-dot { color: #ffc66b; font-weight: 700; }
+.term-mirror code { display: block; overflow: hidden; text-overflow: ellipsis; font: inherit; background: none; border: 0; padding: 0; color: inherit; }
+.term-mirror .ln { color: #8aa0cc; }
+.term-mirror .k { color: #79b8ff; }
+.term-mirror .f { color: #8fe3ff; }
+.term-mirror .o { color: #9fb2d8; }
+.term-mirror .n { color: #ffc66b; }
 
 /* embedded viewer */
 .demo { margin: 0; }
@@ -165,6 +180,8 @@ section { scroll-margin-top: 64px; }
 }
 .step-n { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 10px; background: linear-gradient(180deg, #5aa9ff, #2f8cff); color: #031027; font-weight: 800; margin-bottom: 0.7rem; }
 .step h3 { font-size: 1.45rem; }
+/* 4½: a half-step between "Share the link" and "Archive" */
+.step-half .step-n { width: auto; min-width: 2.2rem; padding: 0 0.45rem; background: linear-gradient(180deg, #9ccaff, #5aa9ff); }
 .ticks { padding-left: 1.1rem; margin: 0 0 1em; }
 .ticks li { margin-bottom: 0.4rem; }
 .ticks li::marker { color: var(--sky); }
@@ -197,6 +214,7 @@ section { scroll-margin-top: 64px; }
 
 .nvim-lines { margin: 0 0 0.6rem; padding: 0.8rem 0.9rem; background: var(--term); border: 1px solid var(--line); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: 0.85rem; }
 .nvim-lines .c { color: var(--text); }
+.nvim-lines.nvim-wide { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: clamp(0.62rem, 1.9vw, 0.74rem); line-height: 1.6; }
 .nvim-lines .m { color: var(--sky); }
 
 .shots { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 0.8rem; align-items: end; }
@@ -205,6 +223,10 @@ section { scroll-margin-top: 64px; }
 .shot figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; text-align: center; }
 
 /* fact cards */
+.comments { padding: 3rem 0 2rem; background: var(--bg2); border-top: 1px solid rgba(33, 65, 127, 0.5); }
+.comments-grid { display: grid; gap: 1.5rem; align-items: start; }
+.comments-grid > * { min-width: 0; }
+@media (min-width: 1000px) { .comments-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
 .facts { padding: 3rem 0 1rem; background: var(--bg2); }
 .cards { display: grid; gap: 1rem; }
 @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

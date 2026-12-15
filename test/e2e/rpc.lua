@@ -29,6 +29,7 @@ mon:start(10, 10, function()
 end)
 
 local H = {}
+CS_T.H = H -- more helpers: test/e2e/rt_driver.lua
 
 function H.setup(a)
   require("codeshow").setup(a.opts)

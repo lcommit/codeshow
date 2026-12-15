@@ -59,6 +59,10 @@ if (term) {
 	const typed = term.querySelector('.typed');
 	const replay = term.querySelector('.replay');
 	const full = typed.textContent;
+	// Then live typing: an edit in Neovim, and the same line in the viewer strip a moment later.
+	const [edit, mirror] = term.querySelectorAll('.live-typed');
+	const mode = term.querySelector('.mode');
+	const edited = edit.textContent;
 	let timers = [];
 	const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 	const finish = () => {
@@ -66,6 +70,9 @@ if (term) {
 		timers = [];
 		typed.textContent = full;
 		term.dataset.state = 'done';
+		edit.textContent = mirror.textContent = edited;
+		mode.textContent = 'NORMAL';
+		delete term.dataset.edit;
 	};
 	const play = () => {
 		if (reduce.matches) {
@@ -75,6 +82,9 @@ if (term) {
 		timers.forEach(clearTimeout);
 		timers = [];
 		typed.textContent = '';
+		edit.textContent = mirror.textContent = '';
+		mode.textContent = 'NORMAL';
+		delete term.dataset.edit;
 		term.dataset.state = 'typing';
 		let t = 900;
 		for (let i = 1; i <= full.length; i++) {
@@ -83,6 +93,14 @@ if (term) {
 		}
 		later(t + 350, () => { term.dataset.state = 'live'; });
 		later(t + 3200, () => { term.dataset.state = 'done'; });
+		t += 3800;
+		later(t, () => { term.dataset.edit = 'typing'; mode.textContent = 'INSERT'; });
+		for (let i = 1; i <= edited.length; i++) {
+			t += 110 + (i % 4) * 25;
+			later(t, () => { edit.textContent = edited.slice(0, i); });
+			later(t + 90, () => { mirror.textContent = edited.slice(0, i); });
+		}
+		later(t + 900, () => { mode.textContent = 'NORMAL'; delete term.dataset.edit; });
 	};
 	// With reduced motion there is nothing to replay: the final frame is all there is.
 	replay.hidden = reduce.matches;
@@ -91,9 +109,8 @@ if (term) {
 	play();
 }
 
-// ---- the embedded viewer: loads when scrolled into view (after the page itself), or on click ------
-const demo = document.getElementById('demo');
-if (demo) {
+// ---- the embedded viewers: each loads when scrolled into view (after the page itself), or on click --
+function lazyFrame(demo, button, title) {
 	let loaded = false;
 	const load = focus => {
 		if (loaded) {
@@ -102,7 +119,7 @@ if (demo) {
 		loaded = true;
 		const f = document.createElement('iframe');
 		f.src = demo.dataset.src;
-		f.title = 'codeshow viewer showing the sample snapshot';
+		f.title = title;
 		f.setAttribute('referrerpolicy', 'no-referrer');
 		demo.replaceChildren(f);
 		demo.dataset.loaded = '';
@@ -110,7 +127,7 @@ if (demo) {
 			f.focus(); // the button that had focus is gone: keep keyboard users where they were
 		}
 	};
-	document.getElementById('demo-load').addEventListener('click', () => load(true));
+	button.addEventListener('click', () => load(true));
 	const watch = () => {
 		if (!('IntersectionObserver' in window)) {
 			return;
@@ -128,4 +145,12 @@ if (demo) {
 	} else {
 		addEventListener('load', watch, { once: true });
 	}
+}
+const demo = document.getElementById('demo');
+if (demo) {
+	lazyFrame(demo, document.getElementById('demo-load'), 'codeshow viewer showing the sample snapshot');
+}
+const cdemo = document.getElementById('cdemo');
+if (cdemo) {
+	lazyFrame(cdemo, document.getElementById('cdemo-load'), 'codeshow viewer showing a comment link on the sample snapshot');
 }

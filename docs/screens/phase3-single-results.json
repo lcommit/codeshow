@@ -1,28 +1,28 @@
 {
-  "when": "2026-12-15T16:18:58.153Z",
+  "when": "2026-12-15T22:44:37.078Z",
   "mode": "single",
   "passed": 50,
   "failed": 0,
   "measures": {
-    "initial_sync_ms": 200,
+    "initial_sync_ms": 197,
     "outage": {
       "ms": 30000,
       "writes": 41,
-      "max_write_ms": 10.31,
-      "max_rpc_roundtrip_ms": 48.7,
-      "max_event_loop_gap_ms": 18.3,
+      "max_write_ms": 9.7,
+      "max_rpc_roundtrip_ms": 47.6,
+      "max_event_loop_gap_ms": 17.1,
       "gaps_over_100ms": 0,
       "state": "offline",
       "queued": 2,
       "last_error": "upload: HTTP 502"
     },
-    "catchup_ms": 4896,
-    "viewer_recovered_ms": 4898
+    "catchup_ms": 5267,
+    "viewer_recovered_ms": 5268
   },
   "evidence": {
     "revoked_key": {
-      "notify": "codeshow: the server rejected key cs_live_qsabgl…… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start.",
-      "status": "codeshow: unauthorized, queued 2\n  folder:    /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-e2e-single-C5og3B/project-bravo\n  server:    http://127.0.0.1:8465/codeshow   key: cs_live_qsabgl…\n  link:      http://127.0.0.1:8465/codeshow/#live=sufpos4bskxzdglgm3r4m77jui\n  files:     5 shared, 6 excluded\n  last push: 1s ago\n  error:     key cs_live_qsabgl… rejected: key has been revoked\n  not shared: .env (name matches .env*), certs/server.key (name matches *.key), id_ed25519 (name matches id_*), notes.txt (contains a private key), secrets.yaml (name matches secrets*), tool.bin (binary)"
+      "notify": "codeshow: the server rejected key cs_live_tnnjwn…… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start.",
+      "status": "codeshow: unauthorized, queued 1\n  folder:    /private/var/folders/s7/81zxs4md1xs1dy3nh5qxfnz40000gn/T/codeshow-e2e-single-eQ97Jj/project-bravo\n  server:    http://127.0.0.1:8465/codeshow   key: cs_live_tnnjwn…\n  link:      http://127.0.0.1:8465/codeshow/#live=63mnhjkblp2kq4hp63emjkh3ty\n  files:     5 shared, 6 excluded\n  last push: 1s ago\n  error:     key cs_live_tnnjwn… rejected: key has been revoked\n  not shared: .env (name matches .env*), certs/server.key (name matches *.key), id_ed25519 (name matches id_*), notes.txt (contains a private key), secrets.yaml (name matches secrets*), tool.bin (binary)\n  live:      WebSocket; typing on\n  lasts:     until :Codeshow stop (quitting Neovim does not end it)"
     }
   },
   "results": [
@@ -44,12 +44,12 @@
     {
       "name": "A: :Codeshow start uploads the project",
       "ok": true,
-      "detail": "190 ms"
+      "detail": "188 ms"
     },
     {
       "name": "A: live link is under the public sub-path",
       "ok": true,
-      "detail": "http://127.0.0.1:8465/codeshow/#live=fcxidipwwkysflbjjltuime3mi"
+      "detail": "http://127.0.0.1:8465/codeshow/#live=lrqxozsark457saappweccsc4e"
     },
     {
       "name": "A: excluded files counted, not shared",
@@ -59,7 +59,7 @@
     {
       "name": "viewer: live viewer loads from the /codeshow/ sub-path",
       "ok": true,
-      "detail": "82 ms"
+      "detail": "64 ms"
     },
     {
       "name": "viewer: explorer shows exactly the shared top-level entries",
@@ -79,12 +79,12 @@
     {
       "name": "viewer: header shows LIVE · Following",
       "ok": true,
-      "detail": "project-alpha LIVE Following "
+      "detail": "project-alpha LIVE Comment Following "
     },
     {
       "name": "A: edit + :w reaches the viewer",
       "ok": true,
-      "detail": ":w took 9.5 ms"
+      "detail": ":w took 7.2 ms"
     },
     {
       "name": "A: buffer change is followed by the viewer",
@@ -134,17 +134,17 @@
     {
       "name": "revoked key: the plugin notices on the next push",
       "ok": true,
-      "detail": "1087 ms; state unauthorized"
+      "detail": "1091 ms; state unauthorized"
     },
     {
       "name": "revoked key: the message is clear (names the key prefix and the reason)",
       "ok": true,
-      "detail": "codeshow: the server rejected key cs_live_qsabgl… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start."
+      "detail": "codeshow: the server rejected key cs_live_tnnjwn… (key has been revoked). Sharing has stopped; nothing more is sent. Put a valid key in place, then :Codeshow start."
     },
     {
       "name": ":Codeshow status shows \"unauthorized\" and the reason",
       "ok": true,
-      "detail": "codeshow: unauthorized, queued 2 /   error:     key cs_live_qsabgl… rejected: key has been revoked"
+      "detail": "codeshow: unauthorized, queued 1 /   error:     key cs_live_tnnjwn… rejected: key has been revoked"
     },
     {
       "name": "revoked key: the post-revoke edit never reached the server",
@@ -154,12 +154,12 @@
     {
       "name": "revoked key: Neovim kept working (:w fast)",
       "ok": true,
-      "detail": "8.5 ms"
+      "detail": "6.3 ms"
     },
     {
       "name": "viewer: shows reconnecting while the server is down",
       "ok": true,
-      "detail": "project-alpha Reconnecting… Following Connection lost. Reconnecting…"
+      "detail": "project-alpha Reconnecting… Comment Following Connection lost. Reconnecting…"
     },
     {
       "name": "outage: plugin state is \"offline\" with changes queued",
@@ -169,27 +169,27 @@
     {
       "name": "outage: :w never blocked",
       "ok": true,
-      "detail": "max 10.3 ms over 41 writes"
+      "detail": "max 9.7 ms over 41 writes"
     },
     {
       "name": "outage: Neovim's event loop never stalled",
       "ok": true,
-      "detail": "max gap 18.3 ms"
+      "detail": "max gap 17.1 ms"
     },
     {
       "name": "outage: Neovim answered RPC promptly the whole time",
       "ok": true,
-      "detail": "max round trip 49 ms (includes spawning the client)"
+      "detail": "max round trip 48 ms (includes spawning the client)"
     },
     {
       "name": "outage: plugin catches up after the server returns (default max_backoff 10 s)",
       "ok": true,
-      "detail": "4.9 s"
+      "detail": "5.3 s"
     },
     {
       "name": "outage: the viewer gets the last offline edit",
       "ok": true,
-      "detail": "// offline edit 41 1521e5"
+      "detail": "// offline edit 41 236739"
     },
     {
       "name": "A: :Codeshow stop freezes the session",
@@ -199,17 +199,17 @@
     {
       "name": "frozen link is under the sub-path",
       "ok": true,
-      "detail": "http://127.0.0.1:8465/codeshow/#s=dcd9b4caa2e995a3eeab27af7dbda125b12147c9dcad06f4018fdc9347184dde"
+      "detail": "http://127.0.0.1:8465/codeshow/#s=309b371d7487c4b6d43d919655e048e9f1d153ab6d6e972658e980e46eef1273"
     },
     {
       "name": "viewer: open tab switches to the frozen URL",
       "ok": true,
-      "detail": "http://127.0.0.1:8465/codeshow/#s=dcd9b4caa2e995a3eeab27af7dbda125b12147c9dcad06f4018fdc9347184dde"
+      "detail": "http://127.0.0.1:8465/codeshow/#s=309b371d7487c4b6d43d919655e048e9f1d153ab6d6e972658e980e46eef1273"
     },
     {
       "name": "viewer: frozen snapshot verified in the browser",
       "ok": true,
-      "detail": "project-alpha Ended · verified The stream has ended. This is its frozen snapshot."
+      "detail": "project-alpha Ended · verified Comment The stream has ended. This is its frozen snapshot."
     },
     {
       "name": "frozen snapshot shows the last offline edit in the viewer",
@@ -219,7 +219,7 @@
     {
       "name": "frozen URL hash check: sha256(manifest) equals the id in the link",
       "ok": true,
-      "detail": "dcd9b4caa2e995a3"
+      "detail": "309b371d7487c4b6"
     },
     {
       "name": "frozen manifest has exactly the shared files",
@@ -234,7 +234,7 @@
     {
       "name": "frozen main.go has the online edit and the last offline edit",
       "ok": true,
-      "detail": "// offline edit 41 1521e5"
+      "detail": "// offline edit 41 236739"
     },
     {
       "name": "a link with a wrong hash is refused with a clear page",
@@ -244,7 +244,7 @@
     {
       "name": "a late visitor to the live link lands on the frozen snapshot",
       "ok": true,
-      "detail": "http://127.0.0.1:8465/codeshow/#s=dcd9b4caa2e995a3eeab27af7dbda125b12147c9dcad06f4018fdc9347184dde"
+      "detail": "http://127.0.0.1:8465/codeshow/#s=309b371d7487c4b6d43d919655e048e9f1d153ab6d6e972658e980e46eef1273"
     },
     {
       "name": "Neovim A (idle) has no key file on disk",

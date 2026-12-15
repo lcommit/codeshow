@@ -27,6 +27,8 @@ const { chromium, firefox, webkit, devices } = createRequire(path.join(PW, 'pack
 const AXE = process.env.AXE || path.join(os.homedir(), '.cache/codeshow-landing/lh/node_modules/axe-core/axe.min.js');
 const PORT = Number(process.env.PORT || 8480);
 const PREFIX = 'codeshow';
+// Where the built page forwards old /#s=… and /#live=… links ("forwardTo" in the site config).
+const FORWARD_TO = /location\.replace\("([a-z0-9-]+\/)"\+h\)/.exec(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8'))?.[1] || 'view/';
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const BASE = `${ORIGIN}/${PREFIX}/`;
 
@@ -138,12 +140,31 @@ async function runProject(P) {
 	check(`${tag} hero says what is true (secret files stay; warns before a token goes live)`, /Ignored files and secret files never leave your machine/.test(claims.lead) && /warns you before a token in your code goes live/.test(claims.lead), claims.lead);
 	check(`${tag} "Never shared" shows the go-live question and its limits`, claims.prompt.startsWith('ARE YOU SURE YOU WANT TO GO LIVE?') && /config\.py:3  OpenAI API key/.test(claims.prompt)
 		&& /Go live without these files/.test(claims.prompt) && /a file git tracks is shared even if/.test(claims.body) && /token format it doesn't know/.test(claims.body), claims.prompt.slice(0, 80));
+	// Step 4½ (D174): find a link again, with the real output, between "Share the link" and "Archive".
+	const half = await page.evaluate(() => {
+		const ids = [...document.querySelectorAll('.steps > .step')].map(s => s.id);
+		const s = document.getElementById('find-link');
+		return { ids, n: s?.querySelector('.step-n')?.textContent, h: s?.querySelector('h3')?.textContent, text: s?.textContent || '',
+			nvim: s?.querySelector('pre.nvim-lines')?.textContent || '', cli: s?.querySelector('pre.frame')?.textContent || '' };
+	});
+	check(`${tag} step 4½ "Find it again" sits between "Share the link" and "Archive"`, half.n === '4½' && half.h === 'Find it again'
+		&& half.ids.indexOf('find-link') === half.ids.indexOf('go-live') + 1 && half.ids.indexOf('archive') === half.ids.indexOf('find-link') + 1, half.ids.join(','));
+	check(`${tag} step 4½ shows :Codeshow link, :Codeshow history and codeshow history (real output)`, /^:Codeshow link\ncodeshow: https:\/\/codeshow\.example\.com\/#s=[0-9a-f]{6}… \(copied via pbcopy\) — raytracer, /.test(half.nvim)
+		&& /:Codeshow history\n/.test(half.nvim) && /live now/.test(half.nvim) && /throwaway — deleted\s+\(the code is gone\)/.test(half.nvim)
+		&& /^\$ codeshow history\n/.test(half.cli) && /snapshot\s+https:\/\/codeshow\.example\.com\/#s=/.test(half.cli) && !/127\.0\.0\.1/.test(half.nvim + half.cli), half.nvim.slice(0, 160));
+	check(`${tag} step 4 says quitting Neovim does not end the share`, /Quit Neovim whenever you like; reopen it in that project and the share picks up where it left off, same link\. Only :Codeshow stop ends it \(a session started without a key ends when Neovim quits\)\./.test(claims.body));
 	await shot(page, `${P.name}-top`);
 
 	// The Neovim mock animates when motion is allowed.
 	const states = new Set();
 	await until(async () => { states.add(await page.getAttribute('#term', 'data-state')); return states.has('live') || states.has('done') && states.has('typing'); }, 9000, 50);
 	check(`${tag} Neovim mock animates (typing → live)`, states.has('typing') && (states.has('live') || states.has('done')), [...states].join(','));
+	// …then live typing: the edit in Neovim shows up in the viewer strip below it.
+	const mirrored = await until(async () => page.evaluate(() => {
+		const [ed, mi] = document.querySelectorAll('#term .live-typed');
+		return document.getElementById('term').dataset.edit === 'typing' && mi.textContent.length > 0 && ed.textContent.startsWith(mi.textContent);
+	}), 15000, 50);
+	check(`${tag} Neovim mock: typing appears in the viewer strip (unsaved)`, mirrored && await page.locator('#term .term-mirror .mirror-dot').isVisible());
 
 	// Install tabs by keyboard (a config with "installCmd" shows one command instead of tabs).
 	await page.locator('#install').scrollIntoViewIfNeeded();
@@ -197,6 +218,23 @@ async function runProject(P) {
 		await sleep(400);
 		await shot(page, `${P.name}-demo`);
 	}
+	// The example comment link (D216): the comments in place, the file verified, the link's
+	// payload never sent anywhere (the fragment).
+	{
+		await page.locator('#cdemo').scrollIntoViewIfNeeded();
+		const ok = await until(async () => page.frames().some(f => f.url().includes('/view/#c=')), 8000);
+		const cf = ok && page.frames().find(f => f.url().includes('/view/#c='));
+		let st = {};
+		if (cf) {
+			await until(async () => { st = await cf.evaluate(() => ({ ...document.getElementById('app').dataset, notes: document.querySelectorAll('.cs-note').length, banner: document.querySelector('.cs-cbanner')?.textContent || '' })); return st.status === 'verified' && st.notes > 0; }, 15000);
+		}
+		check(`${tag} the example comment link shows 3 comments, the first file verified`, cf && st.status === 'verified' && st.count === '3' && st.notes === 2 &&
+			st.banner === 'Comments by sam_from_chat (name not verified) · written by a viewer', JSON.stringify(st));
+		const payload = cf ? new URL(cf.url()).hash.slice(3) : 'none';
+		check(`${tag} no request carries the comment link's payload`, payload.length > 100 && !w.reqs.some(u => u.includes(payload.slice(0, 40))), `${payload.length} chars`);
+		await sleep(300);
+		await shot(page, `${P.name}-comments`);
+	}
 	await page.locator('#setup').scrollIntoViewIfNeeded();
 	await sleep(300);
 	await shot(page, `${P.name}-setup`);
@@ -210,8 +248,10 @@ async function runProject(P) {
 	}
 	await ctx.close();
 
-	// Old links: /#s=<hash> and /#live=<id> open the viewer in view/; anchors stay on the page.
-	for (const [label, hash, expect] of [
+	// Old links: /#s=<hash> and /#live=<id> open the viewer in view/; anchors stay on the page. A
+	// config that forwards elsewhere ("forwardTo": "session/", a codeshow server behind the same
+	// host) is checked for the move only: this static server has no viewer there.
+	for (const [label, hash, expect] of FORWARD_TO !== 'view/' ? [['#s=', `#s=${SAMPLE}`, null], ['#live=', '#live=abcdefghijklmnop', null]] : [
 		['#s=', `#s=${SAMPLE}`, async p => /verified/.test(await p.textContent('.cs-badge').catch(() => ''))],
 		['#live=', '#live=abcdefghijklmnop', async p => /code session has ended/.test(await p.textContent('body'))],
 	]) {
@@ -219,7 +259,12 @@ async function runProject(P) {
 		const p = await c.newPage();
 		const ww = watch(c, p);
 		await p.goto(`${BASE}${hash}`);
-		const moved = await until(async () => p.url() === `${BASE}view/${hash}`, 8000);
+		const moved = await until(async () => p.url() === `${BASE}${FORWARD_TO}${hash}`, 8000);
+		if (!expect) {
+			check(`${tag} old link /${label}… forwards to ${FORWARD_TO}`, moved, p.url());
+			await c.close();
+			continue;
+		}
 		const shown = moved && await until(() => expect(p), 12000);
 		check(`${tag} old link /${label}… forwards to view/ and opens the viewer`, moved && shown, p.url());
 		if (label === '#live=') {
@@ -249,8 +294,9 @@ async function runProject(P) {
 			running: document.getAnimations().filter(a => a.playState === 'running').length,
 			smooth: getComputedStyle(document.documentElement).scrollBehavior,
 			replay: !document.querySelector('#term .replay').hidden,
+			mirror: document.querySelector('#term .term-mirror code').textContent,
 		}));
-		check(`${tag} reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button`, st.state === 'done' && st.typed === ':Codeshow start' && st.running === 0 && st.smooth === 'auto' && !st.replay, JSON.stringify(st));
+		check(`${tag} reduced motion: final frame at once, no running animations, no smooth scrolling, no Replay button`, st.state === 'done' && st.typed === ':Codeshow start' && st.mirror.endsWith('&& !f.muted') && st.running === 0 && st.smooth === 'auto' && !st.replay, JSON.stringify(st));
 		await c.close();
 	}
 	await browser.close();
@@ -370,7 +416,7 @@ async function extras() {
 				return [6, 18, 41];
 			};
 			const out = [];
-			for (const e of document.querySelectorAll('.term-screen *, .frame, .frame *, .nvim-lines *, .cmd pre *, .toast, .sl')) {
+			for (const e of document.querySelectorAll('.term-screen *, .term-mirror *, .frame, .frame *, .nvim-lines *, .cmd pre *, .toast, .sl')) {
 				if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || e.matches('.bar')) { // .bar: a decorative rule glyph (3:1 for graphics)
 					continue;
 				}
@@ -410,7 +456,7 @@ async function extras() {
 			await sleep(4500); // animation finished
 			await page.evaluate(axe);
 			const r = await page.evaluate(async () => {
-				const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, exclude: [['#demo']] });
+				const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, exclude: [['#demo'], ['#cdemo']] });
 				return { violations: res.violations.map(v => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')}`), passes: res.passes.length, contrast: res.passes.some(p => p.id === 'color-contrast') };
 			});
 			measures[`axe ${label}: rules passed`] = r.passes;
@@ -457,10 +503,10 @@ async function extras() {
 		const ok = frame && await until(async () => /verified/.test(await frame.textContent('.cs-badge').catch(() => '')), 12000);
 		check('[extras] works under another sub-path (/pages-test/), demo verifies', ok && w.errs.length === 0 && offSite(w, base).length === 0, w.errs.join(' | ') + offSite(w, base).join(' '));
 		await page.goto(`${base}#s=${SAMPLE}`); // same document: the hashchange path
-		check('[extras] an old link pasted while on the page forwards too (hashchange)', await until(async () => page.url() === `${base}view/#s=${SAMPLE}`, 5000), page.url());
+		check('[extras] an old link pasted while on the page forwards too (hashchange)', await until(async () => page.url() === `${base}${FORWARD_TO}#s=${SAMPLE}`, 5000), page.url());
 		const p2 = await ctx.newPage();
 		await p2.goto(`${base}index.html#s=${SAMPLE}`);
-		check('[extras] forwarding under another sub-path, from index.html', await until(async () => p2.url() === `${base}view/#s=${SAMPLE}`, 5000), p2.url());
+		check('[extras] forwarding under another sub-path, from index.html', await until(async () => p2.url() === `${base}${FORWARD_TO}#s=${SAMPLE}`, 5000), p2.url());
 		await page.goto(`http://127.0.0.1:${port}/pages-test`);
 		check('[extras] /pages-test (no slash) → /pages-test/ like Pages', page.url() === base, page.url());
 		await ctx.close();
@@ -500,7 +546,9 @@ async function extras() {
 		const go = fs.readFileSync(path.join(REPO, 'internal/publish/layout.go'), 'utf8');
 		const goScript = /const forwardScript = `([^`]+)`/.exec(go)?.[1];
 		const html = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
-		check('[extras] landing forwarder == publish forwarder', goScript && html.includes(`<script>${goScript}</script>`));
+		// (publish always forwards to view/; a site config may name another folder: compare the rest)
+		const mine = goScript && goScript.replace('location.replace("view/"+h)', `location.replace("${FORWARD_TO}"+h)`);
+		check('[extras] landing forwarder == publish forwarder', mine && html.includes(`<script>${mine}</script>`));
 		const site = fs.readFileSync(path.join(DIST, 'view/site.json'), 'utf8');
 		check('[extras] view/site.json == the one publish writes', site === '{"mode":"static","data":"../"}\n' && go.includes('`{"mode":"static","data":"../"}` + "\\n"'), site);
 	}

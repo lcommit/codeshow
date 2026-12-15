@@ -24,11 +24,11 @@ const (
 	viewerSiteJSON = `{"mode":"static","data":"../"}` + "\n"
 )
 
-// forwardScript sends /#s=… and /#live=… to view/ with the same fragment, on load and when such a
+// forwardScript sends /#s=…, /#live=… and /#c=… (a comment link) to view/ with the same fragment, on load and when such a
 // link is pasted while the page is open (hashchange). Any other fragment (an anchor on the landing
 // page) stays put. site/build.mjs inlines the same script in the landing page (site/test/e2e.mjs
 // checks they are identical).
-const forwardScript = `(function(){function f(){var h=location.hash,p=new URLSearchParams(h.slice(1));if(p.has("s")||p.has("live")){location.replace("view/"+h);}}f();addEventListener("hashchange",f);})();`
+const forwardScript = `(function(){function f(){var h=location.hash,p=new URLSearchParams(h.slice(1));if(p.has("s")||p.has("live")||p.has("c")){location.replace("view/"+h);}}f();addEventListener("hashchange",f);})();`
 
 // ForwarderHTML is the root index.html written when no landing page is configured.
 func ForwarderHTML() []byte {

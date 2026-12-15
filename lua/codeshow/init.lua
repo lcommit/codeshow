@@ -2,6 +2,8 @@
 -- for the Web, following what you have open. See :help codeshow.
 local config = require("codeshow.config")
 local sync = require("codeshow.sync")
+local history = require("codeshow.history")
+local live = require("codeshow.live")
 
 local M = {}
 
@@ -24,6 +26,9 @@ local function cursor_now()
   if not S then
     return
   end
+  if live.available() then
+    return live.cursor_moved() -- through codeshow agent: up to 20 per second, with the selection
+  end
   local buf = vim.api.nvim_get_current_buf()
   if vim.bo[buf].buftype ~= "" or vim.api.nvim_buf_get_name(buf) == "" then
     return -- help, terminal, quickfix, plugin windows, scratch: keep the last shared position
@@ -45,11 +50,38 @@ end
 
 sync.on_scanned = function()
   cursor_now()
+  live.recheck()
+end
+sync.on_files_changed = function()
+  live.recheck()
+end
+
+-- Live typing and the live cursor go through codeshow agent (D190).
+sync.on_session = function()
+  live.connect()
+end
+sync.on_live_off = function()
+  live.disconnect()
+end
+sync.on_saved = function(rel, sha)
+  live.saved(rel, sha)
+end
+live.on_available = function()
+  cursor_now()
+end
+live.on_unavailable = function()
+  -- No live channel (older server, the agent stopped): the cursor goes over curl again.
+  if sync.state() then
+    vim.schedule(cursor_now)
+  end
 end
 
 local function cursor_debounced()
   if not sync.state() then
     return
+  end
+  if live.available() then
+    return live.cursor_moved()
   end
   if not cursor_timer then
     cursor_timer = vim.uv.new_timer()
@@ -127,9 +159,15 @@ local function attach()
       cursor_debounced()
     end,
   })
-  vim.api.nvim_create_autocmd({ "BufEnter", "CursorMoved", "CursorMovedI", "WinScrolled", "CursorHold" }, {
+  vim.api.nvim_create_autocmd({ "BufEnter", "CursorMoved", "CursorMovedI", "WinScrolled", "CursorHold", "ModeChanged" }, {
     group = group,
     callback = cursor_debounced,
+  })
+  vim.api.nvim_create_autocmd({ "BufEnter", "BufReadPost", "BufFilePost" }, {
+    group = group,
+    callback = function(ev)
+      live.attach(ev.buf)
+    end,
   })
   vim.api.nvim_create_autocmd("FocusGained", {
     group = group,
@@ -140,7 +178,10 @@ local function attach()
   vim.api.nvim_create_autocmd("VimLeavePre", {
     group = group,
     callback = function()
-      pcall(sync.leave) -- a throwaway session is deleted (best effort, a few seconds at most)
+      -- A keyed share stays live (viewers are told the editor is closed); an anonymous or
+      -- Discord session is deleted (best effort, a few seconds at most).
+      pcall(sync.leave)
+      pcall(live.shutdown)
       require("codeshow.http").clear_key()
     end,
   })
@@ -317,6 +358,11 @@ function M.start(dir, how)
   launch(dir, how, key, nil, here)
 end
 
+-- The server ended a share (idle, takedown, stopped from another Neovim): stop watching edits.
+sync.on_ended = function()
+  detach()
+end
+
 -- The server ended a throwaway session (idle, max length, operator): offer a new one, never
 -- start one without asking.
 sync.on_expired = function(root)
@@ -393,7 +439,20 @@ function M.allow(path)
   if not rel then
     return notify("not shared: it is outside the shared project " .. S.root, vim.log.levels.ERROR)
   end
+  if live.live_held[rel] then
+    -- Unsaved typing held back by the agent: allow its tokens (and the saved file's, if any).
+    live.allow(rel)
+    local hits = sync.allow(rel)
+    if hits then
+      live.allowed_changed(rel)
+    end
+    hinted = {}
+    return notify(("sharing your typing in %s anyway, for this session"):format(rel), vim.log.levels.WARN)
+  end
   local hits, why = sync.allow(rel)
+  if hits then
+    live.allowed_changed(rel)
+  end
   if not hits then
     return notify(("cannot allow %s: %s"):format(rel, tostring(why)), vim.log.levels.ERROR)
   end
@@ -403,6 +462,23 @@ function M.allow(path)
     return notify(("sharing %s (nothing in it looks like a secret now)"):format(rel))
   end
   notify(("sharing %s anyway, for this session: %s"):format(rel, sync.held_text(rel, hits):gsub("^[^:]*: ", "")), vim.log.levels.WARN)
+end
+
+---:Codeshow typing on|off: live typing for this Neovim (no argument: say which).
+function M.typing(arg)
+  if arg == "on" or arg == "off" then
+    live.set_typing(arg == "on")
+  elseif arg ~= nil then
+    return notify("usage: :Codeshow typing on|off", vim.log.levels.ERROR)
+  end
+  local on = live.typing_enabled()
+  local S = sync.state()
+  local note = ""
+  if on and S and S.session and not live.available() then
+    note = config.binary() and " (but this server has no live channel: only saves are shared)"
+      or " (but it needs the codeshow program installed: only saves are shared)"
+  end
+  notify(("live typing is %s%s"):format(on and "on: viewers see your unsaved changes" or "off: viewers see saved files only", note))
 end
 
 function M.stop(how)
@@ -417,6 +493,11 @@ function M.stop(how)
   if not (how and how.auto) then
     M._auto_manual_stop()
   end
+  local cur = sync.state()
+  if not cur or cur.state == "ended" or cur.state == "stopped" then
+    -- Nothing running in this Neovim: a share that outlived another one (D171).
+    return M.stop_elsewhere()
+  end
   local r = sync.stop()
   if not r then
     return notify("not running")
@@ -429,6 +510,196 @@ function M.stop(how)
   if S and S.state ~= "ended" then
     notify(S.throwaway and "deleting the throwaway session…" or "ending the session (freezing the snapshot)…")
   end
+end
+
+-- Shares that outlive Neovim (D171, D172) ----------------------------------------------------------
+
+---The folder this Neovim is in: the current file's folder, else the working directory.
+local function here()
+  local name = vim.api.nvim_buf_get_name(0)
+  if name ~= "" and vim.bo.buftype == "" then
+    return vim.fs.dirname(vim.fs.normalize(name))
+  end
+  return vim.fn.getcwd()
+end
+
+---:Codeshow stop with nothing running here: end the active share of this project; another
+---project's share only after asking which.
+function M.stop_elsewhere()
+  local shares = history.active()
+  if #shares == 0 then
+    return notify("not running")
+  end
+  local mine = history.active_for(here())
+  local function stop_it(share)
+    config.load_file(true)
+    local server = config.server()
+    if (share.server or ""):gsub("/+$", "") ~= server then
+      -- The key is for the configured server only: never send it to another one.
+      return notify(("the share of %s is on %s, but this Neovim is set up for %s: not stopped (your key is only sent to %s)")
+        :format(vim.fs.basename(share.root), tostring(share.server), tostring(server), tostring(server)), vim.log.levels.ERROR)
+    end
+    local key = config.resolve_key()
+    if not key then
+      return notify("cannot stop the share of " .. share.root .. ": no key (" .. config.key_file() .. ")", vim.log.levels.ERROR)
+    end
+    notify(share.throwaway and "deleting the throwaway share of " .. vim.fs.basename(share.root) .. "…"
+      or "ending the share of " .. vim.fs.basename(share.root) .. " (freezing the snapshot)…")
+    sync.stop_remote(share, key, function(ok, msg)
+      notify(msg, ok and vim.log.levels.INFO or vim.log.levels.ERROR)
+    end)
+  end
+  if mine then
+    return stop_it(mine)
+  end
+  -- Another project's share: never ended without asking (a stray :Codeshow stop).
+  vim.ui.select(shares, {
+    prompt = "codeshow: nothing is shared from here. Stop which share? (Esc: none)",
+    format_item = function(s)
+      return ("%s  %s  %s"):format(vim.fn.fnamemodify(s.root, ":~"), history.when(s.started), s.link or "")
+    end,
+  }, function(choice)
+    if choice then
+      vim.schedule(function()
+        stop_it(choice)
+      end)
+    end
+  end)
+end
+
+local resume_tried = {} -- session id → true: picked up (or refused) once per Neovim
+local resume_told = {}
+
+---Neovim opened in (or moved to) a project whose share is still live: pick it up (same link).
+function M.maybe_resume()
+  local cur = sync.state()
+  if cur and cur.state ~= "ended" and cur.state ~= "stopped" and cur.state ~= "expired" then
+    return false -- this Neovim already shares something
+  end
+  if vim.fn.has("nvim-0.10") ~= 1 or (package.loaded["codeshow.prompt"] and require("codeshow.prompt").is_open()) then
+    return false
+  end
+  local share = history.active_for(here())
+  if not share or resume_tried[share.session] then
+    return false
+  end
+  resume_tried[share.session] = true
+  local server = config.server()
+  if share.server ~= server then
+    if not resume_told[share.session] then
+      resume_told[share.session] = true
+      notify(("%s is still live on %s, but this Neovim is set up for %s: not resumed (:Codeshow stop ends it)")
+        :format(vim.fs.basename(share.root), share.server, tostring(server)), vim.log.levels.WARN)
+    end
+    return false
+  end
+  local key = config.resolve_key()
+  if not key then
+    notify(("%s is still live, but there is no key to resume it (%s)"):format(vim.fs.basename(share.root), config.key_file()), vim.log.levels.WARN)
+    return false
+  end
+  if vim.fn.executable(config.options.curl) ~= 1 then
+    return false
+  end
+  local title = config.options.title or share.title or vim.fs.basename(share.root)
+  sync.resume(share.root, title, key, config.rules_for(share.root), share, function(ok)
+    if ok then
+      notify(("still live at %s (resumed)"):format(share.link))
+      vim.defer_fn(cursor_now, 50)
+    else
+      detach()
+    end
+  end)
+  attach()
+  return true
+end
+
+local resume_group = vim.api.nvim_create_augroup("codeshow_resume", { clear = true })
+
+---Watch for projects with a live share (VimEnter after the settings are read, :cd, opening a file).
+function M.resume_watch()
+  vim.api.nvim_clear_autocmds({ group = resume_group })
+  local pending = false
+  local function soon()
+    if pending then
+      return
+    end
+    pending = true
+    vim.defer_fn(function()
+      pending = false
+      pcall(M.maybe_resume)
+    end, 200)
+  end
+  vim.api.nvim_create_autocmd({ "DirChanged", "BufEnter" }, { group = resume_group, callback = soon })
+  soon()
+end
+
+---:Codeshow link with nothing live here: the newest link from the history (this project first).
+local function link_from_history(again)
+  local entry, mine = history.latest_link(here())
+  if not entry then
+    notify("no link yet: nothing shared from this computer (:Codeshow start)", vim.log.levels.WARN)
+    return nil
+  end
+  local how = require("codeshow.clipboard").copy(entry.link)
+  local what = history.KIND_TEXT[entry.kind] or entry.kind
+  notify(("%s (copied via %s) — %s%s, %s"):format(entry.link, how, mine and "" or "no link for this project; newest: ",
+    entry.project or "?", history.when(entry.time) .. ", " .. what))
+  if entry.kind == "live" and entry.server and entry.session and not again then
+    -- A share no Neovim is running may have ended on the server meanwhile (idle timeout,
+    -- takedown, a throwaway reaped). Ask its public live.json (no key is sent) without blocking;
+    -- if it is over, say so, forget it and copy the next good link.
+    require("codeshow.http").request({ method = "GET", auth = false, timeout = 5,
+      url = entry.server .. "/live/" .. entry.session .. "/live.json" }, function(res)
+      local body = type(res.body) == "table" and res.body or {}
+      local over = res.status == 404 or res.status == 410 or res.status == 451 or (res.status == 200 and body.ended == true)
+      if not over then
+        return
+      end
+      local frozen = (not entry.throwaway and type(body.final) == "string" and body.final ~= "")
+        and entry.link:gsub("#live=.*$", "#s=" .. body.final) or nil
+      history.remove_active(entry.session)
+      history.append({ event = "ended", server = entry.server, project = entry.project, root = entry.root,
+        session = entry.session, throwaway = entry.throwaway or nil, deleted = (entry.throwaway and not frozen) or nil,
+        frozen_link = frozen, reason = res.status == 451 and "taken down" or "ended while no editor was open" })
+      notify(("that share of %s has ended on the server: %s"):format(entry.project or "?",
+        frozen and "here is its frozen snapshot" or "its live link no longer works"), vim.log.levels.WARN)
+      link_from_history(true)
+    end)
+  end
+  return entry.link
+end
+
+---s padded with spaces to w display cells (names and "—" are not one byte per cell).
+local function pad(s, w)
+  return s .. (" "):rep(math.max(1, w - vim.fn.strdisplaywidth(s)))
+end
+
+---:Codeshow history: every share from this computer, newest first; choosing one copies its link.
+function M.history()
+  local list = history.entries()
+  if #list == 0 then
+    return notify("no shares yet from this computer (" .. history.history_path() .. ")")
+  end
+  vim.ui.select(list, {
+    prompt = "codeshow: your shares (choose one to copy its link)",
+    format_item = function(e)
+      local what = history.KIND_TEXT[e.kind] or e.kind
+      local link = e.link or (e.kind == "deleted" and "(the code is gone)" or e.kind == "discord" and "(no link)" or "")
+      return ("%s  %s %s %s"):format(history.when(e.time), pad(e.project or "?", 14), pad(what, 20), link)
+    end,
+  }, function(e)
+    if not e then
+      return
+    end
+    if not e.link then
+      return notify(e.kind == "deleted" and "that was a throwaway session: it was deleted, its code is gone"
+        or e.kind == "discord" and "Discord sessions have no link" or "no link for that share")
+    end
+    local how = require("codeshow.clipboard").copy(e.link)
+    notify(("%s (copied via %s)"):format(e.link, how))
+  end)
+  return list
 end
 
 local function ago(t)
@@ -472,16 +743,21 @@ function M.status()
     held = #sync.held_list(),
     secret_check = S.secret_mode,
     asking = S.gate == true,
+    resumed = S.resumed == true,
     private = S.private or 0,
     queued = sync.pending(),
     in_flight = require("codeshow.http").in_flight(),
     last_push = S.last_push,
     last_error = S.last_error,
     failures = S.failures,
+    live = live.mode, -- the agent's connection: ws|http|connecting|offline|unavailable|ended (nil: none)
+    live_typing = live.typing_enabled(),
+    live_buffers = live.attached(),
+    live_held = vim.tbl_count(live.live_held),
   }
 end
 
----Statusline component: "● live", "◌ queued 3" (or "◌ offline"), "○ off", "✗ <problem>";
+---Statusline component: "● live", "◌ queued 3", "⚠ offline · 3 queued", "○ off", "✗ <problem>";
 ---throwaway sessions add " (throwaway)"; "✗ throwaway ended" when the server ended one.
 ---Example: vim.o.statusline = "%f %= %{v:lua.require'codeshow'.statusline()}"
 function M.statusline()
@@ -502,11 +778,11 @@ function M.statusline()
   if st.held and st.held > 0 then
     tag = tag .. (" ⚠ held %d"):format(st.held)
   end
+  if st.state == "offline" or st.state == "throttled" then
+    return "⚠ " .. st.state .. (st.queued > 0 and (" · %d queued"):format(st.queued) or "") .. tag
+  end
   if st.queued > 0 then
     return ("◌ queued %d"):format(st.queued) .. tag
-  end
-  if st.state == "offline" or st.state == "throttled" then
-    return "◌ " .. st.state .. tag
   end
   if st.state == "connected" then
     return "● live" .. tag
@@ -528,7 +804,17 @@ end
 
 function M.print_status()
   local st = M.status()
+  local others = {}
+  for _, s in ipairs(history.active()) do
+    if not (st.session and s.session == st.session) then
+      others[#others + 1] = ("  also live:  %s → %s%s (not in this Neovim; :Codeshow stop there, or `codeshow stop %s`)")
+        :format(vim.fn.fnamemodify(s.root, ":~"), s.link or "?", s.throwaway and " (throwaway)" or "", vim.fn.fnamemodify(s.root, ":~"))
+    end
+  end
   if st.state == "off" then
+    if #others > 0 then
+      return vim.api.nvim_echo({ { "codeshow: off in this Neovim\n" .. table.concat(others, "\n") } }, true, {})
+    end
     return notify("off (:Codeshow start)")
   end
   local S = sync.state()
@@ -589,11 +875,27 @@ function M.print_status()
     end
     lines[#lines + 1] = "  not shared: " .. table.concat(ex, ", ")
   end
+  local how = ({ ws = "WebSocket", http = "HTTP (the WebSocket is blocked)", connecting = "connecting",
+    offline = "offline, retrying", unavailable = "not on this server (older version)", ended = "ended" })[st.live or ""]
+  if not how then
+    lines[#lines + 1] = "  live:      cursor over curl; no live typing (the codeshow program is not installed)"
+  else
+    lines[#lines + 1] = ("  live:      %s; typing %s%s"):format(how, st.live_typing and "on" or "off (:Codeshow typing on)",
+      st.live_held > 0 and (", held back in %d file%s"):format(st.live_held, st.live_held == 1 and "" or "s") or "")
+  end
+  if sync.persistent() and st.state ~= "ended" and st.state ~= "expired" then
+    lines[#lines + 1] = "  lasts:     until :Codeshow stop (quitting Neovim does not end it)" .. (st.resumed and "; resumed" or "")
+  end
+  vim.list_extend(lines, others)
   vim.api.nvim_echo({ { table.concat(lines, "\n") } }, true, {})
 end
 
 function M.link()
   local st = M.status()
+  local over = st.state == "ended" or st.state == "stopped" or st.state == "expired"
+  if st.state == "off" or (over and (not st.link or st.deleted or st.state == "expired")) then
+    return link_from_history()
+  end
   if st.discord then
     return notify("Discord sessions have no link: open the codeshow Activity in your voice channel; everyone there sees your code")
   end
@@ -635,6 +937,9 @@ local function share_in_memory(rel, on)
   sync.set_rules(r, nil, { ask = on })
 end
 
+---New, unsaved files waiting for their first :w to be shared (absolute path → true).
+local pending_share
+
 ---Share (on = true) or stop sharing a file or folder: saved in config.toml and applied now.
 function M.share(path, on, opts)
   opts = opts or {}
@@ -648,6 +953,27 @@ function M.share(path, on, opts)
     end
   end
   local abs = vim.fs.normalize(vim.fn.fnamemodify(path, ":p")):gsub("/$", "")
+  -- A new file that is not saved yet (`:e header.c`, then :Codeshow share): nothing exists to
+  -- share. Share it as soon as it is written instead of refusing; the usual checks run then.
+  if on and not vim.uv.fs_stat(abs) then
+    local buf = vim.fn.bufnr(abs)
+    if buf ~= -1 then
+      pending_share = pending_share or {}
+      if not pending_share[abs] then
+        pending_share[abs] = true
+        vim.api.nvim_create_autocmd("BufWritePost", {
+          buffer = buf,
+          once = true,
+          callback = function()
+            pending_share[abs] = nil
+            vim.schedule(function() M.share(abs, true) end)
+          end,
+        })
+      end
+      return notify(vim.fn.fnamemodify(abs, ":t") .. " is new: it will be shared when you save it (:w)")
+    end
+    return notify("not shared: " .. vim.fn.fnamemodify(abs, ":~:.") .. " does not exist", vim.log.levels.ERROR)
+  end
   local S = sync.state()
   local live = S and S.state ~= "ended" and S.state ~= "stopped"
   local bin = config.binary()
@@ -690,7 +1016,7 @@ function M.share(path, on, opts)
       if on and h then
         notify(("%s is held back: %s"):format(res.rel, sync.held_text(res.rel, h.hits or {}):gsub("^[^:]*: ", "")), vim.log.levels.WARN)
       elseif on then
-        notify(res.changed and ("now sharing " .. res.rel) or (res.rel .. " is already shared"))
+        notify(res.changed and ("now sharing " .. res.rel) or (res.rel .. " is shared"))
       else
         notify(res.rel .. " is no longer shared (viewers who already opened it may still have a copy)")
       end
@@ -1025,6 +1351,22 @@ end
 
 local subcommands = {
   discord = discord_command,
+  open = function(args)
+    require("codeshow.comments").open(table.concat(args, " "))
+  end,
+  comments = function(args)
+    if args[1] == "clear" then
+      return require("codeshow.comments").clear()
+    end
+    if args[1] == nil or args[1] == "list" then
+      local c = require("codeshow.comments")
+      if not c.last then
+        return notify("no comments open (:Codeshow open <comment link>)")
+      end
+      return vim.cmd("copen")
+    end
+    notify("usage: :Codeshow comments [list|clear]", vim.log.levels.ERROR)
+  end,
   start = function(args)
     local dir, how = nil, {}
     for _, a in ipairs(args) do
@@ -1042,6 +1384,8 @@ local subcommands = {
   ["end"] = M.stop,
   status = M.print_status,
   link = M.link,
+  history = M.history,
+  hist = M.history,
   share = function(args)
     M.share(args[1], true)
   end,
@@ -1050,6 +1394,9 @@ local subcommands = {
   end,
   allow = function(args)
     M.allow(args[1])
+  end,
+  typing = function(args)
+    M.typing(args[1])
   end,
   setup = function()
     M.open_setup("setup")
@@ -1073,7 +1420,7 @@ function M.command(opts)
   local name = args[1] or "status"
   local fn = subcommands[name]
   if not fn then
-    return notify("unknown subcommand " .. name .. " (start|stop|status|link|share|unshare|allow|setup|login|sync|discord)", vim.log.levels.ERROR)
+    return notify("unknown subcommand " .. name .. " (start|stop|status|link|history|share|unshare|allow|typing|setup|login|sync|discord|open|comments)", vim.log.levels.ERROR)
   end
   fn(vim.list_slice(args, 2))
 end
@@ -1083,7 +1430,12 @@ function M.complete(arglead, cmdline)
   if n <= 2 then
     return vim.tbl_filter(function(c)
       return c:find(arglead, 1, true) == 1
-    end, { "start", "stop", "status", "link", "share", "unshare", "allow", "setup", "login", "sync", "discord" })
+    end, { "start", "stop", "status", "link", "history", "share", "unshare", "allow", "typing", "setup", "login", "sync", "discord", "open", "comments" })
+  end
+  if cmdline:match("^%S+%s+comments%s") then
+    return vim.tbl_filter(function(c)
+      return c:find(arglead, 1, true) == 1
+    end, { "list", "clear" })
   end
   if cmdline:match("^%S+%s+discord%s") then
     if n == 3 then
@@ -1103,6 +1455,11 @@ function M.complete(arglead, cmdline)
       vim.list_extend(out, vim.fn.getcompletion(arglead, "dir"))
     end
     return out
+  end
+  if cmdline:match("^%S+%s+typing%s") then
+    return vim.tbl_filter(function(c)
+      return c:find(arglead, 1, true) == 1
+    end, { "on", "off" })
   end
   if cmdline:match("^%S+%s+allow%s") then
     local out = {}

@@ -1,6 +1,6 @@
 codeshow  Welcome › Neovim › Server › Key › Snapshots › What to share › Done
 
-✓ Key cs_live_76… checked and saved in ~/.config/codeshow/key (only you can read it).
+✓ Key cs_live_t5… checked and saved in ~/.config/codeshow/key (only you can read it).
 
 Keep a snapshot after the stream?
 

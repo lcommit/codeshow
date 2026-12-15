@@ -15,8 +15,13 @@ M.defaults = {
   max_file_size = 1024 * 1024,
   -- Re-list the project this often (ms) to pick up files changed outside Neovim; 0 = off.
   rescan_interval = 15000,
-  -- Debounce for cursor/scroll updates (ms).
+  -- Debounce for cursor/scroll updates sent over curl (ms). With the codeshow program installed,
+  -- the cursor goes through `codeshow agent` instead, at up to 20 updates per second.
   cursor_debounce = 250,
+  -- Live typing: viewers see your unsaved changes in shared files as you type (through
+  -- `codeshow agent`, checked for secrets first). false: only saved files are shared.
+  -- :Codeshow typing on|off switches it for this Neovim.
+  live_typing = true,
   -- Per-request timeout (seconds). Requests never block the editor; this bounds retries.
   timeout = 20,
   -- Longest wait between retries while the server is unreachable (ms). After an outage the

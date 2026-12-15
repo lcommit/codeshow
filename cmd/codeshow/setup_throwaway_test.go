@@ -79,7 +79,7 @@ func TestSetupAnonymousNoKey(t *testing.T) {
 	throughWelcomeAndNvim(tm)
 
 	tm.expect("Where is your server?")
-	tm.send(keyDown) // "Your own server"
+	tm.expect("Use a server address") // the first choice (setup-ux: one choice for any address)
 	tm.send(keyEnter)
 	tm.expect("Server address")
 	tm.send(site)

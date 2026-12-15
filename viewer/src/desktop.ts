@@ -41,7 +41,10 @@ class EditorTab implements ITabRenderer {
 			return;
 		}
 		this.label.textContent = baseName(t.path);
-		this.element.title = t.path + (t.preview ? ' (preview: replaced by the next jump; double-click to keep it open)' : '');
+		const unsaved = this.app.isUnsaved(t.path);
+		this.element.classList.toggle('cs-unsaved', unsaved);
+		this.element.title = t.path + (unsaved ? ' (unsaved: the streamer is typing)' : '') +
+			(t.preview ? ' (preview: replaced by the next jump; double-click to keep it open)' : '');
 		this.element.classList.toggle('cs-preview', t.preview);
 		this.pinBtn.hidden = !t.preview;
 	}
@@ -67,7 +70,7 @@ export class DesktopLayout implements Layout {
 		const h = app.header;
 		const bar = el('header', { class: 'cs-header' },
 			el('div', { class: 'cs-title-block' }, h.titleEl, h.badges),
-			el('div', { class: 'cs-actions' }, h.searchBtn, h.wrapBtn, h.followBtn, h.links));
+			el('div', { class: 'cs-actions' }, h.commentBtn, h.searchBtn, h.wrapBtn, h.followBtn, h.links));
 		const dock = (this.dock = el('div', { class: 'cs-dock' }));
 		this.dom = el('div', { class: 'cs-desktop' }, bar, app.banner, dock);
 		app.root.append(this.dom);

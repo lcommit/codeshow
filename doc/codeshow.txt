@@ -18,6 +18,10 @@ CONTENTS                                                    *codeshow-contents*
  13. Throwaway sessions ......................... |codeshow-throwaway|
  14. Discord .................................... |codeshow-discord|
  15. Tokens in your files ....................... |codeshow-secrets|
+ 16. A share lasts until :Codeshow stop ......... |codeshow-lasting|
+ 17. History .................................... |codeshow-history|
+ 18. Live typing ................................ |codeshow-typing|
+ 19. Comments from viewers ...................... |codeshow-comments|
 
 ==============================================================================
 1. INTRODUCTION                                                *codeshow-intro*
@@ -84,7 +88,9 @@ Defaults: >lua
     exclude = {},            -- extra patterns: "*.sqlite", "private/*", …
     max_file_size = 1048576, -- bytes; larger files are never shared
     rescan_interval = 15000, -- ms; re-list the project (0 = off)
-    cursor_debounce = 250,   -- ms
+    cursor_debounce = 250,   -- ms; cursor updates over curl (without the
+                             -- codeshow program; with it, up to 20/s)
+    live_typing = true,      -- show unsaved typing (|codeshow-typing|)
     timeout = 20,            -- seconds per request
     max_backoff = 10000,     -- ms between retries while offline
     curl = "curl",
@@ -142,17 +148,32 @@ Without a key, a server may allow anonymous throwaway sessions
                         stop (|codeshow-throwaway|). Without a key, on a
                         server that allows it, start asks whether to start
                         an anonymous throwaway session.
+:codeshow …            The same commands in lower case: `codeshow` at the
+                        start of a command line becomes `Codeshow` (Neovim
+                        commands must start with a capital). Off with
+                        `vim.g.codeshow_lowercase = false`.
 :Codeshow stop          End the session: the last state becomes a frozen
                         snapshot; open viewer tabs switch to its link.
                         (`:Codeshow end` is the same.) A throwaway session
-                        is deleted instead: "session deleted".
+                        is deleted instead: "session deleted". Quitting
+                        Neovim does not end a share (|codeshow-lasting|):
+                        with nothing running in this Neovim, stop ends
+                        this project's share, or asks which one.
 :Codeshow status        State (connected / offline / queued N), link, key
                         prefix, files shared and excluded, last push;
                         "throwaway" (or "anonymous throwaway") and when it
                         ends, for a throwaway session.
 :Codeshow link          Copy the link (live, or frozen after stop) to the
                         clipboard: wl-copy, the + register, pbcopy, clip.exe,
-                        xclip/xsel, or OSC 52 through your terminal.
+                        xclip/xsel, or OSC 52 through your terminal. With
+                        nothing running in this Neovim (after a restart, a
+                        cleared clipboard): the newest link from your
+                        history, this project's first, and which share it
+                        is (|codeshow-history|).
+:Codeshow history       Every share from this computer, newest first: when,
+                        project, live now / snapshot / throwaway — deleted
+                        / Discord, and the link. Choose one to copy its
+                        link (|codeshow-history|).
 :Codeshow share [path]  Share the current file (or [path], a file or folder)
                         now, and remember it in the settings file. Refuses
                         files that are never shared (|codeshow-exclusions|)
@@ -164,6 +185,10 @@ Without a key, a server may allow anonymous throwaway sessions
 :Codeshow allow [file]  Share a file that was held back because it looks
                         like it contains a token (|codeshow-secrets|), for
                         this session only.
+:Codeshow typing [on|off]
+                        Show what you type before you save it, or stop
+                        (this Neovim, until you change it again;
+                        |codeshow-typing|). Without an argument: say which.
 :Codeshow setup         Open `codeshow setup` in a floating terminal (the
                         same program as in a terminal). The first
                         `:Codeshow start` without settings offers it.
@@ -176,6 +201,12 @@ Without a key, a server may allow anonymous throwaway sessions
 :Codeshow discord signin | signout | status
                         Sign in with Discord again; revoke the sign-in and
                         delete its file; show who you are signed in as.
+:Codeshow open {link}   Show a viewer's comment link (…#c=…) on your files
+                        as diagnostics (|codeshow-comments|). Needs the
+                        codeshow program; nothing is sent anywhere.
+:Codeshow comments [list|clear]
+                        Open the list of the comments again (quickfix), or
+                        remove them.
 
 ==============================================================================
 6. WHAT IS SHARED, WHAT NEVER IS                          *codeshow-exclusions*
@@ -234,7 +265,8 @@ dashboard, then `:Codeshow start`.
 require("codeshow").setup(opts)
 require("codeshow").start(dir?) / .stop() / .link()
 require("codeshow").status()       table: state, link, queued, files, …
-require("codeshow").statusline()   "● live", "◌ queued 3", "◌ offline", "○ off";
+require("codeshow").statusline()   "● live", "◌ queued 3", "⚠ offline · 3 queued",
+                                   "○ off";
                                    a throwaway session adds " (throwaway)"
                                    ("● live (throwaway)"); "✗ throwaway ended"
                                    when the server ended it
@@ -243,6 +275,12 @@ require("codeshow").share(path?, on?)  same as :Codeshow share / unshare
 Statusline example: >vim
   set statusline=%f\ %=%{v:lua.require'codeshow'.statusline()}
 <
+lualine: >lua
+  require("lualine").setup({ sections = { lualine_x = {
+    function() return require("codeshow").statusline() end } } })
+<
+Since a share outlives Neovim (|codeshow-lasting|), the statusline is how you
+see that this Neovim is sharing: "● live" after a resume too.
 
 ==============================================================================
 9. HEALTH CHECK                                               *codeshow-health*
@@ -330,9 +368,12 @@ Without a key ~
   as usual.
 
 Ending ~
-  `:Codeshow stop` deletes the session and says "session deleted". Quitting
-  Neovim deletes it too (best effort, a few seconds at most). `:Codeshow
-  start` while one is live deletes it before starting the next one. The
+  `:Codeshow stop` deletes the session and says "session deleted". A
+  throwaway session with your key survives quitting Neovim, like any share
+  (|codeshow-lasting|). One without a key cannot (its token lives only in
+  Neovim's memory): quitting Neovim deletes it (best effort, a few seconds
+  at most). `:Codeshow start` while one is live deletes it before starting
+  the next one. The
   server also deletes a throwaway session after a while without changes
   (default 30 min) or at a maximum length (default 12 h); `:Codeshow status`
   shows both.
@@ -373,7 +414,9 @@ The token ~
 
 Sessions ~
   are always throwaway (|codeshow-throwaway|): deleted when you
-  `:Codeshow stop`, quit Neovim, leave it idle, or 24 hours after the start
+  `:Codeshow stop`, quit Neovim (the sign-in token lives only in Neovim's
+  memory, so a Discord session cannot outlive it), leave it idle, or 24
+  hours after the start
   at the latest. They have no link and are not on the web: only people in
   the Activity see them. `:Codeshow status` and the statusline say
   "discord · throwaway"; `:checkhealth codeshow` checks the relay and the
@@ -433,5 +476,148 @@ without asking), "off" (no check; it must be set explicitly).
 
 The server does not refuse tokens (you can choose "Go live anyway"); it
 keeps refusing the never-shared names and private keys (|codeshow-exclusions|).
+
+
+==============================================================================
+16. A SHARE LASTS UNTIL :Codeshow stop                      *codeshow-lasting*
+
+Quitting Neovim does not end a share started with a key (keep_snapshot or
+throwaway). Until `:Codeshow stop`:
+- Viewers keep the last saved code and see "The streamer's editor is closed.
+  Showing the last saved code; it updates when they're back." Nothing points
+  at a file or a line while it is closed. Neovim tells the server when it
+  quits; if it crashed, the server notices within about a minute (the plugin
+  sends a small heartbeat every 20 s while it runs).
+- Open Neovim in that project again (or `:cd` into it, or open one of its
+  files) and the share is picked up by itself, same link, after a full
+  rescan, so edits made while Neovim was closed are sent too. One notice:
+  "codeshow: still live at <link> (resumed)". A file that now looks like it
+  contains a token is held back without a question (|codeshow-secrets|);
+  `:Codeshow allow` shares it.
+- If the server ended it meanwhile (idle timeout, takedown, stopped from
+  elsewhere), Neovim says so once and forgets it.
+- Two Neovims in one project both send to the one session; the last save
+  wins, and the editor counts as closed only when both are.
+- `:Codeshow stop` in any Neovim ends it (in another folder it asks which
+  share); so does `codeshow stop [DIR]` in a terminal.
+Shares without a key (anonymous throwaway) and Discord sessions still end
+when Neovim quits: their token only ever lives in Neovim's memory.
+
+The shares that are live are listed in `active.json` next to the history
+(|codeshow-history|); `:Codeshow status` lists the ones in other projects.
+
+==============================================================================
+17. HISTORY                                                 *codeshow-history*
+
+Every share is recorded on this computer in
+`$XDG_STATE_HOME/codeshow/history.jsonl` (`~/.local/state/codeshow/` when
+XDG_STATE_HOME is not set, macOS too): one line per start and stop with the
+time, server, project folder, session id and link (frozen link after stop;
+"deleted" for a throwaway session; no link for Discord). The file and its
+folder are readable only by you (0600/0700). It never holds a key, a token
+or file contents. Only the last 1000 events are kept. Writes never wait
+for the disk.
+
+:Codeshow link          copies the newest usable link (see |:Codeshow|):
+                        a live share first, else the newest frozen snapshot;
+                        never one that ended or was deleted. A live share no
+                        Neovim runs is checked with the server right after
+                        copying; if it ended, you are told and the next good
+                        link is copied.
+:Codeshow history       lists the shares; choosing one copies its link.
+                        Throwaway entries say the code is gone.
+
+In a terminal:
+  `codeshow history [--json] [--project DIR] [-n N]`   (alias `codeshow hist`)
+      the same list; with your key it also asks the server, so shares made
+      on another computer show up and links that no longer work are marked.
+  `codeshow history --clear`   empties the history file (live shares stay).
+  `codeshow link [DIR] [--print]`   prints and copies the latest link for
+      the project in DIR (default: the current folder).
+  `codeshow stop [DIR]`   ends the live share of that project. A share on
+      another server than the one you are set up for is not stopped: your
+      key is only ever sent to its own server.
+
+==============================================================================
+18. LIVE TYPING                                               *codeshow-typing*
+
+With the codeshow program installed (|codeshow-install|), viewers see what
+you type as you type it, before you save, together with your cursor, your
+visual selection and the lines in view (up to 20 times a second). The plugin
+starts `codeshow agent` once per Neovim; it keeps one WebSocket to the server
+(the key in a header, never in the URL), sends small line edits about every
+100 ms, and reconnects by itself. Through a proxy that does not pass
+WebSockets it uses plain HTTP; offline, saves queue as always
+(|codeshow-offline|) and the typing catches up when the network is back.
+Typing never waits for the network.
+
+What viewers see: the tab of a file with unsaved changes has a dot, and the
+pane says "Unsaved changes, live as the streamer types (not verified until
+saved)". On `:w` the saved file (the
+hash-verified version, as before) takes over. Unsaved text is never part of
+a frozen snapshot: `:Codeshow stop` freezes the saved files only.
+
+Only buffers of files that are shared are streamed: never a file that is not
+shared, held back, excluded or over max_file_size.
+
+Tokens: every edit is checked before it leaves Neovim, with the same rules
+as saves (|codeshow-secrets|). A buffer with a token in it is held back:
+>
+  codeshow: held back your typing in config.py: line 3 looks like a GitHub
+  token. Viewers keep the saved version. :Codeshow allow config.py to share
+  it anyway.
+<
+The value is never shown or sent. Viewers see the saved version of that file
+until the token is gone from the buffer (or you `:Codeshow allow` it).
+
+Turn it off for one Neovim with `:Codeshow typing off`, or always with
+`live_typing = false` in setup(). Without the codeshow program (a plugin
+manager install alone), saves and the cursor go live as before and unsaved
+typing is not shown. `:Codeshow status` has a "live:" line (WebSocket, HTTP,
+offline, or off).
+
+==============================================================================
+19. COMMENTS FROM VIEWERS                                   *codeshow-comments*
+
+Viewers can comment on your code: in the viewer they select lines (click or
+drag the line numbers; on a phone, long-press a line and drag, or tap two
+line numbers), write a plain-text note, and send you one link with all their
+comments, for example in Discord:
+>
+  https://code.example.com/session/#c=AXWQv2sUQRzFbyMKxsYUKk…
+<
+Everything is in the link (after the #, which browsers never send to a
+server): the comments, the lines, the name they typed, the sha256 of each
+file they commented on, and a short excerpt of the commented lines. No
+server stores or receives comments. A link with a handful of comments is a
+few hundred characters; the viewer keeps it under 1,800 so it fits in a
+Discord message.
+
+Open it in a browser to read the files with every comment in place. Each
+file is fetched by its sha256 and checked ("Verified"); if the code is gone
+(a throwaway session, a deleted one) or has changed, the excerpts saved in
+the link are shown instead. The name is not verified: anyone can type any
+name.
+
+In Neovim:
+>
+  :Codeshow open https://code.example.com/session/#c=AXWQv2sUQRzF…
+  codeshow: 3 comments by sam (name not verified, written by a viewer):
+  shown as diagnostics (]d to jump, :copen for the list, :Codeshow comments
+  clear)
+<
+The comments appear on the matching lines of your files as diagnostics of
+their own (a 💬 sign and virtual text; the whole comment in the float,
+|vim.diagnostic.open_float()|) and in the quickfix list. Paths are relative
+to the project you share (or the git root of the current file, or the
+current directory). If your file differs from the one they commented on
+(you edited it since), you get a warning and each comment is moved to where
+its excerpt is now; one whose excerpt is not found stays at its original
+line and says so. A file you do not have is listed in a warning.
+
+The link is decoded by the codeshow program (`codeshow comments --json`),
+which gets it on standard input (not in its arguments). `codeshow comments
+<link>` in a terminal prints the comments too. `:Codeshow comments clear`
+removes them.
 
  vim:tw=78:ts=8:ft=help:norl:

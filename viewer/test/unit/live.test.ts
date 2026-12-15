@@ -68,7 +68,7 @@ test('live: loads and verifies manifests, reports state and cursor, long-polls w
 	assert.equal(live.snapshot!.id, m2.id);
 	assert.ok(live.snapshot!.files.has('b.go'));
 	assert.equal(calls[0], `${BASE}live/${ID}/live.json`);
-	assert.ok(calls.some(u => u.endsWith('/live.json?after=1&wait=25')), calls.join('\n'));
+	assert.ok(calls.some(u => u.endsWith('/live.json?after=1&wait=25&lafter=0')), calls.join('\n'));
 	assert.ok(calls.every(u => u.startsWith(BASE)));
 });
 
@@ -81,6 +81,20 @@ test('live: a cursor-only change does not reload the manifest', async () => {
 	const live = new LiveSession(ID, BASE + 'live/', BASE + 'snapshots/', { fetcher, sleep: async () => { } });
 	const evs = await collect(live, e => e.filter(x => x.kind === 'state').length >= 2);
 	assert.equal(evs.filter(e => e.kind === 'snapshot').length, 1);
+	assert.equal(calls.filter(u => u.includes('manifest.json')).length, 1);
+});
+
+test('live: reports the editor field (closed, no cursor) and its return with a new cursor', async () => {
+	const m1 = manifest({ 'a.go': 'x' });
+	const { fetcher, calls } = script([
+		st(1, { manifest: m1.id, cursor: { file: 'a.go', line: 1 } }),
+		st(2, { manifest: m1.id, editor: 'closed' }),
+		st(3, { manifest: m1.id, cursor: { file: 'a.go', line: 5 } }),
+	], { [m1.id]: m1.bytes });
+	const live = new LiveSession(ID, BASE + 'live/', BASE + 'snapshots/', { fetcher, sleep: async () => { } });
+	const evs = await collect(live, e => e.filter(x => x.kind === 'state').length >= 3);
+	const states = evs.flatMap(e => (e.kind === 'state' ? [e.state] : []));
+	assert.deepEqual(states.map(s => [s.editor, s.cursor?.line]), [[undefined, 1], ['closed', undefined], [undefined, 5]]);
 	assert.equal(calls.filter(u => u.includes('manifest.json')).length, 1);
 });
 

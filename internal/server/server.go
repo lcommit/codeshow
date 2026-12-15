@@ -63,10 +63,11 @@ type Server struct {
 	o   Options
 	hub *hub
 
-	keyRL *ratelimit.Limiter
-	ipRL  *ratelimit.Limiter
-	ips   *ratelimit.ClientIP
-	tmpRL *ratelimit.Limiter // per anonymous throwaway token
+	keyRL  *ratelimit.Limiter
+	ipRL   *ratelimit.Limiter
+	ips    *ratelimit.ClientIP
+	tmpRL  *ratelimit.Limiter // per anonymous throwaway token
+	liveRL *ratelimit.Limiter // live-layer messages per session (D193)
 
 	anonMu sync.Mutex // serialises anonymous and Discord session creation (limit checks)
 
@@ -100,6 +101,7 @@ func New(o Options) *Server {
 	s.keyRL = ratelimit.New(o.Limits.KeyRate, int(o.Limits.KeyRate*10))
 	s.ipRL = ratelimit.New(o.Limits.IPRate, int(o.Limits.IPRate*20))
 	s.tmpRL = ratelimit.New(o.Throwaway.PushRate, int(o.Throwaway.PushRate*10))
+	s.liveRL = ratelimit.New(LiveRate, LiveBurst)
 	ips, err := ratelimit.NewClientIP(o.Limits.TrustedProxies)
 	if err != nil {
 		o.Logger.Warn("trusted_proxies ignored", "err", err)
@@ -161,7 +163,10 @@ func (s *Server) Handler(publicOnly bool) http.Handler {
 		mux.HandleFunc("PUT /api/v1/sessions/{id}/manifest", s.auth(s.putManifest, push, tmp))
 		mux.HandleFunc("PATCH /api/v1/sessions/{id}/manifest", s.auth(s.patchManifest, push, tmp))
 		mux.HandleFunc("PUT /api/v1/sessions/{id}/cursor", s.auth(s.putCursor, push, tmp))
+		mux.HandleFunc("POST /api/v1/sessions/{id}/editor", s.auth(s.editorPresence, push, tmp))
 		mux.HandleFunc("POST /api/v1/sessions/{id}/end", s.auth(s.endSession, push, tmp))
+		mux.HandleFunc("GET /api/v1/sessions/{id}/ws", s.authLive(s.editorWS, push, tmp))
+		mux.HandleFunc("POST /api/v1/sessions/{id}/live", s.authLive(s.editorLive, push, tmp))
 		mux.HandleFunc("DELETE /api/v1/sessions/{id}", s.auth(s.deleteSession, push, tmp))
 		mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { jsonError(w, 404, "no such API endpoint") })
 		if s.o.Web != nil {
@@ -176,6 +181,8 @@ func (s *Server) Handler(publicOnly bool) http.Handler {
 	mux.HandleFunc("GET /site.json", s.siteJSON)
 	mux.HandleFunc("GET /live/{id}/live.json", s.liveJSON)
 	mux.HandleFunc("GET /live/{id}/events", s.liveEvents)
+	mux.HandleFunc("GET /live/{id}/ws", s.liveWS)
+	mux.HandleFunc("GET /live/{id}/buffers.json", s.buffersJSON)
 	mux.HandleFunc("GET /snapshots/{hash}/manifest.json", s.snapshotManifest)
 	mux.HandleFunc("GET /snapshots/{hash}/blobs/{sha}", s.snapshotBlob)
 	mux.HandleFunc("/snapshots/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
@@ -238,6 +245,7 @@ func (s *Server) Background(ctx context.Context, idle time.Duration) {
 		case <-ctx.Done():
 			return
 		case <-fast.C:
+			s.CheckEditors(ctx, time.Now())
 			// The admin CLI (another process) changed moderation/ownership state: drop the
 			// live-state cache so waiting viewers re-read from the database.
 			if e := s.o.Store.Epoch(ctx); e != epoch {
@@ -325,6 +333,17 @@ func readJSON(r *http.Request, max int64, v any) error {
 // auth requires a valid key ("Authorization: Bearer <key>") carrying at least one of scopes,
 // and applies the per-key rate limit.
 func (s *Server) auth(next func(http.ResponseWriter, *http.Request, *store.Key), scopes ...string) http.HandlerFunc {
+	return s.authRL(next, true, scopes...)
+}
+
+// authLive is auth for the live layer's endpoints: they have their own per-session limit
+// (liveRL, D193), so they do not spend the key's (or throwaway token's) request budget; the
+// HTTP fallback's batches would otherwise starve the streamer's saves.
+func (s *Server) authLive(next func(http.ResponseWriter, *http.Request, *store.Key), scopes ...string) http.HandlerFunc {
+	return s.authRL(next, false, scopes...)
+}
+
+func (s *Server) authRL(next func(http.ResponseWriter, *http.Request, *store.Key), limit bool, scopes ...string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		h := r.Header.Get("Authorization")
 		token, ok := strings.CutPrefix(h, "Bearer ")
@@ -335,7 +354,7 @@ func (s *Server) auth(next func(http.ResponseWriter, *http.Request, *store.Key),
 		}
 		token = strings.TrimSpace(token)
 		if strings.HasPrefix(token, store.TempPrefix) {
-			s.authTemp(w, r, token, next, scopes)
+			s.authTemp(w, r, token, next, limit, scopes)
 			return
 		}
 		k, err := s.o.Store.Authenticate(r.Context(), token)
@@ -366,9 +385,11 @@ func (s *Server) auth(next func(http.ResponseWriter, *http.Request, *store.Key),
 			jsonError(w, 403, "key lacks the "+strings.Join(scopes, " or ")+" scope")
 			return
 		}
-		if ok, retry := s.keyRL.Allow(fmt.Sprintf("key:%d", k.ID)); !ok {
-			tooMany(w, retry, "rate limit for this key")
-			return
+		if limit {
+			if ok, retry := s.keyRL.Allow(fmt.Sprintf("key:%d", k.ID)); !ok {
+				tooMany(w, retry, "rate limit for this key")
+				return
+			}
 		}
 		next(w, r, k)
 	}
@@ -386,7 +407,7 @@ func (s *Server) sessionGone(ctx context.Context, k *store.Key) bool {
 
 // authTemp authenticates an anonymous throwaway token: it may only use the endpoints that
 // allow the throwaway scope, only on its own session (ownSession), at the anonymous push rate.
-func (s *Server) authTemp(w http.ResponseWriter, r *http.Request, token string, next func(http.ResponseWriter, *http.Request, *store.Key), scopes []string) {
+func (s *Server) authTemp(w http.ResponseWriter, r *http.Request, token string, next func(http.ResponseWriter, *http.Request, *store.Key), limit bool, scopes []string) {
 	k, err := s.o.Store.AuthenticateTemp(r.Context(), token)
 	if err != nil {
 		if errors.Is(err, store.ErrThrowawayEnded) || errors.Is(err, store.ErrUnauthorized) {
@@ -406,9 +427,11 @@ func (s *Server) authTemp(w http.ResponseWriter, r *http.Request, token string, 
 		jsonError(w, 403, "a throwaway token can only push to its own session")
 		return
 	}
-	if ok, retry := s.tmpRL.Allow("tmp:" + k.SessionID); !ok {
-		tooMany(w, retry, "rate limit for this throwaway session")
-		return
+	if limit {
+		if ok, retry := s.tmpRL.Allow("tmp:" + k.SessionID); !ok {
+			tooMany(w, retry, "rate limit for this throwaway session")
+			return
+		}
 	}
 	next(w, r, k)
 }
@@ -574,6 +597,11 @@ func (s *Server) createSession(w http.ResponseWriter, r *http.Request, k *store.
 		jsonError(w, 500, "internal error")
 		return
 	}
+	if !req.Throwaway && k.ID != 0 {
+		if err := s.o.Store.SetSessionKey(r.Context(), ss.ID, k.ID); err != nil {
+			s.o.Logger.Error("record session key", "err", err)
+		}
+	}
 	s.hub.publish(ss)
 	base := s.baseURL(r)
 	s.o.Logger.Info("session started", "session", ss.ID, "key", k.Prefix, "throwaway", req.Throwaway)
@@ -592,10 +620,20 @@ func (s *Server) listSessions(w http.ResponseWriter, r *http.Request, k *store.K
 		jsonError(w, 500, "internal error")
 		return
 	}
+	keys, err := s.o.Store.SessionKeys(r.Context(), k.AccountID)
+	if err != nil {
+		jsonError(w, 500, "internal error")
+		return
+	}
 	base := s.baseURL(r)
 	out := []map[string]any{}
 	for _, ss := range list {
 		e := map[string]any{"id": ss.ID, "title": ss.Title, "started": snapshot.FormatTime(ss.Started), "ended": ss.Ended != nil, "link": LiveLink(base, ss.ID)}
+		// The key that created it (D215): its name and prefix, never the key.
+		if sk, ok := keys[ss.ID]; ok && !ss.Throwaway {
+			e["key_name"] = sk.Name
+			e["key_prefix"] = sk.Prefix
+		}
 		if ss.Final != "" {
 			e["final"] = ss.Final
 			e["frozen_link"] = FrozenLink(base, ss.Final)
@@ -836,6 +874,7 @@ func (s *Server) storeManifest(w http.ResponseWriter, r *http.Request, ss *store
 		return
 	}
 	s.hub.publish(upd)
+	s.hub.liveFiles(ss.ID, files)
 	writeJSON(w, 200, map[string]any{"manifest": hash, "seq": upd.Seq, "files": len(files)})
 }
 
@@ -926,8 +965,79 @@ func (s *Server) putCursor(w http.ResponseWriter, r *http.Request, k *store.Key)
 		jsonError(w, 500, "internal error")
 		return
 	}
+	s.hub.clearLiveCursor(ss.ID)
 	s.hub.publish(upd)
 	writeJSON(w, 200, map[string]any{"seq": upd.Seq})
+}
+
+// editorPresence is the editor's heartbeat (every 20 s while Neovim runs: {"id", "open": true})
+// and its goodbye on quitting ({"open": false}). Viewers see "the streamer's editor is closed"
+// once no editor of the session is connected (D173). Several editors (two Neovims in one
+// project) may share a session: it is closed only when all of them are.
+func (s *Server) editorPresence(w http.ResponseWriter, r *http.Request, k *store.Key) {
+	ss := s.ownSession(w, r, k)
+	if ss == nil {
+		return
+	}
+	var req struct {
+		ID   string `json:"id"`
+		Open bool   `json:"open"`
+	}
+	if err := readJSON(r, 4<<10, &req); err != nil {
+		jsonError(w, 400, "bad request: "+err.Error())
+		return
+	}
+	if !validEditorID(req.ID) {
+		jsonError(w, 400, "bad request: id must be 8-64 characters a-z, 0-9 or -")
+		return
+	}
+	if ss.Ended != nil {
+		jsonError(w, 409, "session has ended")
+		return
+	}
+	seq := ss.Seq
+	if s.hub.heartbeat(ss.ID, req.ID, req.Open, time.Now()) {
+		upd, err := s.o.Store.EditorChanged(r.Context(), ss.ID, !req.Open)
+		switch {
+		case errors.Is(err, store.ErrNotFound):
+			jsonError(w, 404, "no such session")
+			return
+		case errors.Is(err, store.ErrEnded):
+			jsonError(w, 409, "session has ended")
+			return
+		case err != nil:
+			jsonError(w, 500, "internal error")
+			return
+		}
+		s.hub.publish(upd)
+		seq = upd.Seq
+	}
+	writeJSON(w, 200, map[string]any{"seq": seq})
+}
+
+func validEditorID(id string) bool {
+	if len(id) < 8 || len(id) > 64 {
+		return false
+	}
+	for _, c := range id {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+			return false
+		}
+	}
+	return true
+}
+
+// CheckEditors marks sessions whose editors went silent (no heartbeat for EditorTimeout) as
+// closed and wakes their viewers. Background runs it every 2 s.
+func (s *Server) CheckEditors(ctx context.Context, now time.Time) {
+	for _, id := range s.hub.expireEditors(now) {
+		upd, err := s.o.Store.EditorChanged(ctx, id, true)
+		if err != nil {
+			s.hub.dropEditors(id)
+			continue
+		}
+		s.hub.publish(upd)
+	}
 }
 
 func (s *Server) endSession(w http.ResponseWriter, r *http.Request, k *store.Key) {
@@ -1052,7 +1162,9 @@ func (s *Server) serveLiveJSON(w http.ResponseWriter, r *http.Request, viaRelay 
 	}
 	after, aerr := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
 	wait, _ := strconv.Atoi(r.URL.Query().Get("wait"))
-	if aerr == nil && wait > 0 && st.Seq <= after && !st.Ended {
+	lafter := liveAfter(r) // -1: the viewer does not follow the live layer (an older viewer)
+	fresh := func(st LiveState) bool { return st.Seq > after || st.Ended || (lafter >= 0 && liveSeq(st) != lafter) }
+	if aerr == nil && wait > 0 && !fresh(st) {
 		if wait > 30 {
 			wait = 30
 		}
@@ -1064,7 +1176,7 @@ func (s *Server) serveLiveJSON(w http.ResponseWriter, r *http.Request, viaRelay 
 		timer := time.NewTimer(time.Duration(wait) * time.Second)
 		defer timer.Stop()
 	loop:
-		for st.Seq <= after && !st.Ended {
+		for !fresh(st) {
 			select {
 			case <-ch:
 				st, ch, err = s.hub.wake(r.Context(), id)
@@ -1075,6 +1187,14 @@ func (s *Server) serveLiveJSON(w http.ResponseWriter, r *http.Request, viaRelay 
 				if st.takenDown {
 					jsonError(w, 451, "this session was taken down by the server operator")
 					return
+				}
+				if st.Seq <= after && !st.Ended && fresh(st) {
+					// Only the live layer moved (typing, the cursor): gather a little more before
+					// answering, so a long-poll viewer is not asked back for every keystroke.
+					coalesce(r.Context(), liveCoalesce)
+					if st2, ch2, err := s.hub.wake(r.Context(), id); err == nil && !st2.takenDown {
+						st, ch = st2, ch2
+					}
 				}
 			case <-timer.C:
 				break loop
@@ -1118,15 +1238,21 @@ func (s *Server) serveLiveEvents(w http.ResponseWriter, r *http.Request, viaRela
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Accel-Buffering", "no")
 	w.WriteHeader(200)
-	var last int64 = -1
+	var last, lastLive int64 = -1, -1
 	ping := time.NewTicker(20 * time.Second)
 	defer ping.Stop()
 	for {
-		if st.Seq != last {
+		if st.Seq != last || liveSeq(st) != lastLive {
+			if st.Seq == last {
+				coalesce(r.Context(), liveCoalesce) // only the live layer moved: gather a little more
+				if st2, ch2, err := s.hub.wake(r.Context(), id); err == nil && !st2.takenDown {
+					st, ch = st2, ch2
+				}
+			}
 			b, _ := json.Marshal(st)
 			fmt.Fprintf(w, "id: %d\nevent: state\ndata: %s\n\n", st.Seq, b)
 			fl.Flush()
-			last = st.Seq
+			last, lastLive = st.Seq, liveSeq(st)
 			if st.Ended {
 				return
 			}

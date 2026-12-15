@@ -164,3 +164,30 @@ test('Follower: private and missing files do not open anything', () => {
 	// once the manifest has it, the same cursor opens it
 	assert.equal(f.update({ file: 'later.go' }, files('a', 'later.go')).reveal!.path, 'later.go');
 });
+
+test('Follower: a closed editor has nothing to follow; the next cursor after it reopens does', () => {
+	const m = new TabModel();
+	const f = new Follower(m);
+	f.update({ file: 'a.go', line: 3 }, files('a.go', 'b.go'));
+	assert.equal(f.target, 'a.go');
+	// closed: no jump, no target, even if a (stale) cursor were sent along
+	const r = f.update({ file: 'b.go', line: 9 }, files('a.go', 'b.go'), true);
+	assert.deepEqual(r, { status: { kind: 'closed' } });
+	assert.equal(f.target, undefined);
+	assert.equal(f.following, true); // the viewer's choice stays
+	assert.equal(view(m), 'a.go*!');
+	// back: the new cursor is followed
+	const back = f.update({ file: 'b.go', line: 2 }, files('a.go', 'b.go'));
+	assert.deepEqual(back.status, { kind: 'file', path: 'b.go' });
+	assert.equal(back.reveal!.path, 'b.go');
+	assert.equal(f.target, 'b.go');
+});
+
+test('Follower: browsing while the editor is closed stays browsing', () => {
+	const m = new TabModel();
+	const f = new Follower(m);
+	f.following = false;
+	assert.equal(f.update(undefined, files('a.go'), true).status.kind, 'closed');
+	assert.equal(f.following, false);
+	assert.equal(m.tabs.length, 0);
+});

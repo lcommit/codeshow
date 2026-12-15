@@ -45,6 +45,8 @@ func (s *Server) DiscordIngest() http.Handler {
 	mux.HandleFunc("PATCH /api/v1/sessions/{id}/manifest", s.authDiscord(s.patchManifest))
 	mux.HandleFunc("PUT /api/v1/sessions/{id}/cursor", s.authDiscord(s.putCursor))
 	mux.HandleFunc("POST /api/v1/sessions/{id}/end", s.authDiscord(s.endSession))
+	mux.HandleFunc("GET /api/v1/sessions/{id}/ws", s.authDiscord(s.editorWS))
+	mux.HandleFunc("POST /api/v1/sessions/{id}/live", s.authDiscord(s.editorLive))
 	mux.HandleFunc("DELETE /api/v1/sessions/{id}", s.authDiscord(s.deleteSession))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { jsonError(w, 404, "no such API endpoint") })
 	return s.limitIPs(mux)
@@ -206,6 +208,11 @@ func (s *Server) RelayRead(allow func(r *http.Request, sessionID string) bool) h
 	mux.HandleFunc("GET /live/{id}/events", func(w http.ResponseWriter, r *http.Request) {
 		if gate(r.PathValue("id"), r, w) {
 			s.serveLiveEvents(w, r, true)
+		}
+	})
+	mux.HandleFunc("GET /live/{id}/buffers.json", func(w http.ResponseWriter, r *http.Request) {
+		if gate(r.PathValue("id"), r, w) {
+			s.serveBuffersJSON(w, r, true)
 		}
 	})
 	mux.HandleFunc("GET /snapshots/{hash}/manifest.json", func(w http.ResponseWriter, r *http.Request) {
