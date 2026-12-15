@@ -175,8 +175,10 @@ local function attach()
       sync.rescan()
     end,
   })
+  -- Its own group: :Codeshow stop clears `group` (detach) while its /end may still be in
+  -- flight; quitting right after must still let sync.leave finish that stop.
   vim.api.nvim_create_autocmd("VimLeavePre", {
-    group = group,
+    group = vim.api.nvim_create_augroup("codeshow_leave", { clear = true }),
     callback = function()
       -- A keyed share stays live (viewers are told the editor is closed); an anonymous or
       -- Discord session is deleted (best effort, a few seconds at most).

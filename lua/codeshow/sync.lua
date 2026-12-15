@@ -1376,6 +1376,27 @@ function M.leave()
       return not S or (not S.busy and M.pending() == 0) or S.state == "offline" or S.retry_timer ~= nil
     end, 20)
   end
+  if S and S.want_end and S.session then
+    -- :Codeshow stop just before quitting: the stop wins over "stays live when you quit".
+    -- Let an /end already in flight finish, else send it now (up to ~3 s in all).
+    vim.wait(1500, function()
+      return not S or S.state == "ended" or (not S.busy and S.retry_timer == nil)
+    end, 20)
+    if S and S.state ~= "ended" then
+      local res = http.request_sync({ method = "POST", url = url("/api/v1/sessions/" .. S.session .. "/end"),
+        json = vim.empty_dict(), timeout = 3 }, 3500)
+      if (res.status >= 200 and res.status < 300) or res.status == 409 then
+        S.want_end = false
+        S.state = "ended"
+        local link = type(res.body) == "table" and res.body.link or nil
+        record_end("stop", link and { frozen_link = link } or {}, true)
+        return true
+      end
+    end
+    if S and S.state == "ended" then
+      return true
+    end
+  end
   if S and S.session and not S.no_presence then
     local res = http.request_sync({ method = "POST", url = url("/api/v1/sessions/" .. S.session .. "/editor"),
       json = { id = M.EDITOR_ID, open = false }, timeout = 2 }, 2200)
