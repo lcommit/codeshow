@@ -3,14 +3,17 @@
 // a sub-path by viewer/test/serve.mjs. Desktop Chromium, Firefox and WebKit; iPhone SE, iPhone 13
 // (WebKit) and Pixel 7 (Chromium). Checks: renders, no console errors, zero requests off the site's
 // own origin and sub-path, the embedded viewer loads and verifies the sample (and refuses a
-// tampered copy), install tabs by keyboard, old fragment links forward to view/, reduced motion,
+// tampered copy), the four everyday commands, the step-by-step guide (every step, system and setup
+// answer; deep links; no JavaScript; keyboard only), old fragment links forward to view/, reduced motion,
 // no horizontal scroll (also at 320 px), focus styles, headings, axe-core (WCAG 2 AA, real
 // contrast), page weight.
 //
 //   node site/test/e2e.mjs [project …]
 // Env: PLAYWRIGHT_DIR (default ~/.cache/codeshow-lite/playwright), AXE (path to axe.min.js,
 //      default ~/.cache/codeshow-landing/lh/node_modules/axe-core/axe.min.js), PORT (default 8480).
-// Writes docs/screens/landing-results.json (full runs) and docs/screens/landing-*.png.
+//      SCREENS_DIR (default docs/screens).
+// Writes landing-results.json (full runs; landing-results-installcmd.json for a build with
+// "installCmd") and landing-*.png, the guide's as landing-guide-*.png.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +23,8 @@ import { createRequire } from 'node:module';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const DIST = path.join(REPO, 'site/dist');
-const SCREENS = path.join(REPO, 'docs/screens');
+const SCREENS = process.env.SCREENS_DIR || path.join(REPO, 'docs/screens');
+fs.mkdirSync(SCREENS, { recursive: true });
 const PW = process.env.PLAYWRIGHT_DIR || path.join(os.homedir(), '.cache/codeshow-lite/playwright');
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(PW, 'browsers');
 const { chromium, firefox, webkit, devices } = createRequire(path.join(PW, 'package.json'))('playwright');
@@ -40,6 +44,8 @@ const SAMPLE = fs.readdirSync(path.join(DIST, 'snapshots'))[0];
 
 // ---- reporting ----------------------------------------------------------------------------------
 const results = [];
+// Which build is under test: code.latecommit.com's config has one install command instead of the choice.
+const VARIANT = /install\.sh/.test(fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')) ? '-installcmd' : '';
 const measures = {};
 function check(name, ok, detail = '') {
 	results.push({ name, ok: !!ok, detail: String(detail).slice(0, 400) });
@@ -74,6 +80,24 @@ async function shot1(page, name, opts) {
 	await page.screenshot({ path: path.join(SCREENS, f), caret: 'initial', ...opts }); // caret 'hide' injects a <style> the page's CSP (rightly) refuses
 	shots.push(f);
 }
+
+// The guide's screenshots (every step and branch): one desktop and one phone.
+const GUIDE_SHOTS = ['desktop-chromium', 'iphone-se'];
+async function shotEl(page, sel, name) {
+	await sleep(250); // a smooth scroll settles
+	const span = [Date.now(), 0];
+	shooting.push(span);
+	try {
+		// the sticky header would cover the element's top in a scrolled element screenshot
+		await page.evaluate(() => { document.querySelector('.nav').style.position = 'static'; });
+		await page.locator(sel).screenshot({ path: path.join(SCREENS, `landing-${name}.png`), caret: 'initial' });
+		shots.push(`landing-${name}.png`);
+	} finally {
+		await page.evaluate(() => { document.querySelector('.nav').style.position = ''; }).catch(() => {});
+		span[1] = Date.now();
+	}
+}
+const innerHeightOf = P => P.ctx.viewport.height;
 
 // ---- Pages-like servers -------------------------------------------------------------------------------
 const servers = [];
@@ -166,31 +190,154 @@ async function runProject(P) {
 	}), 15000, 50);
 	check(`${tag} Neovim mock: typing appears in the viewer strip (unsaved)`, mirrored && await page.locator('#term .term-mirror .mirror-dot').isVisible());
 
-	// Install tabs by keyboard (a config with "installCmd" shows one command instead of tabs).
-	await page.locator('#install').scrollIntoViewIfNeeded();
-	const hasTabs = await page.$('#tab-brew') !== null;
-	if (!hasTabs) {
-		const one = await page.evaluate(() => document.querySelector('#install .cmd code')?.textContent || '');
-		check(`${tag} one install command (installCmd config)`, /install\.sh/.test(one), one);
-	} else {
-	await page.focus('#tab-brew');
-	const sel = () => page.evaluate(() => {
-		const t = document.querySelector('#install [role="tab"][aria-selected="true"]');
-		const visible = [...document.querySelectorAll('#install [role="tabpanel"]')].filter(p => !p.hidden).map(p => p.id);
-		return `${t.id}|${document.activeElement.id}|${visible.join(',')}`;
-	});
-	const seq = [];
-	for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'End', 'Home', 'ArrowLeft']) {
-		await page.keyboard.press(key);
-		seq.push(await sel());
+	// "Every day": the four commands, right after the hero, before "How it works", with copy buttons.
+	{
+		const ev = await page.evaluate(() => ({
+			code: [...document.querySelectorAll('#everyday .cmds code')].map(c => c.textContent),
+			copies: [...document.querySelectorAll('#everyday .cmds .copy')].map(b => b.dataset.copy ?? b.parentElement.querySelector('code').textContent),
+			afterHero: document.querySelector('.hero')?.nextElementSibling?.id,
+			nextIsHow: document.getElementById('everyday')?.nextElementSibling?.id,
+			small: document.querySelector('#everyday > .wrap > .small')?.textContent || '',
+		}));
+		check(`${tag} "Every day": exactly the four commands, right after the hero and before How it works`, JSON.stringify(ev.code) === JSON.stringify([':Codeshow start', ':Codeshow share <file or folder>', ':Codeshow link', ':Codeshow history'])
+			&& ev.afterHero === 'everyday' && ev.nextIsHow === 'how', JSON.stringify(ev));
+		check(`${tag} "Every day": a copy button on each command (share copies ":Codeshow share ")`, JSON.stringify(ev.copies) === JSON.stringify([':Codeshow start', ':Codeshow share ', ':Codeshow link', ':Codeshow history']), ev.copies.join(' | '));
+		check(`${tag} "Every day": :Codeshow stop and lowercase :codeshow mentioned once, small`, /:Codeshow stop ends the share and freezes a snapshot \(unless you chose throwaway sessions\)/.test(ev.small) && /Lowercase works too: :codeshow start/.test(ev.small), ev.small);
+		await page.locator('#everyday .cmds .copy').first().click();
+		check(`${tag} "Every day": Copy answers (Copied, or Selected without clipboard access)`, await until(async () => /^(Copied|Selected)$/.test(await page.locator('#everyday .cmds .copy').first().textContent()), 2000));
+		await page.locator('#everyday').scrollIntoViewIfNeeded();
+		check(`${tag} "Every day": no horizontal scroll`, await noHScroll(page));
+		if (GUIDE_SHOTS.includes(P.name)) {
+			await shotEl(page, '#everyday', `guide-${P.name}-everyday`);
+		}
 	}
-	check(`${tag} install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)`, seq.join(' ') === [
-		'tab-apt|tab-apt|pane-apt', 'tab-dnf|tab-dnf|pane-dnf', 'tab-brew|tab-brew|pane-brew', 'tab-dnf|tab-dnf|pane-dnf', 'tab-brew|tab-brew|pane-brew', 'tab-dnf|tab-dnf|pane-dnf',
-	].join(' '), seq.join(' '));
-	await page.keyboard.press('Tab');
-	check(`${tag} Tab from the tab list moves into the shown panel`, await page.evaluate(() => document.activeElement.id === 'pane-dnf' || document.activeElement.closest('#pane-dnf') !== null), await page.evaluate(() => document.activeElement.id || document.activeElement.className));
-	const aptCmd = await page.evaluate(() => document.querySelector('#pane-apt code').textContent);
-	check(`${tag} install commands are the README's`, fs.readFileSync(path.join(REPO, 'README.md'), 'utf8').includes(aptCmd.split('<')[0]) && aptCmd.startsWith('sudo apt install ./codeshow_'), aptCmd);
+
+	// The guide: one step at a time, Back / Next, progress, branches by answer, deep links, start over.
+	{
+		const G = () => page.evaluate(() => ({
+			progress: document.getElementById('guide-progress').textContent,
+			steps: [...document.querySelectorAll('.steps > .step')].filter(s => !s.hidden).map(s => s.id),
+			branches: [...document.querySelectorAll('#guide .branch')].filter(b => b.offsetParent !== null).map(b => b.dataset.when),
+			after: document.querySelector('#guide .after')?.offsetParent != null,
+			focus: document.activeElement.tagName + ':' + (document.activeElement.closest('.step')?.id || ''),
+			hash: location.hash,
+			dots: document.querySelectorAll('.guide-dots i').length,
+			on: [...document.querySelectorAll('.guide-dots i')].findIndex(d => d.className === 'on'),
+			back: !document.getElementById('guide-back').hidden,
+			next: document.getElementById('guide-next').hidden ? '' : document.getElementById('guide-next').textContent,
+			os: document.querySelector('input[name="os"]:checked')?.value || '',
+			setup: document.querySelector('input[name="setup"]:checked')?.value || '',
+		}));
+		const shots_ = GUIDE_SHOTS.includes(P.name);
+		await page.locator('#how').scrollIntoViewIfNeeded();
+		let g = await G();
+		check(`${tag} guide: only step 1 shown, "Step 1 of 6", 7 dots, no Back, Next names step 2`, g.steps.join() === 'install' && g.progress === 'Step 1 of 6: Install' && g.dots === 7 && g.on === 0 && !g.back && g.next === 'Next: Set up', JSON.stringify(g));
+		const osRadios = await page.$$eval('input[name="os"]', rs => rs.map(r => r.value));
+		if (osRadios.length) {
+			check(`${tag} guide, install: a system is preselected and only its command is shown`, g.os && g.branches.join() === `os=${g.os}`, JSON.stringify(g));
+			const want = { mac: /^brew install lcommit\/codeshow\/codeshow$/, apt: /^sudo apt install \.\/codeshow_<version>_amd64\.deb$/, dnf: /^sudo dnf copr enable lcommit\/codeshow && sudo dnf install codeshow$/, other: null };
+			const seen = [];
+			for (const v of ['apt', 'dnf', 'other', 'mac']) {
+				await page.click(`label:has(#os-${v})`);
+				g = await G();
+				const codes = await page.$$eval('#install .branch', bs => bs.filter(b => b.offsetParent !== null).flatMap(b => [...b.querySelectorAll('.cmd code')].map(c => c.textContent)));
+				const ok = g.os === v && g.branches.join() === `os=${v}` && (want[v] ? codes.length === 1 && want[v].test(codes[0]) : codes.length === 0) && await noHScroll(page);
+				seen.push(`${v}:${ok ? 'ok' : codes.join('/') + g.branches.join()}`);
+				if (shots_) {
+					await shotEl(page, '#guide', `guide-${P.name}-1-install-${v}`);
+				}
+			}
+			check(`${tag} guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)`, seen.every(s => s.endsWith(':ok')), seen.join(' '));
+			const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
+			const cmds = await page.$$eval('#install .branch .cmd code', cs => cs.map(c => c.textContent));
+			check(`${tag} install commands are the README's`, cmds.length === 3 && cmds.every(c => readme.includes(c)), cmds.join(' | '));
+		} else {
+			const one = await page.evaluate(() => [...document.querySelectorAll('#install .cmd code')].map(c => c.textContent));
+			check(`${tag} one install command (installCmd config), no system choice`, one.length === 1 && /install\.sh/.test(one[0]) && g.branches.length === 0 && !await page.$('#install fieldset'), one.join(' | '));
+			if (shots_) {
+				await shotEl(page, '#guide', `guide-${P.name}-1-install`);
+			}
+		}
+		await page.click('#guide-next');
+		g = await G();
+		check(`${tag} guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address`, g.steps.join() === 'setup' && g.focus === 'H3:setup' && g.progress === 'Step 2 of 6: Set up' && g.on === 1 && g.back && g.hash === '#setup', JSON.stringify(g));
+		check(`${tag} guide, setup: asks "What's your setup?", no branch shown before an answer`, g.branches.length === 0 && !g.after && /What's your setup\?/.test(await page.textContent('#setup legend')), JSON.stringify(g));
+		if (shots_) {
+			await shotEl(page, '#guide', `guide-${P.name}-2-setup-question`);
+		}
+		const setups = await page.$$eval('input[name="setup"]', rs => rs.map(r => r.value));
+		check(`${tag} guide, setup: the choices are what codeshow setup offers (no hosted choice without "hostedServer")`, setups.join() === 'given,own,local', setups.join());
+		const expect = {
+			given: t => /Use a server address/.test(t) && /Paste the key/.test(t) && /No key/.test(t) && /Sign in with your browser/.test(t) && /Nothing is shown, not even dots/.test(t) && !/keys new/.test(t) && !/Run one on this computer/.test(t),
+			own: t => /codeshow serve --public-url/.test(t) && /codeshow keys new/.test(t) && /self-hosting guide/.test(t) && !/Run one on this computer/.test(t),
+			local: t => /Run one on this computer/.test(t) && /Use the key of the server on this computer/.test(t) && /Only you can open these links/.test(t) && !/keys new/.test(t),
+		};
+		check(`${tag} guide, setup: the Snapshots question of codeshow setup is explained, its screen first`, await page.evaluate(() => /Keep a snapshot after the stream\?/.test(document.querySelector('#guide .after').textContent) && document.querySelector('#guide .after [role=tab]')?.textContent === 'Snapshots'));
+		const res = [];
+		for (const v of setups) {
+			await page.click(`label:has(#setup-${v})`);
+			g = await G();
+			// the instructions, not the setup screens (which show every menu choice)
+			const text = await page.evaluate(() => [...document.querySelectorAll('#setup .branch')].filter(b => b.offsetParent !== null).map(b => [...b.children].filter(c => !c.matches('.tabs')).map(c => c.textContent).join(' ')).join(' '));
+			res.push(`${v}:${g.setup === v && g.branches.join() === `setup=${v}` && g.after && expect[v](text) && await noHScroll(page) ? 'ok' : JSON.stringify(g)}`);
+			if (shots_) {
+				await shotEl(page, '#guide', `guide-${P.name}-2-setup-${v}`);
+			}
+		}
+		check(`${tag} guide, setup: each answer shows only its own instructions, then "what to share"`, res.every(r => r.endsWith(':ok')), res.join(' '));
+		await page.click('#guide-back');
+		g = await G();
+		check(`${tag} guide: Back returns to step 1 with focus on its heading; answers kept`, g.steps.join() === 'install' && g.focus === 'H3:install' && !g.back && g.setup === 'local' && g.hash === '#install', JSON.stringify(g));
+		const labels = [];
+		const covered = [];
+		for (let i = 0; i < 6; i++) {
+			await page.click('#guide-next');
+			g = await G();
+			labels.push(`${g.steps.join()}|${g.progress}|${g.focus}`);
+			// the progress line is not left under the sticky header after the guide scrolled to it
+			await sleep(700);
+			covered.push(await page.evaluate(() => document.getElementById('guide-progress').getBoundingClientRect().top < document.querySelector('.nav').getBoundingClientRect().bottom - 1 ? document.getElementById('guide-progress').textContent : ''));
+			if (shots_ && i >= 1) {
+				await shotEl(page, '#guide', `guide-${P.name}-${['', '', '3-share', '4-go-live', '4h-find-link', '5-archive', '6-unshare'][i + 1]}`);
+			}
+			check(`${tag} guide step ${g.steps.join()}: no horizontal scroll`, await noHScroll(page));
+		}
+		check(`${tag} guide: Next walks every step in order with the right progress and focus`, labels.join(' ') === [
+			'setup|Step 2 of 6: Set up|H3:setup', 'share|Step 3 of 6: Add files|H3:share', 'go-live|Step 4 of 6: Share the link|H3:go-live',
+			'find-link|Step 4½ of 6: Find it again|H3:find-link', 'archive|Step 5 of 6: Stop and archive|H3:archive', 'unshare|Step 6 of 6: Remove a file|H3:unshare'].join(' '), labels.join(' '));
+		check(`${tag} guide: after Next the progress line is never under the sticky header`, covered.every(c => !c), covered.filter(Boolean).join(' | '));
+		g = await G();
+		check(`${tag} guide: no Next on the last step`, g.next === '' && g.back && g.on === 6, JSON.stringify(g));
+		await page.reload();
+		await page.goto(`${BASE}#setup`);
+		g = await G();
+		check(`${tag} guide: answers remembered in the tab (reload, then #setup)`, g.steps.join() === 'setup' && g.setup === 'local' && g.branches.join() === 'setup=local', JSON.stringify(g));
+		if (P.ctx.isMobile) {
+			const small = await page.evaluate(() => [...document.querySelectorAll('#guide-next, #guide-back, #guide-restart, #setup .choice label')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.height < 44).length);
+			check(`${tag} guide: buttons and choices at least 44 px tall`, small === 0, `${small} too small`);
+		}
+		await page.click('#guide-restart');
+		g = await G();
+		check(`${tag} guide: Start over goes back to step 1 and forgets the answers`, g.steps.join() === 'install' && g.focus === 'H3:install' && g.hash === '#install'
+			&& await page.evaluate(() => sessionStorage.getItem('codeshow-guide')) !== null && JSON.parse(await page.evaluate(() => sessionStorage.getItem('codeshow-guide'))).setup === '', JSON.stringify(g));
+		// the hero's "Get started" (#install) from another step
+		await page.goto(`${BASE}#archive`);
+		await page.evaluate(() => scrollTo(0, 0));
+		await page.click('.hero .btn.primary');
+		await until(async () => (await G()).steps.join() === 'install', 3000);
+		g = await G();
+		check(`${tag} guide: "Get started" opens step 1 from any step`, g.steps.join() === 'install' && await page.locator('#install h3').isVisible(), JSON.stringify(g));
+		// Deep links: a fresh tab on each step's address opens the guide there, in view.
+		const deep = [];
+		for (const id of ['install', 'setup', 'share', 'go-live', 'find-link', 'archive', 'unshare']) {
+			const p2 = await ctx.newPage();
+			await p2.goto(`${BASE}#${id}`, { waitUntil: 'load' });
+			await sleep(300);
+			const r = await p2.evaluate(() => ({ steps: [...document.querySelectorAll('.steps > .step')].filter(s => !s.hidden).map(s => s.id).join(), top: document.querySelector('.steps > .step:not([hidden]) h3').getBoundingClientRect().top }));
+			deep.push(`${id}:${r.steps === id && r.top >= 56 && r.top < innerHeightOf(P) ? 'ok' : JSON.stringify(r)}`);
+			await p2.close();
+		}
+		check(`${tag} guide: deep links open the guide at that step, in view below the sticky header`, deep.every(d => d.endsWith(':ok')), deep.join(' '));
 	}
 
 	// The embedded viewer: loads when scrolled into view, then verifies the sample snapshot.
@@ -235,9 +382,6 @@ async function runProject(P) {
 		await sleep(300);
 		await shot(page, `${P.name}-comments`);
 	}
-	await page.locator('#setup').scrollIntoViewIfNeeded();
-	await sleep(300);
-	await shot(page, `${P.name}-setup`);
 	check(`${tag} no horizontal scroll after the viewer loaded`, await noHScroll(page));
 	check(`${tag} no console errors`, w.errs.length === 0, w.errs.join(' | '));
 	check(`${tag} zero requests off the site's origin and sub-path`, offSite(w).length === 0 && w.reqs.length > 0, offSite(w).join(' ') || `${w.reqs.length} requests, all under ${BASE}`);
@@ -379,11 +523,136 @@ async function extras() {
 				problems.push(`${r.id}: ${why.join(', ')}`);
 			}
 		}
-		const order = ['skip', 'brand', 'btn', ...(stops.some(x => x === 'tab-brew') ? ['tab-brew'] : []), 'copy', 'tab-f-server', 'frame', 'doc-list'].map(k => stops.findIndex(x => x === k || x.startsWith(k)));
+		const order = ['skip', 'brand', 'btn', 'copy', 'guide-restart', ...(stops.some(x => x.startsWith('os-')) ? ['os-'] : []), 'guide-next', 'doc-list'].map(k => stops.findIndex(x => x === k || x.startsWith(k)));
 		const wantLast = await page.evaluate(() => [...document.querySelectorAll('a[href], button:not([hidden]), [tabindex="0"]')].filter(e => e.offsetParent !== null).at(-1)?.textContent.trim());
 		const last = await page.evaluate(() => window.__stops.at(-1)?.textContent.trim());
 		check(`[extras] tab order (${label}): ${stops.length} stops in page order, all visible and unobscured with a focus ring, none hidden, ends at "${last}"`, problems.length === 0 && last === wantLast && stops.length > 15, problems.join(' | ') || stops.join(' '));
 		await ctx.close();
+	}
+	// The guide without JavaScript: every step and every branch shown as a plain list, the
+	// questions and the Back/Next bar (which need JavaScript) left out.
+	for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['320 px', { width: 320, height: 640 }]]) {
+		const ctx = await browser.newContext({ viewport: vp, javaScriptEnabled: false });
+		const page = await ctx.newPage();
+		await page.goto(`${BASE}#archive`);
+		await until(async () => page.evaluate(() => Math.abs(document.querySelector('#archive').getBoundingClientRect().top) < innerHeight), 3000); // smooth scrolling
+		const r = await page.evaluate(() => ({
+			steps: [...document.querySelectorAll('.steps > .step')].filter(s => s.offsetParent !== null).map(s => s.id).join(),
+			branches: [...document.querySelectorAll('#guide .branch')].map(b => b.offsetParent !== null),
+			questions: [...document.querySelectorAll('#guide fieldset')].filter(f => f.offsetParent !== null).length,
+			bars: [...document.querySelectorAll('.guide-head, .guide-nav')].filter(f => f.offsetParent !== null).length,
+			after: document.querySelector('#guide .after').offsetParent !== null,
+			archiveTop: document.querySelector('#archive').getBoundingClientRect().top,
+		}));
+		check(`[extras] no JavaScript (${label}): all 7 steps and every branch shown, no questions or Back/Next`, r.steps === 'install,setup,share,go-live,find-link,archive,unshare' && r.branches.length >= 3 && r.branches.every(Boolean) && r.after && r.questions === 0 && r.bars === 0, JSON.stringify(r));
+		check(`[extras] no JavaScript (${label}): #archive still lands on step 5; no horizontal scroll`, r.archiveTop >= 0 && r.archiveTop < vp.height && await noHScroll(page), r.archiveTop);
+		if (label === 'desktop') {
+			await shotEl(page, '#guide', 'guide-nojs-desktop');
+		}
+		await ctx.close();
+	}
+	// The guide by keyboard only: arrows change the system, Tab reaches Next, Enter moves on and
+	// focus lands on the new step's heading; Space picks a setup; Back returns.
+	{
+		const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+		const page = await ctx.newPage();
+		await page.goto(`${BASE}#install`);
+		await sleep(300);
+		const tabTo = async (pred, max = 40) => {
+			for (let i = 0; i < max; i++) {
+				await page.keyboard.press('Tab');
+				if (await page.evaluate(pred)) {
+					return true;
+				}
+			}
+			return false;
+		};
+		await page.focus('#install h3');
+		const hasOs = await page.$('#os-mac') !== null;
+		let ok = true;
+		const log = [];
+		if (hasOs) {
+			ok &&= await tabTo(() => document.activeElement.name === 'os');
+			const before = await page.evaluate(() => document.activeElement.value);
+			await page.keyboard.press('ArrowDown');
+			const after = await page.evaluate(() => ({ v: document.querySelector('input[name="os"]:checked').value, shown: [...document.querySelectorAll('#install .branch')].filter(b => b.offsetParent !== null).map(b => b.dataset.when).join() }));
+			log.push(`os ${before}→${after.v} (${after.shown})`);
+			ok &&= after.v !== before && after.shown === `os=${after.v}`;
+		}
+		ok &&= await tabTo(() => document.activeElement.id === 'guide-next');
+		await page.keyboard.press('Enter');
+		ok &&= await page.evaluate(() => document.activeElement.matches('#setup h3'));
+		log.push(`next→${await page.evaluate(() => document.activeElement.tagName + (document.activeElement.closest('.step')?.id || ''))}`);
+		ok &&= await tabTo(() => document.activeElement.name === 'setup');
+		await page.keyboard.press('Space');
+		await page.keyboard.press('ArrowDown');
+		const pick = await page.evaluate(() => ({ v: document.querySelector('input[name="setup"]:checked')?.value, shown: [...document.querySelectorAll('#setup .branch')].filter(b => b.offsetParent !== null).map(b => b.dataset.when).join() }));
+		log.push(`setup ${JSON.stringify(pick)}`);
+		ok &&= pick.v === 'own' && pick.shown === 'setup=own';
+		ok &&= await tabTo(() => document.activeElement.id === 'guide-back');
+		await page.keyboard.press('Enter');
+		ok &&= await page.evaluate(() => document.activeElement.matches('#install h3'));
+		const ring = await page.evaluate(() => { const b = document.getElementById('guide-next'); b.focus(); return getComputedStyle(b).outlineStyle; });
+		check('[extras] the guide by keyboard only (arrows, Tab, Space, Enter; focus moves to each step heading)', ok && ring !== 'none', log.join(' · '));
+		await ctx.close();
+	}
+	// The system is preselected from the browser's user agent (the reader can change it).
+	if (await (async () => { const c = await browser.newContext(); const p = await c.newPage(); await p.goto(BASE); const has = await p.$('#os-mac') !== null; await c.close(); return has; })()) {
+		const uas = {
+			mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+			apt: 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
+			dnf: 'Mozilla/5.0 (X11; Fedora; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0',
+			other: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+		};
+		const got = [];
+		for (const [want, ua] of Object.entries(uas)) {
+			const c = await browser.newContext({ userAgent: ua });
+			const p = await c.newPage();
+			await p.goto(BASE);
+			got.push(`${want}:${await p.evaluate(() => document.querySelector('input[name="os"]:checked')?.value)}`);
+			await c.close();
+		}
+		check('[extras] the system is preselected from the user agent (macOS, Ubuntu, Fedora, Windows → other)', got.every(g => g.split(':')[0] === g.split(':')[1]), got.join(' '));
+	}
+	// Copy buttons copy the real command (Chromium, clipboard allowed).
+	{
+		const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
+		const page = await ctx.newPage();
+		await page.goto(BASE);
+		const got = [];
+		for (const i of [0, 1, 3]) {
+			await page.locator('#everyday .cmds .copy').nth(i).click();
+			await sleep(150);
+			got.push(await page.evaluate(() => navigator.clipboard.readText()));
+		}
+		check('[extras] "Every day" Copy puts the command in the clipboard', JSON.stringify(got) === JSON.stringify([':Codeshow start', ':Codeshow share ', ':Codeshow history']), JSON.stringify(got));
+		await ctx.close();
+	}
+	// A site config with "hostedServer" adds the hosted choice (built into a scratch folder).
+	{
+		const tdir = fs.mkdtempSync(path.join(os.tmpdir(), 'codeshow-landing-hosted-'));
+		const conf = path.join(tdir, 'site.json');
+		fs.writeFileSync(conf, JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(REPO, 'site/site.config.json'), 'utf8')), hostedServer: 'https://hosted.example.com' }));
+		const out = path.join(tdir, 'dist');
+		const built = await new Promise(res => { const p = spawn(process.execPath, [path.join(REPO, 'site/build.mjs'), out], { stdio: 'ignore', env: { ...process.env, CODESHOW_SITE_CONFIG: conf } }); p.on('exit', c => res(c === 0)); });
+		let r = {};
+		if (built) {
+			const port = PORT + 3;
+			await serve(out, port, PREFIX);
+			const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+			const page = await ctx.newPage();
+			const w = watch(ctx, page);
+			await page.goto(`http://127.0.0.1:${port}/${PREFIX}/#setup`);
+			const choices = await page.$$eval('input[name="setup"]', rs => rs.map(r => r.value).join());
+			await page.click('label:has(#setup-hosted)');
+			r = await page.evaluate(() => ({ shown: [...document.querySelectorAll('#setup .branch')].filter(b => b.offsetParent !== null).map(b => b.dataset.when).join(), text: [...document.querySelectorAll('#setup .branch')].filter(b => b.offsetParent !== null).map(b => b.textContent).join('') }));
+			r.choices = choices;
+			r.errs = w.errs.length;
+			await shotEl(page, '#guide', 'guide-desktop-chromium-2-setup-hosted');
+			await ctx.close();
+		}
+		check('[extras] "hostedServer" config: the hosted choice appears and shows only sign-in with that address', built && r.choices === 'given,own,hosted,local' && r.shown === 'setup=hosted' && /hosted\.example\.com/.test(r.text) && /Sign in with your browser/.test(r.text) && r.errs === 0, JSON.stringify({ ...r, text: undefined }));
+		fs.rmSync(tdir, { recursive: true, force: true });
 	}
 	// "Load the viewer" by keyboard: focus moves into the viewer (the button it was on is gone).
 	{
@@ -455,10 +724,21 @@ async function extras() {
 			await page.goto(BASE);
 			await sleep(4500); // animation finished
 			await page.evaluate(axe);
-			const r = await page.evaluate(async () => {
+			const run = () => page.evaluate(async () => {
 				const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, exclude: [['#demo'], ['#cdemo']] });
 				return { violations: res.violations.map(v => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')}`), passes: res.passes.length, contrast: res.passes.some(p => p.id === 'color-contrast') };
 			});
+			const r = await run();
+			// …and the guide on its other steps, each setup answer open
+			await page.click('#guide-next');
+			for (const v of await page.$$eval('input[name="setup"]', rs => rs.map(x => x.value))) {
+				await page.click(`label:has(#setup-${v})`);
+				r.violations.push(...(await run()).violations.map(x => `[setup=${v}] ${x}`));
+			}
+			for (let i = 0; i < 5; i++) {
+				await page.click('#guide-next');
+				r.violations.push(...(await run()).violations.map(x => `[step ${i + 3}] ${x}`));
+			}
 			measures[`axe ${label}: rules passed`] = r.passes;
 			check(`[extras] axe-core WCAG 2.1 AA (${label}): no violations, colour contrast checked`, r.violations.length === 0 && r.contrast, r.violations.join(' | ') || `${r.passes} rules pass`);
 			await ctx.close();
@@ -480,11 +760,20 @@ async function extras() {
 			await sleep(60);
 			ok &&= await noHScroll(page);
 		}
-		for (const id of ['tab-f-key', 'tab-f-share', 'tab-f-done']) {
-			await page.click(`#${id}`);
+		// every step of the guide, every setup answer and every setup screen
+		await page.goto(`${BASE}#setup`);
+		for (const v of await page.$$eval('input[name="setup"]', rs => rs.map(r => r.value))) {
+			await page.click(`label:has(#setup-${v})`);
+			for (const t of await page.$$eval('#setup [role="tab"]', ts => ts.filter(t => t.offsetParent !== null).map(t => t.id))) {
+				await page.click(`#${t}`);
+				ok &&= await noHScroll(page);
+			}
+		}
+		for (let i = 0; i < 5; i++) {
+			await page.click('#guide-next');
 			ok &&= await noHScroll(page);
 		}
-		check('[extras] 320 px: no horizontal scroll anywhere (setup frames scroll inside their box)', ok, await page.evaluate(() => `${document.documentElement.scrollWidth}/${innerWidth}`));
+		check('[extras] 320 px: no horizontal scroll anywhere, every guide step and branch (setup frames scroll inside their box)', ok, await page.evaluate(() => `${document.documentElement.scrollWidth}/${innerWidth}`));
 		check('[extras] 320 px, whole page scrolled (every lazy image, the demo): zero requests off the site, no console errors', offSite(w).length === 0 && w.errs.length === 0 && w.reqs.some(u => u.includes('viewer-phone.webp')) && w.reqs.some(u => u.includes('/view/')), offSite(w).join(' ') || w.errs.join(' | ') || `${w.reqs.length} requests`);
 		await page.evaluate(() => window.scrollTo(0, 0));
 		await shot(page, 'w320-top');
@@ -593,6 +882,6 @@ if (!only.length || only.includes('extras')) {
 const failed = results.filter(r => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
 if (!only.length) {
-	fs.writeFileSync(path.join(SCREENS, 'landing-results.json'), JSON.stringify({ when: new Date().toISOString(), sample: SAMPLE, results, measures, shots }, null, 1) + '\n');
+	fs.writeFileSync(path.join(SCREENS, `landing-results${VARIANT}.json`), JSON.stringify({ when: new Date().toISOString(), sample: SAMPLE, results, measures, shots }, null, 1) + '\n');
 }
 process.exit(failed.length ? 1 : 0);

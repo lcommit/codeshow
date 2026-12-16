@@ -2247,3 +2247,48 @@ clash with the throwaway-sessions branch (D77+).
   "(named … in the link)", and a different link title is called out. Fallback excerpts are labelled
   "Code excerpt from the link (not verified)".
 - **U+061C** (Arabic letter mark), a bidi control, is refused like the others, on both sides.
+
+### D219. Landing page: the four commands first, then a guided setup
+- **"Every day: four commands"** comes right after the hero: `:Codeshow start`, `:Codeshow share
+  <file or folder>`, `:Codeshow link`, `:Codeshow history`, each with Copy and one line. The share
+  button copies `:Codeshow share ` (the placeholder is not copied). One small line under it names
+  `:Codeshow stop` and says lowercase `:codeshow` works (plugin/codeshow.lua's abbreviation).
+- **"How it works" is a guide**: one step at a time, Back / Next ("Next: <step>"), "Step N of 6:
+  <title>" in a polite live region, 7 dots (4½ is its own step), Start over. Focus moves to the
+  step heading (h3, tabindex -1). The answers and step are kept in sessionStorage
+  (`codeshow-guide`). Each step change replaces the address's hash with the step's id, so a copied
+  address opens the same step. Without JavaScript every step and every branch is shown; the
+  questions and the Back/Next bar are `hidden` until the script shows them.
+- **Install** asks "Your system": macOS, Ubuntu or Debian, Fedora, Something else. It is
+  preselected from the user agent (Fedora/Ubuntu/Debian named in it, Windows → something else, other
+  Linux → Ubuntu or Debian, phones and the rest → macOS). A build with `installCmd`
+  (code.latecommit.com) has no question: the one installer command is the step, as before, inside
+  the same install markers.
+- **Set up: "What's your setup?"** The choices follow `codeshow setup`'s server screen
+  (internal/setup/wizard.go): "Use a server address" covers both "someone gave me an address and a
+  key" and "I run my own server", which differ only in what comes before setup (`codeshow serve`,
+  `codeshow keys new`). "Run one on this computer" is "Just try it on this computer" (only you can
+  open the links). The hosted choice ("Use a server address" + "Sign in with your browser") appears
+  only when the site config has `"hostedServer": "https://…"`. Neither site.config.json nor
+  code.latecommit.com.json has one, so neither shows it today. Discord is not a choice of its own:
+  it needs a relay address from an operator, so one small line links docs/DISCORD.md. "What to
+  share" is common to all and shown after any answer. Frames: the single-user run's server,
+  address, key-pasted and key-saved screens; the hosted run's server and browser-key screens for
+  the hosted branch; the single-user run's share tree, home refusal and summary for everyone. There
+  are no frames for "on this computer"; it is described in text.
+- Review fix: setup's **Snapshots** screen ("Keep a snapshot after the stream?") sits between Key
+  and What to share for every server choice except Discord and no-key, so the common tail is
+  "snapshots and what to share", its screen first. Step 5 and the everyday `:Codeshow stop` line
+  say that throwaway sessions are deleted instead of frozen. The "given" branch notes the two key
+  alternatives setup may offer there (No key on servers that allow it; browser sign-in on hosted).
+- The steps' facts are unchanged, only shorter; "Archive" is now "Stop and archive", "Add a file"
+  is "Add files".
+- **Nav on narrow phones** (it already wrapped at 320 px after "Late Commit" was added): below
+  480 px "Late Commit" is left to the footer; below 360 px "How it works" goes too, as before.
+- Tests (site/test/e2e.mjs): the four commands and their copy buttons, the guide in every browser
+  and phone (Next/Back/progress/focus, each system's command, each setup answer's instructions,
+  memory across reload, Start over, "Get started", deep links landing below the sticky header,
+  44 px targets on phones), and once each: no JavaScript, keyboard only, user-agent preselection,
+  clipboard contents, a scratch build with `hostedServer`, axe on every step and setup answer, and
+  320 px over every step and branch. A deep link scrolls instantly, not smoothly, and again on
+  `load` unless the reader has scrolled (fonts and the hero moved it on Pixel 7).

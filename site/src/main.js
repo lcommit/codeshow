@@ -1,4 +1,4 @@
-// codeshow landing page: tabs, copy buttons, the Neovim mock, the lazily loaded viewer demo.
+// codeshow landing page: the step-by-step guide, tabs, copy buttons, the Neovim mock, the lazily loaded viewer demo.
 // No framework, no requests to other sites.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +36,7 @@ for (const box of document.querySelectorAll('[data-tabs]')) {
 // ---- copy buttons --------------------------------------------------------------------------------
 for (const b of document.querySelectorAll('.copy')) {
 	b.addEventListener('click', async () => {
-		const text = b.parentElement.querySelector('code').textContent;
+		const text = b.dataset.copy ?? b.parentElement.querySelector('code').textContent;
 		try {
 			await navigator.clipboard.writeText(text);
 			b.textContent = 'Copied';
@@ -153,4 +153,121 @@ if (demo) {
 const cdemo = document.getElementById('cdemo');
 if (cdemo) {
 	lazyFrame(cdemo, document.getElementById('cdemo-load'), 'codeshow viewer showing a comment link on the sample snapshot');
+}
+
+// ---- the guide: one step at a time, with only the instructions that fit the reader's answers -----
+// Without JavaScript every step and every branch is shown (the HTML); this hides the rest.
+const guide = document.getElementById('guide');
+if (guide) {
+	const steps = [...guide.querySelectorAll('.steps > .step')];
+	const head = guide.querySelector('.guide-head');
+	const nav = guide.querySelector('.guide-nav');
+	const progress = document.getElementById('guide-progress');
+	const dots = guide.querySelector('.guide-dots');
+	const back = document.getElementById('guide-back');
+	const next = document.getElementById('guide-next');
+	const last = steps.at(-1).dataset.n;
+	const KEY = 'codeshow-guide';
+	const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
+	const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { } };
+	const ua = navigator.userAgent;
+	const detectOs = () => /Fedora/i.test(ua) ? 'dnf' : /Ubuntu|Debian/i.test(ua) ? 'apt' : /Windows/.test(ua) ? 'other'
+		: /iPhone|iPad|Android/.test(ua) ? 'mac' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'apt' : 'mac';
+	const state = { step: 0, os: detectOs(), setup: '', ...load() };
+	const choices = [...guide.querySelectorAll('[data-choice]')];
+	// an answer that is not offered on this build (e.g. "hosted") is dropped
+	for (const fs of choices) {
+		const name = fs.dataset.choice;
+		if (state[name] && !fs.querySelector(`input[value="${CSS.escape(state[name])}"]`)) {
+			state[name] = name === 'os' ? detectOs() : '';
+		}
+	}
+	state.step = Math.min(Math.max(0, Number(state.step) || 0), steps.length - 1);
+
+	for (const s of steps) {
+		dots.append(document.createElement('i'));
+	}
+	const render = () => {
+		steps.forEach((s, i) => { s.hidden = i !== state.step; });
+		[...dots.children].forEach((d, i) => { d.className = i < state.step ? 'done' : i === state.step ? 'on' : ''; });
+		progress.textContent = `Step ${steps[state.step].dataset.n} of ${last}: ${steps[state.step].querySelector('h3').textContent}`;
+		back.hidden = state.step === 0;
+		next.hidden = state.step === steps.length - 1;
+		if (!next.hidden) {
+			next.textContent = `Next: ${steps[state.step + 1].querySelector('h3').textContent}`;
+		}
+		for (const fs of choices) {
+			const v = state[fs.dataset.choice];
+			for (const r of fs.querySelectorAll('input')) {
+				r.checked = r.value === v;
+			}
+		}
+		for (const b of guide.querySelectorAll('.branch[data-when]')) {
+			const [k, v] = b.dataset.when.split('=');
+			b.hidden = state[k] !== v;
+		}
+		// What comes after the server and key (what to share) once a setup is chosen.
+		for (const a of guide.querySelectorAll('.after')) {
+			a.hidden = !state.setup;
+		}
+		save();
+	};
+	const go = (i, { focus = true, hash = true } = {}) => {
+		state.step = Math.min(Math.max(0, i), steps.length - 1);
+		render();
+		if (hash) {
+			history.replaceState(null, '', `#${steps[state.step].id}`);
+		}
+		if (focus) {
+			steps[state.step].querySelector('h3').focus({ preventScroll: true });
+			// below the sticky header (#guide has a scroll-margin-top for it)
+			const top = guide.getBoundingClientRect().top - (document.querySelector('.nav')?.offsetHeight || 0);
+			if (top < 0 || top > innerHeight * 0.6) {
+				guide.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+			}
+		}
+	};
+	for (const fs of choices) {
+		fs.hidden = false;
+		fs.addEventListener('change', e => { state[fs.dataset.choice] = e.target.value; render(); });
+	}
+	back.addEventListener('click', () => go(state.step - 1));
+	next.addEventListener('click', () => go(state.step + 1));
+	document.getElementById('guide-restart').addEventListener('click', () => {
+		try { sessionStorage.removeItem(KEY); } catch { }
+		Object.assign(state, { step: 0, os: detectOs(), setup: '' });
+		go(0);
+	});
+	// Deep links (#install, #setup, #share, #go-live, #find-link, #archive, #unshare) open that step.
+	// The page scrolls smoothly (CSS); a deep link should land at once, also after fonts and the hero
+	// have settled (on load), unless the reader has scrolled meanwhile.
+	const jump = el => {
+		const html = document.documentElement;
+		html.style.scrollBehavior = 'auto';
+		el.scrollIntoView({ block: 'start' });
+		html.style.scrollBehavior = '';
+	};
+	const fromHash = focus => {
+		const i = steps.findIndex(s => `#${s.id}` === location.hash);
+		if (i >= 0) {
+			go(i, { focus: false, hash: false });
+			jump(steps[i]);
+			if (focus) {
+				steps[i].querySelector('h3').focus({ preventScroll: true });
+			}
+		}
+		return i >= 0;
+	};
+	addEventListener('hashchange', () => fromHash(true));
+	guide.classList.add('guide-on');
+	head.hidden = nav.hidden = false;
+	render();
+	if (fromHash(false) && document.readyState !== 'complete') {
+		let moved = false;
+		const mark = () => { moved = true; };
+		for (const ev of ['wheel', 'touchmove', 'keydown']) {
+			addEventListener(ev, mark, { once: true, passive: true });
+		}
+		addEventListener('load', () => { if (!moved) { jump(steps[state.step]); } }, { once: true });
+	}
 }

@@ -35,6 +35,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
@@ -69,6 +70,9 @@ p { margin: 0 0 1em; }
 .nav ul { list-style: none; display: flex; gap: 0.1rem; margin: 0; padding: 0; }
 .nav li a { display: inline-block; padding: 0.55rem 0.55rem; color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.95rem; border-radius: 8px; }
 .nav li a:hover { background: var(--surface); }
+.brand, .nav li a { white-space: nowrap; }
+/* narrow phones: "Late Commit" stays in the footer, then "How it works" goes (the hero links to it) */
+@media (max-width: 479px) { .nav li:last-child { display: none; } }
 @media (max-width: 359px) { .nav li:first-child { display: none; } }
 
 /* hero */
@@ -255,3 +259,44 @@ section { scroll-margin-top: 64px; }
 .foot-in { display: grid; gap: 1rem; }
 .foot-h { font-size: 1.2rem; }
 .foot p { max-width: 50rem; }
+
+/* everyday: the four Neovim commands, right after the hero */
+.everyday { padding: 3rem 0 2.5rem; border-top: 1px solid rgba(33, 65, 127, 0.5); background: var(--bg); }
+.cmds { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.9rem 1.25rem; }
+@media (min-width: 760px) { .cmds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cmds li { min-width: 0; }
+.cmds p { margin: 0; color: #d3def6; }
+.cmds .cmd { margin-bottom: 0.4rem; }
+.cmd.nv pre code { font-size: 1rem; color: var(--text); }
+.cmd .arg { color: var(--sky); }
+
+/* the guide: one step at a time (JavaScript); every step in a list without it */
+#guide { scroll-margin-top: 72px; }
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 1rem; }
+.guide-progress { margin: 0; font-weight: 700; }
+.guide-dots { display: inline-flex; gap: 6px; flex: 1; }
+.guide-dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a4680; }
+.guide-dots i.done { background: var(--blue); }
+.guide-dots i.on { background: var(--sky); box-shadow: 0 0 0 3px rgba(92, 200, 255, 0.25); }
+.guide-restart { background: none; border: 0; padding: 0.5rem 0.2rem; min-height: 44px; color: var(--link); font: 600 0.95rem var(--sans); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.guide-restart:hover { color: #b9e2ff; }
+.guide-nav { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.25rem; }
+.guide-nav #guide-next { margin-left: auto; }
+.guide-nav .btn { min-height: 52px; }
+.step h3:focus { outline: none; }
+.step h3:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.guide-on .steps { display: block; }
+
+.choice { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; }
+.choice legend { font-weight: 750; font-size: 1.1rem; margin-bottom: 0.6rem; padding: 0; }
+.choice label { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; margin-bottom: 0.45rem; padding: 0.55rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(6, 18, 41, 0.6); cursor: pointer; font-weight: 600; }
+.choice label:hover { border-color: var(--sky); }
+.choice label:has(input:checked) { border-color: var(--blue); background: rgba(47, 140, 255, 0.18); }
+.choice input { width: 1.2rem; height: 1.2rem; flex: none; margin: 0; accent-color: var(--blue); }
+.branch, .after { margin-bottom: 1rem; }
+.branch h4, .after h4 { font-size: 1.05rem; margin: 0 0 0.6rem; line-height: 1.3; }
+.guide-on .branch h4 { color: var(--sky); }
+.do { padding-left: 1.3rem; margin: 0 0 1rem; }
+.do li { margin-bottom: 0.5rem; }
+.do li::marker { color: var(--sky); font-weight: 700; }
+.do .cmd { margin-top: 0.4rem; }

@@ -1,7 +1,9 @@
 # site: the codeshow landing page
 
-A hand-written static page for GitHub Pages (no framework): what codeshow is, the steps
-(install → setup → add a file → share the link → 4½ find it again → archive → remove a file), what is never shared,
+A hand-written static page for GitHub Pages (no framework): what codeshow is, the four everyday
+Neovim commands, a step-by-step guide (install → setup → add files → share the link → 4½ find it
+again → stop and archive → remove a file; one step at a time, with only the instructions that fit
+the reader's system and setup; every step shown without JavaScript), what is never shared,
 servers, docs and licence, with the real viewer embedded on a sample snapshot.
 
 ```sh
@@ -13,7 +15,8 @@ node site/test/e2e.mjs                                  # the browser test (need
 ```
 site.config.json   "repo": the GitHub URL every link is built from (change it here only);
                    "branch" for doc links; "siteUrl" ("" = https://OWNER.github.io/REPO/, used
-                   for og:image and the canonical link); "sampleTime" for the sample snapshot
+                   for og:image and the canonical link); "sampleTime" for the sample snapshot;
+                   optional "hostedServer" (https://…) adds a hosted choice to the setup step
 src/index.html     the page ({{…}} placeholders filled by build.mjs)
 src/coming-soon.html  the "Coming soon" block (throwaway sessions): edit or empty it here
 src/style.css, src/main.js, src/fonts/ (Manrope, JetBrains Mono; OFL), src/img/

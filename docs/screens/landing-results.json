@@ -1,5 +1,5 @@
 {
- "when": "2026-12-15T22:45:52.819Z",
+ "when": "2026-12-16T00:33:22.531Z",
  "sample": "27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc",
  "results": [
   {
@@ -15,7 +15,7 @@
   {
    "name": "[desktop-chromium] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[desktop-chromium] every image has alt text",
@@ -63,19 +63,144 @@
    "detail": ""
   },
   {
-   "name": "[desktop-chromium] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[desktop-chromium] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[desktop-chromium] Tab from the tab list moves into the shown panel",
+   "name": "[desktop-chromium] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[desktop-chromium] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[desktop-chromium] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[desktop-chromium] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[desktop-chromium] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[desktop-chromium] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[desktop-chromium] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[desktop-chromium] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-chromium] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-chromium] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[desktop-chromium] embedded viewer loads the sample and verifies it",
@@ -90,7 +215,7 @@
   {
    "name": "[desktop-chromium] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots"
   },
   {
    "name": "[desktop-chromium] the example comment link shows 3 comments, the first file verified",
@@ -115,7 +240,7 @@
   {
    "name": "[desktop-chromium] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "222 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-chromium] old link /#s=… forwards to view/ and opens the viewer",
@@ -160,7 +285,7 @@
   {
    "name": "[desktop-firefox] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[desktop-firefox] every image has alt text",
@@ -208,19 +333,144 @@
    "detail": ""
   },
   {
-   "name": "[desktop-firefox] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[desktop-firefox] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[desktop-firefox] Tab from the tab list moves into the shown panel",
+   "name": "[desktop-firefox] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[desktop-firefox] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[desktop-firefox] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[desktop-firefox] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[desktop-firefox] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[desktop-firefox] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[desktop-firefox] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[desktop-firefox] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-firefox] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-firefox] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[desktop-firefox] embedded viewer loads the sample and verifies it",
@@ -235,7 +485,7 @@
   {
    "name": "[desktop-firefox] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots"
   },
   {
    "name": "[desktop-firefox] the example comment link shows 3 comments, the first file verified",
@@ -260,7 +510,7 @@
   {
    "name": "[desktop-firefox] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "231 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-firefox] old link /#s=… forwards to view/ and opens the viewer",
@@ -305,7 +555,7 @@
   {
    "name": "[desktop-webkit] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[desktop-webkit] every image has alt text",
@@ -353,19 +603,144 @@
    "detail": ""
   },
   {
-   "name": "[desktop-webkit] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[desktop-webkit] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[desktop-webkit] Tab from the tab list moves into the shown panel",
+   "name": "[desktop-webkit] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[desktop-webkit] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[desktop-webkit] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[desktop-webkit] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[desktop-webkit] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[desktop-webkit] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[desktop-webkit] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[desktop-webkit] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[desktop-webkit] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[desktop-webkit] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[desktop-webkit] embedded viewer loads the sample and verifies it",
@@ -380,7 +755,7 @@
   {
    "name": "[desktop-webkit] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots"
   },
   {
    "name": "[desktop-webkit] the example comment link shows 3 comments, the first file verified",
@@ -405,7 +780,7 @@
   {
    "name": "[desktop-webkit] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "41 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "222 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[desktop-webkit] old link /#s=… forwards to view/ and opens the viewer",
@@ -450,7 +825,7 @@
   {
    "name": "[iphone-se] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[iphone-se] every image has alt text",
@@ -498,19 +873,149 @@
    "detail": ""
   },
   {
-   "name": "[iphone-se] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[iphone-se] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[iphone-se] Tab from the tab list moves into the shown panel",
+   "name": "[iphone-se] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[iphone-se] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[iphone-se] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[iphone-se] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[iphone-se] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[iphone-se] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[iphone-se] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-se] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[iphone-se] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-se] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-se] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-se] guide: buttons and choices at least 44 px tall",
+   "ok": true,
+   "detail": "0 too small"
+  },
+  {
+   "name": "[iphone-se] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-se] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[iphone-se] embedded viewer loads the sample and verifies it",
@@ -525,7 +1030,7 @@
   {
    "name": "[iphone-se] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
    "name": "[iphone-se] the example comment link shows 3 comments, the first file verified",
@@ -550,7 +1055,7 @@
   {
    "name": "[iphone-se] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "38 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "115 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[iphone-se] old link /#s=… forwards to view/ and opens the viewer",
@@ -595,7 +1100,7 @@
   {
    "name": "[iphone-13] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[iphone-13] every image has alt text",
@@ -643,19 +1148,149 @@
    "detail": ""
   },
   {
-   "name": "[iphone-13] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[iphone-13] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[iphone-13] Tab from the tab list moves into the shown panel",
+   "name": "[iphone-13] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[iphone-13] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[iphone-13] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BODY:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[iphone-13] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[iphone-13] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[iphone-13] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[iphone-13] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-13] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[iphone-13] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[iphone-13] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-13] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[iphone-13] guide: buttons and choices at least 44 px tall",
+   "ok": true,
+   "detail": "0 too small"
+  },
+  {
+   "name": "[iphone-13] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[iphone-13] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[iphone-13] embedded viewer loads the sample and verifies it",
@@ -670,7 +1305,7 @@
   {
    "name": "[iphone-13] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
    "name": "[iphone-13] the example comment link shows 3 comments, the first file verified",
@@ -695,7 +1330,7 @@
   {
    "name": "[iphone-13] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "38 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "115 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[iphone-13] old link /#s=… forwards to view/ and opens the viewer",
@@ -740,7 +1375,7 @@
   {
    "name": "[pixel-7] one h1, no skipped heading levels",
    "ok": true,
-   "detail": "12333333322333332333322"
+   "detail": "122333333322333332333322"
   },
   {
    "name": "[pixel-7] every image has alt text",
@@ -788,19 +1423,149 @@
    "detail": ""
   },
   {
-   "name": "[pixel-7] install tabs work by keyboard (arrows, Home, End; focus follows; one panel shown)",
+   "name": "[pixel-7] \"Every day\": exactly the four commands, right after the hero and before How it works",
    "ok": true,
-   "detail": "tab-apt|tab-apt|pane-apt tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf tab-brew|tab-brew|pane-brew tab-dnf|tab-dnf|pane-dnf"
+   "detail": "{\"code\":[\":Codeshow start\",\":Codeshow share <file or folder>\",\":Codeshow link\",\":Codeshow history\"],\"copies\":[\":Codeshow start\",\":Codeshow share \",\":Codeshow link\",\":Codeshow history\"],\"afterHero\":\"everyday\",\"nextIsHow\":\"how\",\"small\":\"When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start.\"}"
   },
   {
-   "name": "[pixel-7] Tab from the tab list moves into the shown panel",
+   "name": "[pixel-7] \"Every day\": a copy button on each command (share copies \":Codeshow share \")",
    "ok": true,
-   "detail": "pane-dnf"
+   "detail": ":Codeshow start | :Codeshow share  | :Codeshow link | :Codeshow history"
+  },
+  {
+   "name": "[pixel-7] \"Every day\": :Codeshow stop and lowercase :codeshow mentioned once, small",
+   "ok": true,
+   "detail": "When the stream is over, :Codeshow stop ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: :codeshow start."
+  },
+  {
+   "name": "[pixel-7] \"Every day\": Copy answers (Copied, or Selected without clipboard access)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] \"Every day\": no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide: only step 1 shown, \"Step 1 of 6\", 7 dots, no Back, Next names step 2",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide, install: a system is preselected and only its command is shown",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"BUTTON:\",\"hash\":\"\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide, install: each system shows only its own command (macOS, Ubuntu/Debian, Fedora, other)",
+   "ok": true,
+   "detail": "apt:ok dnf:ok other:ok mac:ok"
   },
   {
    "name": "[pixel-7] install commands are the README's",
    "ok": true,
-   "detail": "sudo apt install ./codeshow_<version>_amd64.deb"
+   "detail": "brew install lcommit/codeshow/codeshow | sudo apt install ./codeshow_<version>_amd64.deb | sudo dnf copr enable lcommit/codeshow && sudo dnf install codeshow"
+  },
+  {
+   "name": "[pixel-7] guide: Next shows step 2 only, moves focus to its heading, updates the progress and the address",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide, setup: asks \"What's your setup?\", no branch shown before an answer",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[],\"after\":false,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide, setup: the choices are what codeshow setup offers (no hosted choice without \"hostedServer\")",
+   "ok": true,
+   "detail": "given,own,local"
+  },
+  {
+   "name": "[pixel-7] guide, setup: the Snapshots question of codeshow setup is explained, its screen first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide, setup: each answer shows only its own instructions, then \"what to share\"",
+   "ok": true,
+   "detail": "given:ok own:ok local:ok"
+  },
+  {
+   "name": "[pixel-7] guide: Back returns to step 1 with focus on its heading; answers kept",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[pixel-7] guide step setup: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide step share: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide step go-live: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide step find-link: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide step archive: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide step unshare: no horizontal scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide: Next walks every step in order with the right progress and focus",
+   "ok": true,
+   "detail": "setup|Step 2 of 6: Set up|H3:setup share|Step 3 of 6: Add files|H3:share go-live|Step 4 of 6: Share the link|H3:go-live find-link|Step 4½ of 6: Find it again|H3:find-link archive|Step 5 of 6: Stop and archive|H3:archive unshare|Step 6 of 6: Remove a file|H3:unshare"
+  },
+  {
+   "name": "[pixel-7] guide: after Next the progress line is never under the sticky header",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[pixel-7] guide: no Next on the last step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 6 of 6: Remove a file\",\"steps\":[\"unshare\"],\"branches\":[],\"after\":false,\"focus\":\"H3:unshare\",\"hash\":\"#unshare\",\"dots\":7,\"on\":6,\"back\":true,\"next\":\"\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[pixel-7] guide: answers remembered in the tab (reload, then #setup)",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 2 of 6: Set up\",\"steps\":[\"setup\"],\"branches\":[\"setup=local\"],\"after\":true,\"focus\":\"H3:setup\",\"hash\":\"#setup\",\"dots\":7,\"on\":1,\"back\":true,\"next\":\"Next: Add files\",\"os\":\"mac\",\"setup\":\"local\"}"
+  },
+  {
+   "name": "[pixel-7] guide: buttons and choices at least 44 px tall",
+   "ok": true,
+   "detail": "0 too small"
+  },
+  {
+   "name": "[pixel-7] guide: Start over goes back to step 1 and forgets the answers",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide: \"Get started\" opens step 1 from any step",
+   "ok": true,
+   "detail": "{\"progress\":\"Step 1 of 6: Install\",\"steps\":[\"install\"],\"branches\":[\"os=mac\"],\"after\":false,\"focus\":\"H3:install\",\"hash\":\"#install\",\"dots\":7,\"on\":0,\"back\":false,\"next\":\"Next: Set up\",\"os\":\"mac\",\"setup\":\"\"}"
+  },
+  {
+   "name": "[pixel-7] guide: deep links open the guide at that step, in view below the sticky header",
+   "ok": true,
+   "detail": "install:ok setup:ok share:ok go-live:ok find-link:ok archive:ok unshare:ok"
   },
   {
    "name": "[pixel-7] embedded viewer loads the sample and verifies it",
@@ -815,7 +1580,7 @@
   {
    "name": "[pixel-7] the viewer read the sample from ../snapshots/ (site root)",
    "ok": true,
-   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
+   "detail": "http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json http://127.0.0.1:8480/codeshow/snapshots/27d8dccc89d5d7cf8fac3efb55ebb4cc6d1437625e77ebf0230e028ccf4a2dbc/manifest.json"
   },
   {
    "name": "[pixel-7] the example comment link shows 3 comments, the first file verified",
@@ -840,7 +1605,7 @@
   {
    "name": "[pixel-7] zero requests off the site's origin and sub-path",
    "ok": true,
-   "detail": "40 requests, all under http://127.0.0.1:8480/codeshow/"
+   "detail": "115 requests, all under http://127.0.0.1:8480/codeshow/"
   },
   {
    "name": "[pixel-7] old link /#s=… forwards to view/ and opens the viewer",
@@ -888,14 +1653,54 @@
    "detail": "A:solid:3px A:solid:3px BUTTON:solid:3px A:solid:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px IFRAME:none:3px"
   },
   {
-   "name": "[extras] tab order (desktop): 33 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "name": "[extras] tab order (desktop): 36 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
    "ok": true,
-   "detail": "skip brand A A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame nvim-lines frame open IFRAME frame A copy A A A A A A A A A A"
+   "detail": "skip brand A A A A btn btn open IFRAME copy copy copy copy guide-restart A os-mac copy guide-next open IFRAME frame A copy A A A A A A A A A A A A"
   },
   {
-   "name": "[extras] tab order (320 px): 32 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
+   "name": "[extras] tab order (320 px): 34 stops in page order, all visible and unobscured with a focus ring, none hidden, ends at \"Source on GitHub\"",
    "ok": true,
-   "detail": "skip brand A A btn btn open IFRAME A tab-brew pane-brew copy copy tab-f-server frame nvim-lines frame open IFRAME frame A copy A A A A A A A A A A"
+   "detail": "skip brand A A btn btn open IFRAME copy copy copy copy guide-restart A os-mac copy guide-next open IFRAME frame A copy A A A A A A A A A A A A"
+  },
+  {
+   "name": "[extras] no JavaScript (desktop): all 7 steps and every branch shown, no questions or Back/Next",
+   "ok": true,
+   "detail": "{\"steps\":\"install,setup,share,go-live,find-link,archive,unshare\",\"branches\":[true,true,true,true,true,true,true],\"questions\":0,\"bars\":0,\"after\":true,\"archiveTop\":680.453125}"
+  },
+  {
+   "name": "[extras] no JavaScript (desktop): #archive still lands on step 5; no horizontal scroll",
+   "ok": true,
+   "detail": "680.453125"
+  },
+  {
+   "name": "[extras] no JavaScript (320 px): all 7 steps and every branch shown, no questions or Back/Next",
+   "ok": true,
+   "detail": "{\"steps\":\"install,setup,share,go-live,find-link,archive,unshare\",\"branches\":[true,true,true,true,true,true,true],\"questions\":0,\"bars\":0,\"after\":true,\"archiveTop\":512.953125}"
+  },
+  {
+   "name": "[extras] no JavaScript (320 px): #archive still lands on step 5; no horizontal scroll",
+   "ok": true,
+   "detail": "512.953125"
+  },
+  {
+   "name": "[extras] the guide by keyboard only (arrows, Tab, Space, Enter; focus moves to each step heading)",
+   "ok": true,
+   "detail": "os mac→apt (os=apt) · next→H3setup · setup {\"v\":\"own\",\"shown\":\"setup=own\"}"
+  },
+  {
+   "name": "[extras] the system is preselected from the user agent (macOS, Ubuntu, Fedora, Windows → other)",
+   "ok": true,
+   "detail": "mac:mac apt:apt dnf:dnf other:other"
+  },
+  {
+   "name": "[extras] \"Every day\" Copy puts the command in the clipboard",
+   "ok": true,
+   "detail": "[\":Codeshow start\",\":Codeshow share \",\":Codeshow history\"]"
+  },
+  {
+   "name": "[extras] \"hostedServer\" config: the hosted choice appears and shows only sign-in with that address",
+   "ok": true,
+   "detail": "{\"shown\":\"setup=hosted\",\"choices\":\"given,own,hosted,local\",\"errs\":0}"
   },
   {
    "name": "[extras] \"Load the viewer\" by keyboard: focus moves to the loaded viewer",
@@ -915,15 +1720,15 @@
   {
    "name": "[extras] axe-core WCAG 2.1 AA (desktop): no violations, colour contrast checked",
    "ok": true,
-   "detail": "30 rules pass"
+   "detail": "28 rules pass"
   },
   {
    "name": "[extras] axe-core WCAG 2.1 AA (phone): no violations, colour contrast checked",
    "ok": true,
-   "detail": "30 rules pass"
+   "detail": "29 rules pass"
   },
   {
-   "name": "[extras] 320 px: no horizontal scroll anywhere (setup frames scroll inside their box)",
+   "name": "[extras] 320 px: no horizontal scroll anywhere, every guide step and branch (setup frames scroll inside their box)",
    "ok": true,
    "detail": "320/320"
   },
@@ -975,50 +1780,73 @@
   {
    "name": "[extras] landing page under 150 KB gzipped (viewer demo excluded)",
    "ok": true,
-   "detail": "60.5 KB first load, 112.4 KB after scrolling"
+   "detail": "64 KB first load, 64 KB after scrolling"
   }
  ],
  "measures": {
-  "desktop-chromium load event (ms, local)": 16,
-  "desktop-firefox load event (ms, local)": 107,
-  "desktop-webkit load event (ms, local)": 43,
-  "iphone-se load event (ms, local)": 43,
-  "iphone-13 load event (ms, local)": 43,
-  "pixel-7 load event (ms, local)": 15,
-  "axe desktop: rules passed": 30,
-  "axe phone: rules passed": 30,
-  "landing first load (gzip KB)": 60.5,
-  "landing after scrolling, all images (gzip KB)": 112.4,
-  "landing files": "index.html assets/fonts/manrope-latin-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-400-normal.woff2 assets/site-72e5b32ad3.css assets/site-d425a943b2.js assets/img/viewer-desktop.webp assets/img/viewer-phone.webp"
+  "desktop-chromium load event (ms, local)": 32,
+  "desktop-firefox load event (ms, local)": 124,
+  "desktop-webkit load event (ms, local)": 49,
+  "iphone-se load event (ms, local)": 50,
+  "iphone-13 load event (ms, local)": 46,
+  "pixel-7 load event (ms, local)": 17,
+  "axe desktop: rules passed": 28,
+  "axe phone: rules passed": 29,
+  "landing first load (gzip KB)": 64,
+  "landing after scrolling, all images (gzip KB)": 64,
+  "landing files": "index.html assets/fonts/manrope-latin-wght-normal.woff2 assets/fonts/jetbrains-mono-latin-400-normal.woff2 assets/site-1fce32fdfe.css assets/site-117f66eb35.js"
  },
  "shots": [
   "landing-desktop-chromium-top.png",
+  "landing-guide-desktop-chromium-everyday.png",
+  "landing-guide-desktop-chromium-1-install-apt.png",
+  "landing-guide-desktop-chromium-1-install-dnf.png",
+  "landing-guide-desktop-chromium-1-install-other.png",
+  "landing-guide-desktop-chromium-1-install-mac.png",
+  "landing-guide-desktop-chromium-2-setup-question.png",
+  "landing-guide-desktop-chromium-2-setup-given.png",
+  "landing-guide-desktop-chromium-2-setup-own.png",
+  "landing-guide-desktop-chromium-2-setup-local.png",
+  "landing-guide-desktop-chromium-3-share.png",
+  "landing-guide-desktop-chromium-4-go-live.png",
+  "landing-guide-desktop-chromium-4h-find-link.png",
+  "landing-guide-desktop-chromium-5-archive.png",
+  "landing-guide-desktop-chromium-6-unshare.png",
   "landing-desktop-chromium-demo.png",
   "landing-desktop-chromium-comments.png",
-  "landing-desktop-chromium-setup.png",
   "landing-desktop-chromium-full.png",
   "landing-desktop-firefox-top.png",
   "landing-desktop-firefox-demo.png",
   "landing-desktop-firefox-comments.png",
-  "landing-desktop-firefox-setup.png",
   "landing-desktop-webkit-top.png",
   "landing-desktop-webkit-demo.png",
   "landing-desktop-webkit-comments.png",
-  "landing-desktop-webkit-setup.png",
   "landing-iphone-se-top.png",
+  "landing-guide-iphone-se-everyday.png",
+  "landing-guide-iphone-se-1-install-apt.png",
+  "landing-guide-iphone-se-1-install-dnf.png",
+  "landing-guide-iphone-se-1-install-other.png",
+  "landing-guide-iphone-se-1-install-mac.png",
+  "landing-guide-iphone-se-2-setup-question.png",
+  "landing-guide-iphone-se-2-setup-given.png",
+  "landing-guide-iphone-se-2-setup-own.png",
+  "landing-guide-iphone-se-2-setup-local.png",
+  "landing-guide-iphone-se-3-share.png",
+  "landing-guide-iphone-se-4-go-live.png",
+  "landing-guide-iphone-se-4h-find-link.png",
+  "landing-guide-iphone-se-5-archive.png",
+  "landing-guide-iphone-se-6-unshare.png",
   "landing-iphone-se-demo.png",
   "landing-iphone-se-comments.png",
-  "landing-iphone-se-setup.png",
   "landing-iphone-se-full.png",
   "landing-iphone-13-top.png",
   "landing-iphone-13-demo.png",
   "landing-iphone-13-comments.png",
-  "landing-iphone-13-setup.png",
   "landing-pixel-7-top.png",
   "landing-pixel-7-demo.png",
   "landing-pixel-7-comments.png",
-  "landing-pixel-7-setup.png",
-  "landing-focus-tabs.png",
+  "landing-guide-nojs-desktop.png",
+  "landing-guide-desktop-chromium-2-setup-hosted.png",
   "landing-w320-top.png",
   "landing-tampered-sample.png"
  ]

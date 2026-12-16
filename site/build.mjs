@@ -10,7 +10,8 @@
 // Every link to the repository comes from site/site.config.json ("repo"): change it there.
 // CODESHOW_SITE_CONFIG=FILE uses another config, e.g. for a landing page served by a codeshow server
 // (deploy/site/server.config.json): "forwardTo" is where /#s=… and /#live=… links go (default
-// "view/"), and "installCmd" replaces the install tabs with one command.
+// "view/"), "installCmd" replaces the install choice with one command, and "hostedServer" (an https
+// address) offers a hosted server in the guide's setup step.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -220,6 +221,16 @@ if (cfg.installCmd) {
 	html = html.replace(/<!--install:start-->[\s\S]*?<!--install:end-->/, one);
 }
 html = html.replace(/<!--install:(start|end)-->/g, '');
+// "hostedServer": a server with sign-up (docs/HOSTED.md) adds "I want a hosted server" to the setup
+// step of the guide; without it that choice and its instructions are left out.
+if (cfg.hostedServer) {
+	if (!/^https:\/\/[^\s"<>]+$/.test(String(cfg.hostedServer))) {
+		throw new Error(`site config: "hostedServer" must be an https:// address (got ${JSON.stringify(cfg.hostedServer)})`);
+	}
+	html = html.replaceAll('{{HOSTED_URL}}', esc(String(cfg.hostedServer))).replace(/<!--hosted:(start|end)-->/g, '');
+} else {
+	html = html.replace(/<!--hosted:start-->[\s\S]*?<!--hosted:end-->/g, '');
+}
 if (/\{\{/.test(html)) {
 	throw new Error(`index.html has an unreplaced placeholder: ${/\{\{[^}]*\}\}/.exec(html)[0]}`);
 }

@@ -102,74 +102,176 @@
 	</div>
 </section>
 
+<section class="everyday" id="everyday" aria-labelledby="everyday-title">
+	<div class="wrap">
+		<h2 id="everyday-title">Every day: four commands</h2>
+		<p class="section-lead">Once it is set up, this is all there is to it. In Neovim:</p>
+		<ul class="cmds">
+			<li><div class="cmd nv"><pre><code>:Codeshow start</code></pre><button class="copy" type="button" aria-label="Copy :Codeshow start">Copy</button></div><p>Go live. The viewer link is printed and copied.</p></li>
+			<li><div class="cmd nv"><pre><code>:Codeshow share <span class="arg">&lt;file or folder&gt;</span></code></pre><button class="copy" type="button" data-copy=":Codeshow share " aria-label="Copy :Codeshow share">Copy</button></div><p>Add a file or a whole folder (no argument: the file you are in).</p></li>
+			<li><div class="cmd nv"><pre><code>:Codeshow link</code></pre><button class="copy" type="button" aria-label="Copy :Codeshow link">Copy</button></div><p>Copy the link again.</p></li>
+			<li><div class="cmd nv"><pre><code>:Codeshow history</code></pre><button class="copy" type="button" aria-label="Copy :Codeshow history">Copy</button></div><p>Every share from this computer; pick one to copy its link.</p></li>
+		</ul>
+		<p class="small">When the stream is over, <code>:Codeshow stop</code> ends the share and freezes a snapshot (unless you chose throwaway sessions). Lowercase works too: <code>:codeshow start</code>.</p>
+	</div>
+</section>
+
 <section class="how" id="how" aria-labelledby="how-title">
 	<div class="wrap">
 		<h2 id="how-title">How it works</h2>
 		<p class="section-lead">Six steps and a half. Two of them happen once.</p>
 
+		<div class="guide" id="guide">
+		<div class="guide-head" hidden>
+			<p class="guide-progress" id="guide-progress" role="status" aria-live="polite">Step 1 of 6</p>
+			<span class="guide-dots" aria-hidden="true"></span>
+			<button class="guide-restart" type="button" id="guide-restart">Start over</button>
+		</div>
 		<ol class="steps">
-			<li class="step" id="install">
+			<li class="step" id="install" data-n="1">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">1</p>
-					<h3>Install</h3>
+					<h3 tabindex="-1">Install</h3>
 					<p>One package holds the <code>codeshow</code> program and the Neovim plugin. You need Neovim 0.10+ and <code>curl</code>.</p>
-					<p class="small">No package manager? Install the plugin with lazy.nvim or another manager: see <a href="{{DOC:README.md}}#manual-setup-plugin-manager-no-package">manual setup</a>.</p>
+					<p class="small">No package manager, or another system? Install the plugin with lazy.nvim or another manager: see <a href="{{DOC:README.md}}#manual-setup-plugin-manager-no-package">manual setup</a>.</p>
 				</div>
 				<div class="step-show">
-					<!--install:start--><div class="tabs" data-tabs>
-						<div class="tablist" role="tablist" aria-label="Install with">
-							<button role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true" type="button">Homebrew</button>
-							<button role="tab" id="tab-apt" aria-controls="pane-apt" aria-selected="false" tabindex="-1" type="button">apt</button>
-							<button role="tab" id="tab-dnf" aria-controls="pane-dnf" aria-selected="false" tabindex="-1" type="button">dnf</button>
-						</div>
-						<div class="tabpanel" role="tabpanel" id="pane-brew" aria-labelledby="tab-brew" tabindex="0">
-							<div class="cmd"><pre><code>brew install lcommit/codeshow/codeshow</code></pre><button class="copy" type="button" aria-label="Copy the Homebrew command">Copy</button></div>
-							<p class="small">macOS, or Linux with Homebrew. Setup adds the one line Neovim needs to find the plugin (it asks first).</p>
-						</div>
-						<div class="tabpanel" role="tabpanel" id="pane-apt" aria-labelledby="tab-apt" tabindex="0" hidden>
-							<div class="cmd"><pre><code>sudo apt install ./codeshow_&lt;version&gt;_amd64.deb</code></pre><button class="copy" type="button" aria-label="Copy the apt command">Copy</button></div>
-							<p class="small">Debian, Ubuntu: the <code>.deb</code> from the <a href="{{REPO}}/releases">releases page</a>. Neovim finds the plugin with no configuration.</p>
-						</div>
-						<div class="tabpanel" role="tabpanel" id="pane-dnf" aria-labelledby="tab-dnf" tabindex="0" hidden>
-							<div class="cmd"><pre><code>sudo dnf copr enable lcommit/codeshow &amp;&amp; sudo dnf install codeshow</code></pre><button class="copy" type="button" aria-label="Copy the dnf command">Copy</button></div>
-							<p class="small">Fedora. Neovim finds the plugin with no configuration.</p>
-						</div>
+					<!--install:start--><fieldset class="choice" data-choice="os" hidden>
+						<legend>Your system</legend>
+						<label><input type="radio" name="os" value="mac" id="os-mac"> macOS</label>
+						<label><input type="radio" name="os" value="apt" id="os-apt"> Ubuntu or Debian</label>
+						<label><input type="radio" name="os" value="dnf" id="os-dnf"> Fedora</label>
+						<label><input type="radio" name="os" value="other" id="os-other"> Something else</label>
+					</fieldset>
+					<div class="branch" data-when="os=mac">
+						<h4>macOS</h4>
+						<div class="cmd"><pre><code>brew install lcommit/codeshow/codeshow</code></pre><button class="copy" type="button" aria-label="Copy the Homebrew command">Copy</button></div>
+						<p class="small">Homebrew. Setup adds the one line Neovim needs to find the plugin (it asks first).</p>
+					</div>
+					<div class="branch" data-when="os=apt">
+						<h4>Ubuntu or Debian</h4>
+						<div class="cmd"><pre><code>sudo apt install ./codeshow_&lt;version&gt;_amd64.deb</code></pre><button class="copy" type="button" aria-label="Copy the apt command">Copy</button></div>
+						<p class="small">The <code>.deb</code> from the <a href="{{REPO}}/releases">releases page</a>. Neovim finds the plugin with no configuration.</p>
+					</div>
+					<div class="branch" data-when="os=dnf">
+						<h4>Fedora</h4>
+						<div class="cmd"><pre><code>sudo dnf copr enable lcommit/codeshow &amp;&amp; sudo dnf install codeshow</code></pre><button class="copy" type="button" aria-label="Copy the dnf command">Copy</button></div>
+						<p class="small">Neovim finds the plugin with no configuration.</p>
+					</div>
+					<div class="branch" data-when="os=other">
+						<h4>Something else</h4>
+						<p>Another Linux with Homebrew: the macOS command works there too. Otherwise install the plugin with your plugin manager and build the program: <a href="{{DOC:README.md}}#manual-setup-plugin-manager-no-package">manual setup</a>. No Windows for now.</p>
 					</div><!--install:end-->
 				</div>
 			</li>
 
-			<li class="step" id="setup">
+			<li class="step" id="setup" data-n="2">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">2</p>
-					<h3>Set up</h3>
+					<h3 tabindex="-1">Set up</h3>
 					<div class="cmd"><pre><code>codeshow setup</code></pre><button class="copy" type="button" aria-label="Copy codeshow setup">Copy</button></div>
-					<p>A few screens: your <strong>server</strong> (a hosted one, your own, or one on this computer), your <strong>key</strong> (sign in with your browser, or paste it: it is never shown, not even as dots) and <strong>what to share</strong>.</p>
+					<p>A few screens: your <strong>server</strong>, your <strong>key</strong> (never shown, not even as dots), whether to <strong>keep a snapshot</strong> and <strong>what to share</strong>.</p>
 					<p class="small">Stop streaming before you run it: setup warns you when it can tell you are on air. Change anything later with <code>codeshow setup</code>, <code>codeshow share</code> or <code>codeshow login</code>, or from Neovim with <code>:Codeshow setup</code>.</p>
 				</div>
 				<div class="step-show">
-					<div class="tabs frames" data-tabs>
-						<div class="tablist" role="tablist" aria-label="Setup screens">
-							<button role="tab" id="tab-f-server" aria-controls="pane-f-server" aria-selected="true" type="button">Server</button>
-							<button role="tab" id="tab-f-key" aria-controls="pane-f-key" aria-selected="false" tabindex="-1" type="button">Key</button>
-							<button role="tab" id="tab-f-share" aria-controls="pane-f-share" aria-selected="false" tabindex="-1" type="button">What to share</button>
-							<button role="tab" id="tab-f-home" aria-controls="pane-f-home" aria-selected="false" tabindex="-1" type="button">Home folder</button>
-							<button role="tab" id="tab-f-done" aria-controls="pane-f-done" aria-selected="false" tabindex="-1" type="button">Done</button>
+					<fieldset class="choice" data-choice="setup" hidden>
+						<legend>What's your setup?</legend>
+						<label><input type="radio" name="setup" value="given" id="setup-given"> Someone gave me a server address and a key</label>
+						<label><input type="radio" name="setup" value="own" id="setup-own"> I run my own codeshow server</label>
+						<!--hosted:start--><label><input type="radio" name="setup" value="hosted" id="setup-hosted"> I want a hosted server: sign in with my browser</label><!--hosted:end-->
+						<label><input type="radio" name="setup" value="local" id="setup-local"> Just try it on this computer</label>
+					</fieldset>
+
+					<div class="branch" data-when="setup=given">
+						<h4>Someone gave you a server address and a key</h4>
+						<ol class="do">
+							<li>Run <code>codeshow setup</code> and choose <strong>Use a server address</strong>.</li>
+							<li>Paste the address. Setup checks it is a codeshow server.</li>
+							<li>Choose <strong>Paste the key</strong> and paste it. Nothing is shown, not even dots, and it is saved in a file only you can read.</li>
+						</ol>
+						<p class="small">No key? If the server allows it, setup offers <strong>No key</strong>: throwaway sessions only. If it is a hosted server, <strong>Sign in with your browser</strong> gets you a key instead.</p>
+						<div class="tabs frames" data-tabs>
+							<div class="tablist" role="tablist" aria-label="Setup screens: a server address and a key">
+								<button role="tab" id="tab-gv-server" aria-controls="pane-gv-server" aria-selected="true" type="button">Server</button>
+								<button role="tab" id="tab-gv-address" aria-controls="pane-gv-address" aria-selected="false" tabindex="-1" type="button">Address</button>
+								<button role="tab" id="tab-gv-key" aria-controls="pane-gv-key" aria-selected="false" tabindex="-1" type="button">Key</button>
+							</div>
+							<div class="tabpanel" role="tabpanel" id="pane-gv-server" aria-labelledby="tab-gv-server">{{FRAME:onboarding-single-04-server}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-gv-address" aria-labelledby="tab-gv-address" hidden>{{FRAME:onboarding-single-05-server-address}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-gv-key" aria-labelledby="tab-gv-key" hidden>{{FRAME:onboarding-single-07-key-pasted}}{{FRAME:onboarding-single-08-key-saved}}</div>
 						</div>
-						<div class="tabpanel" role="tabpanel" id="pane-f-server" aria-labelledby="tab-f-server">{{FRAME:onboarding-hosted-04-server}}</div>
-						<div class="tabpanel" role="tabpanel" id="pane-f-key" aria-labelledby="tab-f-key" hidden>{{FRAME:onboarding-hosted-07-key-browser}}{{FRAME:onboarding-hosted-08-key-saved}}</div>
-						<div class="tabpanel" role="tabpanel" id="pane-f-share" aria-labelledby="tab-f-share" hidden>{{FRAME:onboarding-single-12-share-tree-only-src}}</div>
-						<div class="tabpanel" role="tabpanel" id="pane-f-home" aria-labelledby="tab-f-home" hidden>{{FRAME:onboarding-single-15-share-home-refused}}</div>
-						<div class="tabpanel" role="tabpanel" id="pane-f-done" aria-labelledby="tab-f-done" hidden>{{FRAME:onboarding-hosted-16-summary}}</div>
 					</div>
-					<p class="small caption">Real screens from the setup program's end-to-end test (server addresses and temporary folders replaced).</p>
+
+					<div class="branch" data-when="setup=own">
+						<h4>You run your own codeshow server</h4>
+						<ol class="do">
+							<li>On the server, behind TLS (see the <a href="{{DOC:docs/SELF-HOSTING.md}}">self-hosting guide</a>):
+								<div class="cmd"><pre><code>codeshow serve --public-url https://codeshow.example.com/</code></pre><button class="copy" type="button" aria-label="Copy the serve command">Copy</button></div></li>
+							<li>Its first start prints your key once. Or make one for this computer, on the server (also printed once):
+								<div class="cmd"><pre><code>codeshow keys new --name laptop</code></pre><button class="copy" type="button" aria-label="Copy codeshow keys new">Copy</button></div></li>
+							<li>Here, run <code>codeshow setup</code>, choose <strong>Use a server address</strong>, give your server's address, then <strong>Paste the key</strong>.</li>
+						</ol>
+						<div class="tabs frames" data-tabs>
+							<div class="tablist" role="tablist" aria-label="Setup screens: your own server">
+								<button role="tab" id="tab-ow-server" aria-controls="pane-ow-server" aria-selected="true" type="button">Address</button>
+								<button role="tab" id="tab-ow-key" aria-controls="pane-ow-key" aria-selected="false" tabindex="-1" type="button">Key</button>
+							</div>
+							<div class="tabpanel" role="tabpanel" id="pane-ow-server" aria-labelledby="tab-ow-server">{{FRAME:onboarding-single-05-server-address}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-ow-key" aria-labelledby="tab-ow-key" hidden>{{FRAME:onboarding-single-06-key-methods}}</div>
+						</div>
+					</div>
+					<!--hosted:start-->
+					<div class="branch" data-when="setup=hosted">
+						<h4>A hosted server</h4>
+						<ol class="do">
+							<li>Run <code>codeshow setup</code>, choose <strong>Use a server address</strong> and give <code>{{HOSTED_URL}}</code>.</li>
+							<li>Choose <strong>Sign in with your browser</strong> and approve it there: the key comes straight back to your terminal, never on screen.</li>
+						</ol>
+						<div class="tabs frames" data-tabs>
+							<div class="tablist" role="tablist" aria-label="Setup screens: a hosted server">
+								<button role="tab" id="tab-ho-server" aria-controls="pane-ho-server" aria-selected="true" type="button">Server</button>
+								<button role="tab" id="tab-ho-key" aria-controls="pane-ho-key" aria-selected="false" tabindex="-1" type="button">Sign in</button>
+							</div>
+							<div class="tabpanel" role="tabpanel" id="pane-ho-server" aria-labelledby="tab-ho-server">{{FRAME:onboarding-hosted-04-server}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-ho-key" aria-labelledby="tab-ho-key" hidden>{{FRAME:onboarding-hosted-07-key-browser}}{{FRAME:onboarding-hosted-08-key-saved}}</div>
+						</div>
+					</div>
+					<!--hosted:end-->
+					<div class="branch" data-when="setup=local">
+						<h4>Just trying it on this computer</h4>
+						<ol class="do">
+							<li>Run <code>codeshow setup</code> and choose <strong>Run one on this computer</strong>. Setup offers to install and start it in the background.</li>
+							<li>For the key, choose <strong>Use the key of the server on this computer</strong>.</li>
+						</ol>
+						<p class="small">Only you can open these links (the server listens on <code>127.0.0.1:7773</code>): good for a try, not for a stream. Run <code>codeshow setup</code> again when you have a server.</p>
+					</div>
+
+					<div class="after">
+						<h4>Then: snapshots and what to share</h4>
+						<p class="small"><strong>Keep a snapshot after the stream?</strong> Yes: <code>:Codeshow stop</code> freezes the session into a link that keeps working. No: every session is throwaway, deleted when you stop.</p>
+						<p class="small">Then your projects, and per project which folders and files. Secret files can't be picked, and your home folder is refused.</p>
+						<div class="tabs frames" data-tabs>
+							<div class="tablist" role="tablist" aria-label="Setup screens: what to share">
+								<button role="tab" id="tab-f-keep" aria-controls="pane-f-keep" aria-selected="true" type="button">Snapshots</button>
+								<button role="tab" id="tab-f-share" aria-controls="pane-f-share" aria-selected="false" tabindex="-1" type="button">What to share</button>
+								<button role="tab" id="tab-f-home" aria-controls="pane-f-home" aria-selected="false" tabindex="-1" type="button">Home folder</button>
+								<button role="tab" id="tab-f-done" aria-controls="pane-f-done" aria-selected="false" tabindex="-1" type="button">Done</button>
+							</div>
+							<div class="tabpanel" role="tabpanel" id="pane-f-keep" aria-labelledby="tab-f-keep">{{FRAME:onboarding-single-09-keep-snapshot}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-f-share" aria-labelledby="tab-f-share" hidden>{{FRAME:onboarding-single-12-share-tree-only-src}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-f-home" aria-labelledby="tab-f-home" hidden>{{FRAME:onboarding-single-15-share-home-refused}}</div>
+							<div class="tabpanel" role="tabpanel" id="pane-f-done" aria-labelledby="tab-f-done" hidden>{{FRAME:onboarding-single-16-summary}}</div>
+						</div>
+						<p class="small caption">Real screens from the setup program's end-to-end test (server addresses and temporary folders replaced). Setup also offers a <a href="{{DOC:docs/DISCORD.md}}">Discord Activity</a> if a server's operator gave you its address.</p>
+					</div>
 				</div>
 			</li>
 
-			<li class="step" id="share">
+			<li class="step" id="share" data-n="3">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">3</p>
-					<h3>Add a file</h3>
-					<p>Setup picks your projects. To add one more file, or a whole folder, from Neovim:</p>
+					<h3 tabindex="-1">Add files</h3>
+					<p>Setup picks your projects. To add one more file, or a whole folder, from Neovim: <code>:Codeshow share</code>. No argument shares the file you are in. It is remembered in your settings.</p>
 					<p class="small">Open a file you did not share and viewers see “The streamer is in a file that isn't shared”: not its name, not a byte of it.</p>
 				</div>
 				<div class="step-show">
@@ -177,19 +279,17 @@
 <span class="m">codeshow: now sharing notes/todo.md</span>
 <span class="c">:Codeshow share docs/</span>
 <span class="m">codeshow: now sharing docs</span></pre>
-					<p class="small caption">No argument shares the file you are in; or give a file or folder. It is remembered in your settings.</p>
 				</div>
 			</li>
 
-			<li class="step" id="go-live">
+			<li class="step" id="go-live" data-n="4">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">4</p>
-					<h3>Share the link</h3>
+					<h3 tabindex="-1">Share the link</h3>
 					<p><code>:Codeshow start</code> puts the project live, prints the viewer link and copies it. Put it in your stream description or chat.</p>
 					<ul class="ticks">
 						<li><strong>Following:</strong> the viewer opens the file you are in, scrolls to where you are and shows each save.</li>
 						<li><strong>Browsing:</strong> one click and viewers look around on their own; one click to follow again.</li>
-						<li>A file explorer and tabs on a desktop; a drawer and full-width code on a phone.</li>
 						<li><strong>Quit Neovim whenever you like;</strong> reopen it in that project and the share picks up where it left off, same link. Only <code>:Codeshow stop</code> ends it (a session started without a key ends when Neovim quits). Meanwhile viewers see “The streamer's editor is closed” and the last saved code.</li>
 					</ul>
 				</div>
@@ -203,12 +303,12 @@
 				</div>
 			</li>
 
-			<li class="step step-half" id="find-link">
+			<li class="step step-half" id="find-link" data-n="4½">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">4½</p>
-					<h3>Find it again</h3>
-					<p>Lost the link? Clipboard cleared, Neovim restarted, or a stream from last week? <code>:Codeshow link</code> copies it again: the live one, or this project's last snapshot.</p>
-					<p><code>:Codeshow history</code> lists every share from this computer, newest first; choose one to copy its link. In a terminal, <code>codeshow history</code> also asks your server, so shares from another computer show up too, and <code>codeshow link</code> prints and copies the latest.</p>
+					<h3 tabindex="-1">Find it again</h3>
+					<p>Lost the link? <code>:Codeshow link</code> copies it again: the live one, or this project's last snapshot.</p>
+					<p><code>:Codeshow history</code> lists every share from this computer, newest first; choose one to copy its link. In a terminal, <code>codeshow history</code> also asks your server, so shares from another computer show up too.</p>
 					<p class="small">Throwaway sessions are listed as deleted: their code is gone. The history stays on your computer (<code>~/.local/state/codeshow</code>, readable only by you) and never holds your key or your code.</p>
 				</div>
 				<div class="step-show">
@@ -218,14 +318,14 @@
 				</div>
 			</li>
 
-			<li class="step" id="archive">
+			<li class="step" id="archive" data-n="5">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">5</p>
-					<h3>Archive</h3>
+					<h3 tabindex="-1">Stop and archive</h3>
 					<p>When the stream is over, <code>:Codeshow stop</code>. The session freezes into a permanent snapshot with its own link; open viewer tabs switch to it.</p>
+					<p class="small">If you chose throwaway sessions in setup (or started with <code>:Codeshow start --throwaway</code>), stop deletes the session from the server instead: nothing is kept.</p>
 					<ul class="ticks">
-						<li>The code stays up at that link, as it was when you stopped.</li>
-						<li>Your later edits are not shown: nothing more is sent, and the next <code>:Codeshow start</code> is a new session with a new link.</li>
+						<li>The code stays up at that link, as it was when you stopped. Later edits are not sent; the next <code>:Codeshow start</code> is a new link.</li>
 						<li>The link names the snapshot by its SHA-256, and the browser checks every file against it.</li>
 					</ul>
 				</div>
@@ -237,11 +337,11 @@
 				</div>
 			</li>
 
-			<li class="step" id="unshare">
+			<li class="step" id="unshare" data-n="6">
 				<div class="step-text">
 					<p class="step-n" aria-hidden="true">6</p>
-					<h3>Remove a file</h3>
-					<p>Shared something you shouldn't have? It leaves the live view at once, and stays out of your settings.</p>
+					<h3 tabindex="-1">Remove a file</h3>
+					<p>Shared something you shouldn't have? <code>:Codeshow unshare</code> in that file. It leaves the live view at once, and stays out of your settings.</p>
 					<p class="small">Viewers who already opened it may still have a copy, so the secret rules below stop the worst cases before they happen.</p>
 				</div>
 				<div class="step-show">
@@ -250,6 +350,11 @@
 				</div>
 			</li>
 		</ol>
+		<div class="guide-nav" hidden>
+			<button class="btn ghost" type="button" id="guide-back">Back</button>
+			<button class="btn primary" type="button" id="guide-next">Next</button>
+		</div>
+		</div>
 	</div>
 </section>
 
